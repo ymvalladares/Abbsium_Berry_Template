@@ -5,6 +5,7 @@ export const ACCENT_SOFT = '#60a5fa';
 export const ACCENT_CYAN = '#14b8a6';
 
 export const GRADIENT_MAIN = 'linear-gradient(135deg, #60a5fa 0%, #2563eb 50%, #14b8a6 100%)';
+export const GRADIENT_PRIMARY = 'linear-gradient(135deg, #60a5fa 0%, #2563eb 50%, #14b8a6 100%)';
 export const GRADIENT_WARM = 'linear-gradient(135deg, #fbbf24 0%, #f97316 100%)';
 export const GRADIENT_DANGER = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
 
@@ -42,6 +43,20 @@ export const glassCard = (isDark) => ({
     opacity: isDark ? 0.5 : 0.35,
     backgroundImage: NOISE_OVERLAY
   }
+});
+
+export const subtleCard = (isDark) => ({
+  position: 'relative',
+  borderRadius: '12px',
+  border: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(59,130,246,0.1)'}`,
+  background: isDark
+    ? 'rgba(15,23,42,0.4)'
+    : 'rgba(255,255,255,0.6)',
+  backdropFilter: 'blur(12px) saturate(120%)',
+  WebkitBackdropFilter: 'blur(12px) saturate(120%)',
+  boxShadow: isDark
+    ? '0 8px 24px -8px rgba(2,6,23,0.5), inset 0 1px 0 rgba(255,255,255,0.05)'
+    : '0 8px 24px -8px rgba(30,58,138,0.15), inset 0 1px 0 rgba(255,255,255,0.8)'
 });
 
 export const glassInput = (isDark) => ({
@@ -97,9 +112,10 @@ export const gradientIconBox = (size = 48, radius = '14px', gradient = GRADIENT_
 });
 
 const auroraBlobs = (isDark) => [
-  { color: `rgba(59,130,246,${isDark ? 0.34 : 0.22})`, size: 440, top: '-140px', left: '14%' },
-  { color: `rgba(20,184,166,${isDark ? 0.24 : 0.15})`, size: 400, top: '18%', left: '48%' },
-  { color: `rgba(59,130,246,${isDark ? 0.2 : 0.12})`, size: 360, top: '44%', left: '28%' }
+  { color: `rgba(59,130,246,${isDark ? 0.38 : 0.24})`, size: 420, top: '42%', left: '4%' },
+  { color: `rgba(20,184,166,${isDark ? 0.28 : 0.18})`, size: 500, top: '58%', right: -140 },
+  { color: `rgba(251,191,36,${isDark ? 0.16 : 0.12})`, size: 360, bottom: -140, left: '32%' },
+  { color: `rgba(16,185,129,${isDark ? 0.18 : 0.1})`, size: 320, bottom: '10%', right: '12%' }
 ];
 
 export const AuroraLayer = ({ isDark }) => (

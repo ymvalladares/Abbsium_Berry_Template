@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 // material-ui
 import { useTheme, useColorScheme } from '@mui/material/styles';
@@ -28,11 +29,19 @@ import useMenuCollapse from 'hooks/useMenuCollapse';
 import { IconChevronDown, IconChevronRight, IconChevronUp } from '@tabler/icons-react';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 
+const collapseTranslations = {
+  content: 'menu.content',
+  chat: 'menu.chatCollapse',
+  admin: 'menu.admin',
+  inventory: 'menu.inventory'
+};
+
 export default function NavCollapse({ menu, level, parentId }) {
   const theme = useTheme();
   const { mode } = useColorScheme();
   const isDark = mode === 'dark';
   const ref = useRef(null);
+  const { t } = useTranslation();
 
   const {
     state: { borderRadius }
@@ -177,7 +186,7 @@ export default function NavCollapse({ menu, level, parentId }) {
           </ListItemIcon>
         )}
         {(drawerOpen || (!drawerOpen && level !== 1)) && (
-          <Tooltip title={menu.title} disableHoverListener={!hoverStatus}>
+          <Tooltip title={t(collapseTranslations[menu.id] || menu.title)} disableHoverListener={!hoverStatus}>
             <ListItemText
               primary={
                 <Typography
@@ -187,7 +196,7 @@ export default function NavCollapse({ menu, level, parentId }) {
                     color: 'inherit'
                   }}
                 >
-                  {menu.title}
+                  {t(collapseTranslations[menu.id] || menu.title)}
                 </Typography>
               }
               secondary={

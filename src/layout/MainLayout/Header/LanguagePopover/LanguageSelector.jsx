@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { IconButton, Popover, Box, Typography } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 
 const languages = [
@@ -13,13 +14,17 @@ const languages = [
 export default function LanguageSelector() {
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const { i18n } = useTranslation();
   const [anchorEl, setAnchorEl] = useState(null);
-  const [selectedLang, setSelectedLang] = useState(languages[0]);
+  const [selectedLang, setSelectedLang] = useState(
+    languages.find((lang) => lang.code === i18n.language) || languages[0]
+  );
 
   const handleClick = (event) => setAnchorEl(event.currentTarget);
   const handleClose = () => setAnchorEl(null);
   const handleSelect = (lang) => {
     setSelectedLang(lang);
+    i18n.changeLanguage(lang.code);
     handleClose();
   };
 

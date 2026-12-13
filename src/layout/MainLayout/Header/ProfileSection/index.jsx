@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // material-ui
 import { useTheme, useColorScheme } from '@mui/material/styles';
@@ -39,6 +40,7 @@ export default function ProfileSection() {
   const theme = useTheme();
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const { t } = useTranslation();
   const {
     state: { borderRadius }
   } = useConfig();
@@ -140,7 +142,7 @@ export default function ProfileSection() {
                   <Box sx={{ p: 2, pb: 0 }}>
                     <Stack>
                       <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="h4">Good Morning,</Typography>
+                        <Typography variant="h4">{t('header.goodMorning')},</Typography>
                         <Typography component="span" variant="h4" sx={{ fontWeight: 400 }}>
                           {user.userName}
                         </Typography>
@@ -158,7 +160,7 @@ export default function ProfileSection() {
                       }}
                       value={value}
                       onChange={(e) => setValue(e.target.value)}
-                      placeholder="Search profile options"
+                      placeholder={t('header.searchProfile')}
                       startAdornment={
                         <InputAdornment position="start">
                           <IconSearch stroke={1.5} size="16px" />
@@ -176,12 +178,12 @@ export default function ProfileSection() {
                       <CardContent>
                         <Stack gap={3}>
                           <Stack direction="row" justifyContent="space-between">
-                            <Typography variant="subtitle1">Start DND Mode</Typography>
+                            <Typography variant="subtitle1">{t('header.startDnd')}</Typography>
                             <Switch checked={sdm} onChange={(e) => setSdm(e.target.checked)} size="small" />
                           </Stack>
 
                           <Stack direction="row" justifyContent="space-between">
-                            <Typography variant="subtitle1">Allow Notifications</Typography>
+                            <Typography variant="subtitle1">{t('header.allowNotifications')}</Typography>
                             <Switch checked={notification} onChange={(e) => setNotification(e.target.checked)} size="small" />
                           </Stack>
                         </Stack>
@@ -195,14 +197,14 @@ export default function ProfileSection() {
                         <ListItemIcon>
                           <IconSettings size={20} />
                         </ListItemIcon>
-                        <ListItemText primary="Account Settings" />
+                        <ListItemText primary={t('header.accountSettings')} />
                       </ListItemButton>
 
                       <ListItemButton onClick={handleLogout} sx={{ borderRadius, '&:hover': { bgcolor: isDark ? '#1e293b' : undefined } }}>
                         <ListItemIcon>
                           <IconLogout size={20} />
                         </ListItemIcon>
-                        <ListItemText primary="Logout" />
+                        <ListItemText primary={t('common.logout')} />
                       </ListItemButton>
                     </List>
                   </Box>

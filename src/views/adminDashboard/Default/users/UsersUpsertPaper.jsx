@@ -1,29 +1,11 @@
 import { useState, useEffect } from 'react';
-import {
-  Dialog,
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Avatar,
-  IconButton,
-  CircularProgress,
-  Stack,
-  Divider,
-  Chip,
-  useTheme,
-  useMediaQuery,
-  Radio,
-  RadioGroup,
-  FormControlLabel
-} from '@mui/material';
+import { Dialog, Box, Typography, TextField, Button, IconButton, CircularProgress, Stack, Divider, Radio } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import CloseIcon from '@mui/icons-material/Close';
 import LockIcon from '@mui/icons-material/Lock';
 import PersonAddAltRoundedIcon from '@mui/icons-material/PersonAddAltRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
-import ShieldRoundedIcon from '@mui/icons-material/ShieldRounded';
 import AdminPanelSettingsRoundedIcon from '@mui/icons-material/AdminPanelSettingsRounded';
 import StoreRoundedIcon from '@mui/icons-material/StoreRounded';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
@@ -32,18 +14,27 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import api from '../../../../services/AxiosService';
 import { useNotification } from 'contexts/NotificationContext';
 
-import { glassInput, gradientButton, gradientText, glowShadow, GRADIENT_MAIN } from './aiUi';
+import { glassInput, gradientButton, GRADIENT_MAIN } from './aiUi';
 
 const ROLES = [
-  { id: 'Admin', label: 'Administrator', desc: 'Full access to all system modules and settings.', icon: AdminPanelSettingsRoundedIcon, color: '#ef4444' },
+  {
+    id: 'Admin',
+    label: 'Administrator',
+    desc: 'Full access to all system modules and settings.',
+    icon: AdminPanelSettingsRoundedIcon,
+    color: '#ef4444'
+  },
   { id: 'Dealer', label: 'Dealer', desc: 'Manage vehicle inventory and dealership operations.', icon: StoreRoundedIcon, color: '#3b82f6' },
-  { id: 'User', label: 'Standard User', desc: 'Limited access to personal data and basic tools.', icon: PersonRoundedIcon, color: '#8b5cf6' }
+  {
+    id: 'User',
+    label: 'Standard User',
+    desc: 'Limited access to personal data and basic tools.',
+    icon: PersonRoundedIcon,
+    color: '#8b5cf6'
+  }
 ];
 
 const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSuccess }) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   const notify = useNotification();
@@ -115,16 +106,13 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
 
   if (!open) return null;
 
-  const selectedRole = ROLES.find((r) => r.id === form.role);
-
   const dialogPaperSx = {
     overflow: 'hidden',
     width: '100%',
     maxWidth: { xs: '100%', sm: 520, md: 560 },
-    maxHeight: { xs: '100vh', sm: '85vh' },
-    minHeight: { xs: '100vh', sm: 'auto' },
-    borderRadius: { xs: 0, sm: '20px' },
-    margin: { xs: 0, sm: 'auto' },
+    maxHeight: { xs: '92vh', sm: '85vh' },
+    borderRadius: { xs: '16px', sm: '20px' },
+    margin: { xs: 2, sm: 'auto' },
     border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.12)'}`,
     background: isDark
       ? 'linear-gradient(170deg, rgba(15,23,42,0.98) 0%, rgba(2,6,23,0.99) 100%)'
@@ -143,9 +131,8 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullScreen={isMobile} fullWidth maxWidth="sm" PaperProps={{ sx: dialogPaperSx }}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', height: { xs: '100%', sm: 'auto' }, maxHeight: { xs: 'none', sm: '85vh' } }}>
-
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: dialogPaperSx }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', maxHeight: { xs: '92vh', sm: '85vh' } }}>
         {/* === HEADER === */}
         <Box
           sx={{
@@ -153,6 +140,7 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
             px: { xs: 2.5, sm: 3.5 },
             pt: { xs: 2.5, sm: 3 },
             pb: { xs: 2, sm: 2.5 },
+            flexShrink: 0,
             background: isDark
               ? 'linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.06) 50%, rgba(59,130,246,0.03) 100%)'
               : 'linear-gradient(135deg, rgba(59,130,246,0.04) 0%, rgba(139,92,246,0.03) 50%, rgba(59,130,246,0.01) 100%)',
@@ -168,21 +156,21 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
                   width: { xs: 44, sm: 48 },
                   height: { xs: 44, sm: 48 },
                   borderRadius: '14px',
-                  backgroundImage: mode === 'create'
-                    ? 'linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)'
-                    : 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+                  backgroundImage:
+                    mode === 'create'
+                      ? 'linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)'
+                      : 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: mode === 'create'
-                    ? '0 8px 24px -6px rgba(59,130,246,0.4)'
-                    : '0 8px 24px -6px rgba(99,102,241,0.4)'
+                  boxShadow: mode === 'create' ? '0 8px 24px -6px rgba(59,130,246,0.4)' : '0 8px 24px -6px rgba(99,102,241,0.4)'
                 }}
               >
-                {mode === 'create'
-                  ? <PersonAddAltRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
-                  : <EditRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
-                }
+                {mode === 'create' ? (
+                  <PersonAddAltRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
+                ) : (
+                  <EditRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
+                )}
               </Box>
               <Box>
                 <Typography
@@ -231,10 +219,26 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
         </Box>
 
         {/* === BODY === */}
-        <Box sx={{ flex: 1, overflowY: 'auto', px: { xs: 2.5, sm: 3.5 }, py: { xs: 2, sm: 3 }, '&::-webkit-scrollbar': { width: '4px' }, '&::-webkit-scrollbar-thumb': { background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.15)', borderRadius: '2px' } }}>
-
+        <Box
+          sx={{
+            flex: 1,
+            overflowY: 'auto',
+            px: { xs: 2.5, sm: 3.5 },
+            py: { xs: 2.5, sm: 3 },
+            '&::-webkit-scrollbar': { width: '4px' },
+            '&::-webkit-scrollbar-thumb': { background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.15)', borderRadius: '2px' }
+          }}
+        >
           {errors.submit && (
-            <Box sx={{ mb: 2.5, p: 1.5, borderRadius: '12px', bgcolor: isDark ? 'rgba(239,68,68,0.1)' : '#fef2f2', border: `1px solid ${isDark ? 'rgba(239,68,68,0.2)' : '#fecaca'}` }}>
+            <Box
+              sx={{
+                mb: 2.5,
+                p: 1.5,
+                borderRadius: '12px',
+                bgcolor: isDark ? 'rgba(239,68,68,0.1)' : '#fef2f2',
+                border: `1px solid ${isDark ? 'rgba(239,68,68,0.2)' : '#fecaca'}`
+              }}
+            >
               <Typography variant="body2" sx={{ color: '#ef4444', fontWeight: 600, fontSize: '0.8rem', whiteSpace: 'pre-line' }}>
                 {errors.submit}
               </Typography>
@@ -242,7 +246,7 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
           )}
 
           {/* === SECTION: Identity === */}
-          <Typography sx={sectionTitleSx} >Identity</Typography>
+          <Typography sx={sectionTitleSx}>Identity</Typography>
           <Stack spacing={2} sx={{ mt: 1.5, mb: 3 }}>
             <TextField
               label="Username"
@@ -268,13 +272,15 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
               fullWidth
               disabled={mode === 'edit'}
               error={!!errors.email}
-              helperText={errors.email || (mode === 'edit' ? 'Email cannot be changed' : 'We\'ll send a temporary password here')}
+              helperText={errors.email || (mode === 'edit' ? 'Email cannot be changed' : "We'll send a temporary password here")}
               FormHelperTextProps={{ sx: { fontSize: '0.72rem', fontWeight: 500, color: isDark ? '#64748b' : '#94a3b8', ml: 0.5 } }}
               sx={{
                 ...glassInput(isDark),
                 '& .MuiInputLabel-root': { fontSize: '0.85rem' },
                 '& .MuiInputBase-input': { fontSize: '0.9rem', letterSpacing: '-0.01em' },
-                '& .Mui-disabled .MuiOutlinedInput-notchedOutline': { borderColor: isDark ? 'rgba(255,255,255,0.06) !important' : 'rgba(59,130,246,0.08) !important' },
+                '& .Mui-disabled .MuiOutlinedInput-notchedOutline': {
+                  borderColor: isDark ? 'rgba(255,255,255,0.06) !important' : 'rgba(59,130,246,0.08) !important'
+                },
                 '& .Mui-disabled .MuiInputBase-input': { WebkitTextFillColor: isDark ? '#475569' : '#94a3b8' }
               }}
               size="small"
@@ -307,18 +313,31 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
                     border: '1.5px solid',
                     borderColor: isSelected ? r.color : isDark ? 'rgba(255,255,255,0.06)' : 'rgba(59,130,246,0.08)',
                     bgcolor: isSelected
-                      ? isDark ? `${r.color}12` : `${r.color}08`
-                      : isDark ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.6)',
+                      ? isDark
+                        ? `${r.color}12`
+                        : `${r.color}08`
+                      : isDark
+                        ? 'rgba(255,255,255,0.02)'
+                        : 'rgba(255,255,255,0.6)',
                     cursor: mode === 'create' ? 'pointer' : 'default',
                     transition: 'all 0.2s ease',
                     position: 'relative',
                     opacity: mode === 'edit' && !isSelected ? 0.7 : 1,
-                    '&:hover': mode === 'create' ? {
-                      borderColor: isSelected ? r.color : isDark ? 'rgba(255,255,255,0.15)' : 'rgba(59,130,246,0.2)',
-                      bgcolor: isSelected ? (isDark ? `${r.color}16` : `${r.color}10`) : (isDark ? 'rgba(255,255,255,0.04)' : 'rgba(59,130,246,0.02)'),
-                      transform: 'translateY(-1px)',
-                      boxShadow: '0 4px 12px -4px rgba(0,0,0,0.1)'
-                    } : {}
+                    '&:hover':
+                      mode === 'create'
+                        ? {
+                            borderColor: isSelected ? r.color : isDark ? 'rgba(255,255,255,0.15)' : 'rgba(59,130,246,0.2)',
+                            bgcolor: isSelected
+                              ? isDark
+                                ? `${r.color}16`
+                                : `${r.color}10`
+                              : isDark
+                                ? 'rgba(255,255,255,0.04)'
+                                : 'rgba(59,130,246,0.02)',
+                            transform: 'translateY(-1px)',
+                            boxShadow: '0 4px 12px -4px rgba(0,0,0,0.1)'
+                          }
+                        : {}
                   }}
                 >
                   <Box
@@ -340,20 +359,24 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
                     <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: isDark ? '#e2e8f0' : '#0f172a', lineHeight: 1.3 }}>
                       {r.label}
                     </Typography>
-                    <Typography sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.73rem', fontWeight: 500, lineHeight: 1.4, mt: 0.2 }}>
+                    <Typography
+                      sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.73rem', fontWeight: 500, lineHeight: 1.4, mt: 0.2 }}
+                    >
                       {r.desc}
                     </Typography>
                   </Box>
 
-                  {isSelected && (
-                    <CheckCircleRoundedIcon sx={{ fontSize: 22, color: r.color, flexShrink: 0 }} />
-                  )}
+                  {isSelected && <CheckCircleRoundedIcon sx={{ fontSize: 22, color: r.color, flexShrink: 0 }} />}
 
                   {!isSelected && mode === 'create' && (
                     <Radio
                       checked={false}
                       size="small"
-                      sx={{ color: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(59,130,246,0.15)', p: 0, '& .MuiSvgIcon-root': { fontSize: 20 } }}
+                      sx={{
+                        color: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(59,130,246,0.15)',
+                        p: 0,
+                        '& .MuiSvgIcon-root': { fontSize: 20 }
+                      }}
                     />
                   )}
                 </Box>
@@ -388,11 +411,13 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
           sx={{
             px: { xs: 2.5, sm: 3.5 },
             py: { xs: 2, sm: 2.5 },
+            pb: { xs: 'calc(16px + env(safe-area-inset-bottom, 0px))', sm: 2.5 },
             borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(59,130,246,0.08)'}`,
             display: 'flex',
             gap: 1.5,
             alignItems: 'center',
-            bgcolor: isDark ? 'rgba(0,0,0,0.15)' : 'rgba(59,130,246,0.015)'
+            bgcolor: isDark ? 'rgba(0,0,0,0.15)' : 'rgba(59,130,246,0.015)',
+            flexShrink: 0
           }}
         >
           <Button

@@ -1,9 +1,33 @@
-import { useState, useRef } from 'react';
-import { Box, Typography, IconButton, Dialog, DialogContent, TextField, Button, Tooltip, CircularProgress } from '@mui/material';
+import { useState, useRef, useEffect } from 'react';
+import {
+  Box,
+  Typography,
+  IconButton,
+  Dialog,
+  DialogContent,
+  TextField,
+  Button,
+  Tooltip,
+  CircularProgress,
+  LinearProgress
+} from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
-import { Close, CloudUpload, CalendarToday, AccessTime, CheckCircle } from '@mui/icons-material';
-import { PLATFORMS } from '../constants';
-import { glassCard } from '../aiUi';
+import {
+  Close,
+  CloudUploadOutlined,
+  CalendarMonthOutlined,
+  AccessTimeOutlined,
+  CheckCircleOutline,
+  Schedule,
+  PhotoCamera,
+  VideoFile
+} from '@mui/icons-material';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import dayjs from 'dayjs';
+import { PLATFORMS as ALL_PLATFORMS } from '../constants';
+import { useConnections } from '../../../../hooks/useConnections';
 import { socialAPI } from '../../../../services/AxiosService';
 import { useNotification } from 'contexts/NotificationContext';
 
@@ -12,15 +36,25 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
   const isDark = colorScheme === 'dark';
   const notify = useNotification();
   const fileInputRef = useRef(null);
+  const { connectedPlatforms, fetchPages } = useConnections();
 
   const [selPlats, setSelPlats] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
-  const [date, setDate] = useState('');
-  const [time, setTime] = useState('');
+  const [selectedDateTime, setSelectedDateTime] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  // Filter only connected platforms
+  const PLATFORMS = ALL_PLATFORMS.filter((p) => connectedPlatforms.includes(p.id));
+
+  // Fetch connections when dialog opens
+  useEffect(() => {
+    if (open) {
+      fetchPages();
+    }
+  }, [open, fetchPages]);
 
   const togglePlatform = (id) => setSelPlats((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
@@ -34,8 +68,7 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
     setSelPlats([]);
     setTitle('');
     setCaption('');
-    setDate('');
-    setTime('');
+    setSelectedDateTime(null);
     setUploading(false);
     setUploadProgress(0);
     if (onClose) onClose();
@@ -46,8 +79,8 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
       notify.warning('Select at least one platform', 'No Platform');
       return;
     }
-    if (!date || !time) {
-      notify.warning('Please select date and time', 'Missing Schedule');
+    if (!selectedDateTime) {
+      notify.warning('Please select a date and time', 'Missing Schedule');
       return;
     }
     if (!title.trim() && !caption.trim()) {
@@ -55,15 +88,12 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
       return;
     }
 
-    const scheduledDate = new Date(`${date}T${time}`);
+    const scheduledDate = selectedDateTime.toDate();
     const now = new Date();
     if (scheduledDate <= now) {
       notify.warning('Please select a future date and time', 'Invalid Schedule');
       return;
     }
-
-    // Browser auto-converts local time to UTC via toISOString()
-    const utcDate = scheduledDate;
 
     setUploading(true);
     setUploadProgress(0);
@@ -89,10 +119,7 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
         }
       }
 
-      const platformNames = selPlats
-        .map((id) => PLATFORMS.find((p) => p.id === id)?.name)
-        .filter(Boolean);
-
+      const platformNames = selPlats.map((id) => PLATFORMS.find((p) => p.id === id)?.name).filter(Boolean);
       const isVideoFile = selectedFile?.type?.startsWith('video');
 
       const payload = {
@@ -103,15 +130,15 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
         platforms: platformNames,
         isShort: false,
         scheduleType: 'scheduled',
-        scheduledFor: utcDate.toISOString()
+        scheduledFor: scheduledDate.toISOString()
       };
 
       const response = await socialAPI.publishAsync(payload);
 
       if (response.data.status === 'scheduled') {
-        notify.success(`Post scheduled for ${new Date(response.data.scheduledFor).toLocaleString()}`, 'Post Scheduled');
+        notify.success(`Post scheduled for ${dayjs(scheduledDate).format('MMM D, YYYY [at] h:mm A')}`, 'Post Scheduled');
         window.dispatchEvent(new Event('refresh-scheduled-posts'));
-        if (onSave) onSave({ title, caption, platforms: selPlats, date, time });
+        if (onSave) onSave({ title, caption, platforms: selPlats, date: selectedDateTime });
         handleClose();
       } else {
         notify.error('Failed to schedule post', 'Schedule Error');
@@ -125,29 +152,21 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
     }
   };
 
-  const sharedInputStyle = {
-    '& .MuiOutlinedInput-root': {
-      borderRadius: '12px',
-      backgroundColor: isDark ? '#1e293b' : '#F9FAFB',
-      transition: 'all 0.2s ease',
-      '& fieldset': { borderColor: isDark ? '#475569' : '#E5E7EB' },
-      '&:hover fieldset': { borderColor: isDark ? '#64748b' : '#D1D5DB' },
-      '&.Mui-focused fieldset': { borderColor: '#3b82f6', borderWidth: '2px' }
-    }
-  };
+  const isVideo = selectedFile?.type?.startsWith('video');
 
-  const dateTimeInputStyle = {
-    ...sharedInputStyle,
-    position: 'relative',
-    '& input[type="date"]::-webkit-calendar-picker-indicator, & input[type="time"]::-webkit-calendar-picker-indicator': {
-      opacity: 0,
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      width: '100%',
-      height: '100%',
-      cursor: 'pointer'
-    }
+  const inputStyles = {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '16px',
+      bgcolor: isDark ? 'rgba(15,23,42,0.4)' : 'rgba(255,255,255,0.6)',
+      backdropFilter: 'blur(12px)',
+      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+      '& fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.12)', borderWidth: '1.5px' },
+      '&:hover fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(59,130,246,0.3)' },
+      '&.Mui-focused fieldset': { borderColor: '#3b82f6', borderWidth: '2px' },
+      '&.Mui-focused': { boxShadow: '0 0 0 4px rgba(59,130,246,0.1)' }
+    },
+    '& .MuiInputLabel-root': { fontSize: '0.9rem', fontWeight: 600, color: isDark ? '#94a3b8' : '#64748b' },
+    '& .MuiInputBase-input': { fontSize: '0.9rem', py: 1.75, color: isDark ? '#e2e8f0' : '#1e293b' }
   };
 
   return (
@@ -158,163 +177,455 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
       fullWidth
       PaperProps={{
         sx: {
-          borderRadius: { xs: 2, sm: 4 },
-          maxHeight: '90vh',
+          borderRadius: { xs: '24px', sm: '28px' },
+          maxHeight: '94vh',
           mx: { xs: 1, sm: 0 },
           width: { xs: 'calc(100% - 16px)', sm: '100%' },
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          ...glassCard(isDark),
-          border: `1px solid ${isDark ? 'rgba(255,255,255,0.09)' : 'rgba(59,130,246,0.16)'}`,
+          bgcolor: isDark ? '#0f172a' : '#ffffff',
+          border: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(59,130,246,0.1)'}`,
+          boxShadow: isDark
+            ? '0 40px 80px -20px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.03) inset'
+            : '0 40px 80px -20px rgba(30,58,138,0.2), 0 0 0 1px rgba(59,130,246,0.05) inset'
         }
       }}
     >
       {/* HEADER */}
-      <Box sx={{ p: { xs: 2.5, sm: 3 }, pb: { xs: 1.5, sm: 2 }, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography variant="h6" sx={{ fontWeight: 700, color: isDark ? '#f1f5f9' : '#111827' }}>
-          Schedule Post
-        </Typography>
-        <IconButton onClick={handleClose} size="small" sx={{ bgcolor: isDark ? '#334155' : '#F3F4F6', '&:hover': { bgcolor: isDark ? '#475569' : '#E5E7EB' } }}>
-          <Close fontSize="small" sx={{ color: isDark ? '#94a3b8' : '#4B5563' }} />
+      <Box
+        sx={{
+          p: { xs: 2.5, sm: 3 },
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: isDark
+            ? 'linear-gradient(180deg, rgba(59,130,246,0.06) 0%, transparent 100%)'
+            : 'linear-gradient(180deg, rgba(59,130,246,0.03) 0%, transparent 100%)',
+          borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.04)' : 'rgba(59,130,246,0.06)'}`
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box
+            sx={{
+              width: 44,
+              height: 44,
+              borderRadius: '14px',
+              background: 'linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 8px 24px -6px rgba(59,130,246,0.4)'
+            }}
+          >
+            <Schedule sx={{ fontSize: 22, color: '#fff' }} />
+          </Box>
+          <Box>
+            <Typography
+              sx={{
+                fontWeight: 800,
+                fontSize: { xs: '1.05rem', sm: '1.15rem' },
+                letterSpacing: '-0.02em',
+                color: isDark ? '#f1f5f9' : '#0f172a'
+              }}
+            >
+              Schedule Post
+            </Typography>
+            <Typography sx={{ fontSize: '0.75rem', color: isDark ? '#64748b' : '#64748b', fontWeight: 500, mt: 0.25 }}>
+              Plan your content for later
+            </Typography>
+          </Box>
+        </Box>
+        <IconButton
+          onClick={handleClose}
+          sx={{
+            height: 38,
+            width: 38,
+            borderRadius: '12px',
+            bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(100,116,139,0.04)',
+            color: isDark ? '#64748b' : '#94a3b8',
+            transition: 'all 0.2s',
+            '&:hover': { bgcolor: isDark ? 'rgba(251,113,133,0.1)' : 'rgba(239,68,68,0.06)', color: '#ef4444', transform: 'rotate(90deg)' }
+          }}
+        >
+          <Close fontSize="small" />
         </IconButton>
       </Box>
 
       {/* BODY */}
-      <DialogContent sx={{ p: { xs: 2.5, sm: 3 }, pt: 0, display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 2.5 }, overflow: 'hidden' }}>
+      <DialogContent sx={{ p: { xs: 2.5, sm: 3 }, display: 'flex', flexDirection: 'column', gap: 3, overflowY: 'auto' }}>
         {/* DROPZONE */}
         <Box
           onClick={() => fileInputRef.current?.click()}
           sx={{
-            height: '140px',
+            position: 'relative',
+            borderRadius: '20px',
             border: '2px dashed',
-            borderColor: selectedFile ? '#10b981' : (isDark ? '#475569' : '#D1D5DB'),
-            borderRadius: '16px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            bgcolor: selectedFile ? (isDark ? 'rgba(16,185,129,0.1)' : 'rgba(16,185,129,0.05)') : (isDark ? '#1e293b' : '#FAFAFA'),
+            borderColor: selectedFile
+              ? isDark
+                ? 'rgba(16,185,129,0.3)'
+                : 'rgba(16,185,129,0.4)'
+              : isDark
+                ? 'rgba(255,255,255,0.06)'
+                : 'rgba(100,116,139,0.15)',
+            bgcolor: selectedFile
+              ? isDark
+                ? 'rgba(16,185,129,0.04)'
+                : 'rgba(16,185,129,0.02)'
+              : isDark
+                ? 'rgba(255,255,255,0.02)'
+                : 'rgba(100,116,139,0.02)',
             cursor: 'pointer',
-            transition: 'all 0.2s',
-            '&:hover': { borderColor: selectedFile ? '#10b981' : '#3b82f6', bgcolor: selectedFile ? (isDark ? 'rgba(16,185,129,0.15)' : 'rgba(16,185,129,0.08)') : (isDark ? 'rgba(59,130,246,0.1)' : '#dbeafe') }
+            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            overflow: 'hidden',
+            p: { xs: 3, sm: 4 },
+            '&:hover': {
+              borderColor: selectedFile ? '#10b981' : '#3b82f6',
+              bgcolor: selectedFile
+                ? isDark
+                  ? 'rgba(16,185,129,0.06)'
+                  : 'rgba(16,185,129,0.03)'
+                : isDark
+                  ? 'rgba(59,130,246,0.04)'
+                  : 'rgba(59,130,246,0.03)',
+              transform: 'translateY(-2px)',
+              boxShadow: '0 8px 32px -8px rgba(0,0,0,0.1)'
+            }
           }}
         >
           <input type="file" ref={fileInputRef} hidden accept="video/*,image/*" onChange={handleFileChange} />
           {selectedFile ? (
-            <>
-              <CloudUpload sx={{ fontSize: 32, color: '#10b981', mb: 0.5 }} />
-              <Typography sx={{ fontWeight: 600, color: '#10b981', fontSize: '0.85rem', textAlign: 'center', px: 1 }}>{selectedFile.name}</Typography>
-              <Typography sx={{ color: isDark ? '#64748b' : '#9CA3AF', fontSize: '0.65rem'}}>{(selectedFile.size / (1024 * 1024)).toFixed(1)} MB</Typography>
-            </>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box
+                sx={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: '14px',
+                  bgcolor: isDark ? 'rgba(16,185,129,0.1)' : 'rgba(16,185,129,0.08)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}
+              >
+                {isVideo ? <VideoFile sx={{ fontSize: 26, color: '#10b981' }} /> : <PhotoCamera sx={{ fontSize: 26, color: '#10b981' }} />}
+              </Box>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  sx={{
+                    fontWeight: 600,
+                    color: isDark ? '#e2e8f0' : '#1e293b',
+                    fontSize: '0.9rem',
+                    mb: 0.5,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  {selectedFile.name}
+                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.75rem' }}>
+                    {(selectedFile.size / (1024 * 1024)).toFixed(1)} MB
+                  </Typography>
+                  <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: isDark ? '#475569' : '#cbd5e1' }} />
+                  <Typography sx={{ color: '#10b981', fontSize: '0.75rem', fontWeight: 600 }}>Ready</Typography>
+                </Box>
+              </Box>
+              <CheckCircleOutline sx={{ fontSize: 24, color: '#10b981' }} />
+            </Box>
           ) : (
-            <>
-              <CloudUpload sx={{ fontSize: 40, color: isDark ? '#64748b' : '#9CA3AF', mb: 1 }} />
-              <Typography sx={{ fontWeight: 600, color: isDark ? '#cbd5e1' : '#4B5563', fontSize: '0.85rem' }}>Upload Video</Typography>
-              <Typography sx={{ color: isDark ? '#64748b' : '#9CA3AF', fontSize: '0.7rem' }}>MP4, MOV, JPG, PNG up to 50MB</Typography>
-            </>
+            <Box sx={{ textAlign: 'center' }}>
+              <Box
+                sx={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: '16px',
+                  bgcolor: isDark ? 'rgba(59,130,246,0.06)' : 'rgba(59,130,246,0.04)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 1.5
+                }}
+              >
+                <CloudUploadOutlined sx={{ fontSize: 28, color: isDark ? '#64748b' : '#94a3b8' }} />
+              </Box>
+              <Typography sx={{ fontWeight: 600, color: isDark ? '#cbd5e1' : '#475569', fontSize: '0.9rem', mb: 0.5 }}>
+                Upload Media
+              </Typography>
+              <Typography sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.78rem' }}>Video or Image • Max 50MB</Typography>
+            </Box>
           )}
         </Box>
 
         {/* PLATFORMS */}
         <Box>
-          <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600, color: isDark ? '#e2e8f0' : '#374151', }}>
+          <Typography
+            sx={{
+              fontWeight: 600,
+              fontSize: '0.8rem',
+              color: isDark ? '#94a3b8' : '#64748b',
+              mb: 1.5,
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em'
+            }}
+          >
             Platforms
           </Typography>
-          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            {PLATFORMS.map((p) => {
-              const isSelected = selPlats.includes(p.id);
-              return (
-                <Tooltip key={p.id} title={p.name} arrow placement="top">
-                  <Box
-                    onClick={() => togglePlatform(p.id)}
-                    sx={{
-                      p: 1.2,
-                      borderRadius: '12px',
-                      cursor: 'pointer',
-                      border: '1px solid',
-                      borderColor: isSelected ? '#3b82f6' : (isDark ? '#475569' : '#E5E7EB'),
-                      bgcolor: isSelected ? (isDark ? 'rgba(59,130,246,0.2)' : 'rgba(59,130,246,0.08)') : 'transparent',
-                      transition: 'all 0.2s',
-                      position: 'relative',
-                      boxShadow: isSelected ? (isDark ? '0 0 0 1px #3b82f6' : '0 0 0 1px #3b82f6') : 'none',
-                      '&:hover': { borderColor: isSelected ? '#3b82f6' : (isDark ? '#94a3b8' : '#9CA3AF') }
-                    }}
-                  >
-                    <p.icon size={22} style={{ color: isSelected ? '#3b82f6' : (isDark ? '#64748b' : '#9CA3AF') }} />
-                    {isSelected && (
-                      <CheckCircle sx={{ fontSize: 12, color: '#3b82f6', position: 'absolute', top: -3, right: -3, bgcolor: isDark ? '#111827' : '#fff', borderRadius: '50%' }} />
-                    )}
-                  </Box>
-                </Tooltip>
-              );
-            })}
-          </Box>
+          {PLATFORMS.length === 0 ? (
+            <Box
+              sx={{
+                p: 2.5,
+                borderRadius: '16px',
+                bgcolor: isDark ? 'rgba(251,191,36,0.06)' : 'rgba(251,191,36,0.08)',
+                border: '1px dashed',
+                borderColor: isDark ? 'rgba(251,191,36,0.2)' : 'rgba(251,191,36,0.3)',
+                textAlign: 'center'
+              }}
+            >
+              <Typography sx={{ fontWeight: 600, fontSize: '0.85rem', color: isDark ? '#fbbf24' : '#d97706', mb: 0.5 }}>
+                No connected platforms
+              </Typography>
+              <Typography sx={{ fontSize: '0.75rem', color: isDark ? '#94a3b8' : '#64748b' }}>
+                Connect your social media accounts to schedule posts
+              </Typography>
+            </Box>
+          ) : (
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              {PLATFORMS.map((p) => {
+                const isSelected = selPlats.includes(p.id);
+                return (
+                  <Tooltip key={p.id} title={p.name} arrow placement="top">
+                    <Box
+                      onClick={() => togglePlatform(p.id)}
+                      sx={{
+                        p: 1.25,
+                        borderRadius: '14px',
+                        cursor: 'pointer',
+                        border: '1.5px solid',
+                        borderColor: isSelected ? '#3b82f6' : isDark ? 'rgba(255,255,255,0.06)' : 'rgba(100,116,139,0.1)',
+                        bgcolor: isSelected ? (isDark ? 'rgba(59,130,246,0.12)' : 'rgba(59,130,246,0.06)') : 'transparent',
+                        transition: 'all 0.25s',
+                        position: 'relative',
+                        '&:hover': {
+                          borderColor: isSelected ? '#3b82f6' : isDark ? 'rgba(255,255,255,0.12)' : 'rgba(59,130,246,0.2)',
+                          bgcolor: isSelected
+                            ? isDark
+                              ? 'rgba(59,130,246,0.15)'
+                              : 'rgba(59,130,246,0.08)'
+                            : isDark
+                              ? 'rgba(255,255,255,0.03)'
+                              : 'rgba(59,130,246,0.03)'
+                        }
+                      }}
+                    >
+                      <p.icon size={22} style={{ color: isSelected ? '#3b82f6' : isDark ? '#64748b' : '#94a3b8' }} />
+                      {isSelected && (
+                        <Box
+                          sx={{
+                            position: 'absolute',
+                            top: -4,
+                            right: -4,
+                            width: 14,
+                            height: 14,
+                            borderRadius: '50%',
+                            bgcolor: '#3b82f6',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            boxShadow: '0 2px 6px rgba(59,130,246,0.4)'
+                          }}
+                        >
+                          <CheckCircleOutline sx={{ fontSize: 9, color: '#fff' }} />
+                        </Box>
+                      )}
+                    </Box>
+                  </Tooltip>
+                );
+              })}
+            </Box>
+          )}
         </Box>
 
         {/* FORM */}
-        <TextField fullWidth label="Title" size="medium" value={title} onChange={(e) => setTitle(e.target.value)} sx={sharedInputStyle} />
-        <TextField fullWidth multiline rows={3} label="Caption" size="medium" value={caption} onChange={(e) => setCaption(e.target.value)} sx={sharedInputStyle} />
+        <TextField fullWidth label="Title" size="medium" value={title} onChange={(e) => setTitle(e.target.value)} sx={inputStyles} />
+        <TextField
+          fullWidth
+          multiline
+          rows={3}
+          label="Caption"
+          size="medium"
+          value={caption}
+          onChange={(e) => setCaption(e.target.value)}
+          sx={inputStyles}
+        />
 
-        {/* DATE & TIME */}
-        <Box sx={{ display: 'flex', gap: { xs: 1.5, sm: 2 } }}>
-          <TextField
-            fullWidth
-            type="date"
-            label="Date"
-            size="medium"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            InputLabelProps={{ shrink: true }}
-            InputProps={{ startAdornment: <CalendarToday sx={{ fontSize: 18, mr: 1, color: isDark ? '#94a3b8' : '#6B7280', pointerEvents: 'none' }} /> }}
-            inputProps={{ min: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })() }}
-            sx={dateTimeInputStyle}
-          />
-          <TextField
-            fullWidth
-            type="time"
-            label="Time"
-            size="medium"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-            InputLabelProps={{ shrink: true }}
-            InputProps={{ startAdornment: <AccessTime sx={{ fontSize: 18, mr: 1, color: isDark ? '#94a3b8' : '#6B7280', pointerEvents: 'none' }} /> }}
-            sx={dateTimeInputStyle}
-          />
+        {/* DATE & TIME - DateTimePicker */}
+        <Box>
+          <Typography
+            sx={{
+              fontWeight: 600,
+              fontSize: '0.8rem',
+              color: isDark ? '#94a3b8' : '#64748b',
+              mb: 1.5,
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em'
+            }}
+          >
+            Schedule Date & Time
+          </Typography>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <DateTimePicker
+              value={selectedDateTime}
+              onChange={(newValue) => setSelectedDateTime(newValue)}
+              minDateTime={dayjs().add(1, 'minute')}
+              slots={{
+                openPickerIcon: () => <CalendarMonthOutlined sx={{ fontSize: 20, color: isDark ? '#64748b' : '#94a3b8' }} />
+              }}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  size: 'medium',
+                  sx: {
+                    '& .MuiOutlinedInput-root': {
+                      borderRadius: '16px',
+                      bgcolor: isDark ? 'rgba(15,23,42,0.4)' : 'rgba(255,255,255,0.6)',
+                      backdropFilter: 'blur(12px)',
+                      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                      '& fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.12)', borderWidth: '1.5px' },
+                      '&:hover fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(59,130,246,0.3)' },
+                      '&.Mui-focused fieldset': { borderColor: '#3b82f6', borderWidth: '2px' },
+                      '&.Mui-focused': { boxShadow: '0 0 0 4px rgba(59,130,246,0.1)' }
+                    },
+                    '& .MuiInputLabel-root': { fontSize: '0.9rem', fontWeight: 600, color: isDark ? '#94a3b8' : '#64748b' },
+                    '& .MuiInputBase-input': { fontSize: '0.9rem', py: 1.75, color: isDark ? '#e2e8f0' : '#1e293b' }
+                  }
+                },
+                layout: {
+                  sx: {
+                    '& .MuiPickersLayout-actionBar button': {
+                      borderRadius: '12px',
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      '&.MuiButton-contained': {
+                        background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+                        boxShadow: '0 4px 14px -3px rgba(59,130,246,0.4)',
+                        '&:hover': { boxShadow: '0 6px 20px -3px rgba(59,130,246,0.5)' }
+                      }
+                    },
+                    '& .MuiPickersDay-root.Mui-selected': {
+                      bgcolor: '#3b82f6',
+                      color: '#fff',
+                      '&:hover': { bgcolor: '#2563eb' }
+                    },
+                    '& .MuiClockPointer-root': { bgcolor: '#3b82f6' },
+                    '& .MuiClockPointer-thumb': { borderColor: '#3b82f6', bgcolor: '#fff' }
+                  }
+                }
+              }}
+              label="Select date & time"
+              format="MMM D, YYYY h:mm A"
+            />
+          </LocalizationProvider>
+          {selectedDateTime && (
+            <Box sx={{ mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+              <AccessTimeOutlined sx={{ fontSize: 16, color: '#3b82f6' }} />
+              <Typography sx={{ fontSize: '0.8rem', color: '#3b82f6', fontWeight: 600 }}>
+                {dayjs(selectedDateTime).format('dddd, MMMM D, YYYY [at] h:mm A')}
+              </Typography>
+            </Box>
+          )}
         </Box>
 
         {/* UPLOAD PROGRESS */}
         {uploading && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <CircularProgress size={20} sx={{ color: '#3b82f6' }} />
-            <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
-              Uploading... {uploadProgress}%
-            </Typography>
+          <Box
+            sx={{
+              p: 2.5,
+              borderRadius: '18px',
+              bgcolor: isDark ? 'rgba(59,130,246,0.06)' : 'rgba(59,130,246,0.03)',
+              border: '1px solid',
+              borderColor: isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.08)'
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
+              <CircularProgress size={18} sx={{ color: '#3b82f6' }} />
+              <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#e2e8f0' : '#475569' }}>
+                Uploading {uploadProgress}%
+              </Typography>
+            </Box>
+            <LinearProgress
+              variant="determinate"
+              value={uploadProgress}
+              sx={{
+                height: 6,
+                borderRadius: '10px',
+                bgcolor: isDark ? 'rgba(59,130,246,0.08)' : 'rgba(59,130,246,0.06)',
+                '& .MuiLinearProgress-bar': {
+                  borderRadius: '10px',
+                  background: 'linear-gradient(90deg, #60a5fa, #3b82f6)'
+                }
+              }}
+            />
           </Box>
         )}
       </DialogContent>
 
       {/* FOOTER */}
-      <Box sx={{ p: { xs: 2.5, sm: 3 }, pt: { xs: 1.5, sm: 2 }, display: 'flex', justifyContent: 'flex-end', gap: 2, borderTop: '1px solid', borderColor: isDark ? '#334155' : '#F3F4F6' }}>
-        <Button onClick={handleClose} sx={{ color: isDark ? '#94a3b8' : '#4B5563', textTransform: 'none', fontWeight: 600 }} disabled={uploading}>
+      <Box
+        sx={{
+          p: { xs: 2, sm: 2.5 },
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 2,
+          borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.04)' : 'rgba(59,130,246,0.06)'}`,
+          bgcolor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(248,250,252,0.5)'
+        }}
+      >
+        <Button
+          onClick={handleClose}
+          disabled={uploading}
+          sx={{
+            color: isDark ? '#94a3b8' : '#64748b',
+            textTransform: 'none',
+            fontWeight: 600,
+            fontSize: '0.9rem',
+            borderRadius: '14px',
+            px: 2.5,
+            py: 1,
+            '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(100,116,139,0.06)' }
+          }}
+        >
           Cancel
         </Button>
         <Button
           variant="contained"
           onClick={handleSave}
-          disableElevation
-          disabled={uploading}
+          disabled={uploading || !selectedDateTime || selPlats.length === 0 || connectedPlatforms.length === 0}
           sx={{
             textTransform: 'none',
-            borderRadius: '10px',
-            px: { xs: 4, sm: 3 },
-            py: { xs: 1, sm: 'auto' },
-            fontWeight: 600,
-            bgcolor: '#3b82f6',
-            '&:hover': { bgcolor: '#2563eb' }
+            borderRadius: '14px',
+            px: 3,
+            py: 1.1,
+            fontWeight: 700,
+            fontSize: '0.9rem',
+            background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+            boxShadow: '0 8px 24px -6px rgba(59,130,246,0.4)',
+            '&:hover': {
+              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+              boxShadow: '0 12px 32px -6px rgba(59,130,246,0.5)',
+              transform: 'translateY(-1px)'
+            },
+            '&:disabled': {
+              background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(100,116,139,0.12)',
+              boxShadow: 'none',
+              color: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(100,116,139,0.4)'
+            }
           }}
         >
-          {uploading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Schedule Post'}
+          {uploading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Schedule'}
         </Button>
       </Box>
     </Dialog>

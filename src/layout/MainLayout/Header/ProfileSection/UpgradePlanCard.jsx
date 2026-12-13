@@ -6,6 +6,7 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useColorScheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 // project imports
@@ -17,6 +18,7 @@ export default function UpgradePlanCard() {
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const cardSX = {
     content: '""',
     position: 'absolute',
@@ -50,7 +52,7 @@ export default function UpgradePlanCard() {
     >
       <CardContent>
         <Stack sx={{ gap: 2 }}>
-          <Typography variant="h4" sx={{ color: isDark ? '#F1F5F9' : undefined }}>Upgrade your plan</Typography>
+          <Typography variant="h4" sx={{ color: isDark ? '#F1F5F9' : undefined }}>{t('upgrade.title')}</Typography>
           <Typography
             variant="subtitle2"
             sx={{
@@ -58,14 +60,14 @@ export default function UpgradePlanCard() {
               opacity: 0.6
             }}
           >
-            70% discount for 1 years <br />
-            subscriptions.
+            {t('upgrade.discount')} <br />
+            {t('upgrade.subscription')}
           </Typography>
           <Stack direction="row">
             <Link sx={{ textDecoration: 'none' }} onClick={() => navigate('/platform/pricing')} target="_blank">
               <AnimateButton>
                 <Button variant="contained" color="warning" sx={{ boxShadow: 'none' }}>
-                  Go Premium
+                  {t('upgrade.goPremium')}
                 </Button>
               </AnimateButton>
             </Link>

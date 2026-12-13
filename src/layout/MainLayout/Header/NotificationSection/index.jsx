@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 // material-ui
 import { useTheme } from '@mui/material/styles';
@@ -25,31 +26,31 @@ import NotificationList from './NotificationList';
 // assets
 import { IconBell } from '@tabler/icons-react';
 
-// notification status options
-const status = [
-  {
-    value: 'all',
-    label: 'All Notification'
-  },
-  {
-    value: 'new',
-    label: 'New'
-  },
-  {
-    value: 'unread',
-    label: 'Unread'
-  },
-  {
-    value: 'other',
-    label: 'Other'
-  }
-];
-
 // ==============================|| NOTIFICATION ||============================== //
 
 export default function NotificationSection() {
   const theme = useTheme();
   const downMD = useMediaQuery(theme.breakpoints.down('md'));
+  const { t } = useTranslation();
+
+  const status = [
+    {
+      value: 'all',
+      label: t('header.allNotifications')
+    },
+    {
+      value: 'new',
+      label: t('common.info')
+    },
+    {
+      value: 'unread',
+      label: t('common.warning')
+    },
+    {
+      value: 'other',
+      label: t('common.search')
+    }
+  ];
 
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
@@ -124,11 +125,11 @@ export default function NotificationSection() {
                     <Stack sx={{ gap: 2 }}>
                       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', pt: 2, px: 2 }}>
                         <Stack direction="row" sx={{ gap: 2 }}>
-                          <Typography variant="subtitle1">All Notification</Typography>
+                          <Typography variant="subtitle1">{t('header.allNotifications')}</Typography>
                           <Chip size="small" label="01" variant="filled" sx={{ color: 'background.default', bgcolor: 'warning.dark' }} />
                         </Stack>
                         <Typography component={Link} to="#" variant="subtitle2" sx={{ color: 'primary.main' }}>
-                          Mark as all read
+                          {t('header.markAllRead')}
                         </Typography>
                       </Stack>
                       <Box sx={{ height: 1, maxHeight: 'calc(100vh - 205px)', overflowX: 'hidden', '&::-webkit-scrollbar': { width: 5 } }}>
@@ -154,7 +155,7 @@ export default function NotificationSection() {
                     </Stack>
                     <CardActions sx={{ p: 1.25, justifyContent: 'center' }}>
                       <Button size="small" disableElevation>
-                        View All
+                        {t('header.viewAll')}
                       </Button>
                     </CardActions>
                   </MainCard>

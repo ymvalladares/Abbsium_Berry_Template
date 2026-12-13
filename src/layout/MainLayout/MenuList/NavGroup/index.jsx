@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 // material-ui
 import Divider from '@mui/material/Divider';
@@ -13,10 +14,19 @@ import NavItem from '../NavItem';
 
 import { useGetMenuMaster } from 'api/menu';
 
+const menuTranslations = {
+  dashboard: 'menu.dashboard',
+  contentCreator: 'menu.contentCreator',
+  chat: 'menu.chat',
+  buiness: 'menu.business',
+  myDealer: 'menu.myDealer'
+};
+
 // ==============================|| SIDEBAR MENU LIST GROUP ||============================== //
 
 export default function NavGroup({ item, lastItem, remItems, lastItemId, setSelectedID }) {
   const { pathname } = useLocation();
+  const { t } = useTranslation();
 
   const { menuMaster } = useGetMenuMaster();
   const drawerOpen = menuMaster.isDashboardDrawerOpened;
@@ -109,7 +119,7 @@ export default function NavGroup({ item, lastItem, remItems, lastItemId, setSele
                 marginTop: 1.25
               }}
             >
-              {currentItem.title}
+              {t(menuTranslations[currentItem.id] || currentItem.title)}
               {currentItem.caption && (
                 <Typography
                   gutterBottom

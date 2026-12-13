@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import { useEffect, useRef, useState } from 'react';
 import { Link, matchPath, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 // material-ui
 import { useTheme, useColorScheme } from '@mui/material/styles';
@@ -20,12 +21,31 @@ import { handlerDrawerOpen, useGetMenuMaster } from 'api/menu';
 // assets
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 
+const itemTranslations = {
+  default: 'menu.dashboard',
+  post: 'menu.post',
+  'clippings-agent': 'menu.clippingsAgent',
+  'social-networks': 'menu.socialNetworks',
+  calendar: 'menu.calendar',
+  chat: 'menu.chatCollapse',
+  'chat-admin': 'menu.chatAdmin',
+  'chat-ai': 'menu.chatAI',
+  dashboard: 'menu.dashboard',
+  users: 'menu.users',
+  orders: 'menu.orders',
+  dealers: 'menu.dealers',
+  maintenance: 'menu.maintenance',
+  'manage-inventory': 'menu.manageInventory',
+  shipping: 'menu.shiping'
+};
+
 export default function NavItem({ item, level, isParents = false, setSelectedID }) {
   const theme = useTheme();
   const { mode } = useColorScheme();
   const isDark = mode === 'dark';
   const downMD = useMediaQuery(theme.breakpoints.down('md'));
   const ref = useRef(null);
+  const { t } = useTranslation();
 
   const { pathname } = useLocation();
 
@@ -120,7 +140,7 @@ export default function NavItem({ item, level, isParents = false, setSelectedID 
         </ButtonBase>
 
         {(drawerOpen || (!drawerOpen && level !== 1)) && (
-          <Tooltip title={item.title} disableHoverListener={!hoverStatus}>
+          <Tooltip title={t(itemTranslations[item.id] || item.title)} disableHoverListener={!hoverStatus}>
             <ListItemText
               primary={
                 <Typography
@@ -132,7 +152,7 @@ export default function NavItem({ item, level, isParents = false, setSelectedID 
                     letterSpacing: isSelected ? '-0.01em' : 'normal'
                   }}
                 >
-                  {item.title}
+                  {t(itemTranslations[item.id] || item.title)}
                 </Typography>
               }
               secondary={

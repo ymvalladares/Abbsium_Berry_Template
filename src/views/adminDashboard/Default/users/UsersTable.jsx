@@ -18,9 +18,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Button,
-  useTheme,
-  useMediaQuery
+  Button
 } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 
@@ -28,8 +26,17 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
 import KeyIcon from '@mui/icons-material/Key';
+import AdminPanelSettingsRoundedIcon from '@mui/icons-material/AdminPanelSettingsRounded';
+import StoreRoundedIcon from '@mui/icons-material/StoreRounded';
+import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 
 import { glassCard, gradientButton, gradientIconBox, GRADIENT_DANGER, GRADIENT_WARM } from './aiUi';
+
+const ROLE_CHIP = {
+  Admin: { icon: AdminPanelSettingsRoundedIcon, color: '#ef4444', label: 'Admin' },
+  Dealer: { icon: StoreRoundedIcon, color: '#3b82f6', label: 'Dealer' },
+  User: { icon: PersonRoundedIcon, color: '#8b5cf6', label: 'User' }
+};
 
 const getEmailVerifiedColor = (verified) => (verified ? 'success' : 'warning');
 
@@ -47,17 +54,32 @@ const rowCellSx = (isDark) => ({
 const chipSx = (verified, isDark) => ({
   fontWeight: 500,
   fontSize: '0.75rem',
-  bgcolor: verified
-    ? isDark ? 'rgba(34, 197, 94, 0.2)' : undefined
-    : isDark ? 'rgba(251, 191, 36, 0.2)' : undefined,
-  color: verified
-    ? isDark ? '#4ade80' : undefined
-    : isDark ? '#fbbf24' : undefined,
-  border: verified
-    ? isDark ? '1px solid rgba(34, 197, 94, 0.3)' : undefined
-    : isDark ? '1px solid rgba(251, 191, 36, 0.3)' : undefined,
+  bgcolor: verified ? (isDark ? 'rgba(34, 197, 94, 0.2)' : undefined) : isDark ? 'rgba(251, 191, 36, 0.2)' : undefined,
+  color: verified ? (isDark ? '#4ade80' : undefined) : isDark ? '#fbbf24' : undefined,
+  border: verified ? (isDark ? '1px solid rgba(34, 197, 94, 0.3)' : undefined) : isDark ? '1px solid rgba(251, 191, 36, 0.3)' : undefined,
   '& .MuiChip-icon': { color: 'inherit' }
 });
+
+const roleChipSx = (role, isDark) => {
+  const config = ROLE_CHIP[role] || ROLE_CHIP.User;
+  const { color } = config;
+  return {
+    fontWeight: 700,
+    fontSize: '0.72rem',
+    height: 26,
+    gap: 0.6,
+    px: 1,
+    letterSpacing: '0.02em',
+    color: isDark ? color : color,
+    bgcolor: isDark ? `${color}20` : `${color}10`,
+    border: `1px solid ${isDark ? `${color}35` : `${color}25`}`,
+    '& .MuiChip-icon': {
+      color,
+      fontSize: 15,
+      ml: 0.3
+    }
+  };
+};
 
 const actionBtnSx = (color, bgRgb) => ({
   width: 32,
@@ -230,8 +252,12 @@ const UsersTable = ({ users, selectedUsers, isMobile, isTablet, onSelectAll, onS
 
                   {!isMobile && <TableCell sx={rowCellSx(isDark)}>{user.email}</TableCell>}
                   {!isTablet && (
-                    <TableCell sx={{ ...rowCellSx(isDark), fontWeight: 600, color: isDark ? '#93c5fd' : '#1d4ed8', fontSize: '0.85rem' }}>
-                      {user.role}
+                    <TableCell sx={rowCellSx(isDark)}>
+                      {(() => {
+                        const config = ROLE_CHIP[user.role] || ROLE_CHIP.User;
+                        const RoleIcon = config.icon;
+                        return <Chip label={config.label} icon={<RoleIcon />} size="small" sx={roleChipSx(user.role, isDark)} />;
+                      })()}
                     </TableCell>
                   )}
 
@@ -246,7 +272,11 @@ const UsersTable = ({ users, selectedUsers, isMobile, isTablet, onSelectAll, onS
 
                   <TableCell align="right" sx={rowCellSx(isDark)}>
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.75 }}>
-                      <IconButton size="small" onClick={() => onEditUser(user)} sx={actionBtnSx(isDark ? '#60a5fa' : '#1d4ed8', '59,130,246')}>
+                      <IconButton
+                        size="small"
+                        onClick={() => onEditUser(user)}
+                        sx={actionBtnSx(isDark ? '#60a5fa' : '#1d4ed8', '59,130,246')}
+                      >
                         <EditIcon fontSize="small" />
                       </IconButton>
 
@@ -312,12 +342,17 @@ const UsersTable = ({ users, selectedUsers, isMobile, isTablet, onSelectAll, onS
             </Box>
           )}
 
-          <Typography variant="caption" sx={{ display: 'block', mt: 2, color: '#fb7185', fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.75rem' } }}>
+          <Typography
+            variant="caption"
+            sx={{ display: 'block', mt: 2, color: '#fb7185', fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.75rem' } }}
+          >
             This action cannot be undone.
           </Typography>
         </DialogContent>
 
-        <DialogActions sx={{ px: { xs: 2, sm: 3 }, pb: { xs: 2.5, sm: 2.5 }, gap: { xs: 1, sm: 1 }, flexDirection: { xs: 'row', sm: 'row' } }}>
+        <DialogActions
+          sx={{ px: { xs: 2, sm: 3 }, pb: { xs: 2.5, sm: 2.5 }, gap: { xs: 1, sm: 1 }, flexDirection: { xs: 'row', sm: 'row' } }}
+        >
           <Button
             onClick={handleCancelDelete}
             variant="outlined"
@@ -341,14 +376,7 @@ const UsersTable = ({ users, selectedUsers, isMobile, isTablet, onSelectAll, onS
       {/* =========================
           RESET PASSWORD DIALOG
           ========================= */}
-      <Dialog
-        open={openReset}
-        onClose={handleCancelReset}
-        fullScreen={isMobile}
-        fullWidth
-        maxWidth="xs"
-        PaperProps={{ sx: dialogPaperSx }}
-      >
+      <Dialog open={openReset} onClose={handleCancelReset} fullScreen={isMobile} fullWidth maxWidth="xs" PaperProps={{ sx: dialogPaperSx }}>
         <DialogTitle sx={{ p: { xs: 2, sm: 3 }, pb: { xs: 1.5, sm: 2 } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box sx={gradientIconBox({ xs: 36, sm: 40 }, '12px', GRADIENT_WARM, '251,146,60')}>
@@ -381,7 +409,9 @@ const UsersTable = ({ users, selectedUsers, isMobile, isTablet, onSelectAll, onS
           </Typography>
         </DialogContent>
 
-        <DialogActions sx={{ px: { xs: 2, sm: 3 }, pb: { xs: 2.5, sm: 2.5 }, gap: { xs: 1, sm: 1 }, flexDirection: { xs: 'row', sm: 'row' } }}>
+        <DialogActions
+          sx={{ px: { xs: 2, sm: 3 }, pb: { xs: 2.5, sm: 2.5 }, gap: { xs: 1, sm: 1 }, flexDirection: { xs: 'row', sm: 'row' } }}
+        >
           <Button
             onClick={handleCancelReset}
             variant="outlined"

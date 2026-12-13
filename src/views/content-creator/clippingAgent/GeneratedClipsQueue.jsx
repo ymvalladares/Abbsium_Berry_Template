@@ -11,24 +11,23 @@ import {
   Tooltip,
   Chip,
   CircularProgress,
-  Collapse
+  Collapse,
+  useMediaQuery,
+  useTheme
 } from '@mui/material';
 import { alpha, useColorScheme } from '@mui/material/styles';
 import {
   IconCheck,
   IconDownload,
-  IconCalendar,
   IconScissors,
   IconFlame,
   IconPlayerPlay,
-  IconPlayerPause,
   IconDeviceMobile,
   IconDeviceTv,
   IconSquare,
   IconUpload,
   IconHash,
   IconClock,
-  IconCopy,
   IconShare,
   IconTrash,
   IconX,
@@ -36,8 +35,11 @@ import {
   IconChevronUp,
   IconSparkles,
   IconBulb,
-  IconTarget
+  IconTarget,
+  IconRefresh
 } from '@tabler/icons-react';
+
+import { ACCENT, GRADIENT_MAIN, glowShadow } from '../../chat/aiUi';
 
 const HASHTAG_SETS = [
   ['#viral', '#fyp', '#trending', '#foryou'],
@@ -104,7 +106,7 @@ const ClipCard = memo(function ClipCard({ clip, i, aspectRatio, isDark, FormatIc
     <Zoom key={clip.id} in timeout={300 + i * 80}>
       <Box
         sx={{
-          borderRadius: '28px',
+          borderRadius: '24px',
           overflow: 'hidden',
           border: '1px solid',
           borderColor: ready ? alpha('#fff', 0.08) : alpha('#2563eb', 0.08),
@@ -128,7 +130,7 @@ const ClipCard = memo(function ClipCard({ clip, i, aspectRatio, isDark, FormatIc
             bgcolor: '#0a0a0a',
             position: 'relative',
             overflow: 'hidden',
-            borderRadius: ready ? '24px 24px 0 0' : '24px'
+            borderRadius: ready ? '20px 20px 0 0' : '20px'
           }}
         >
           {isPlaying && videoLoaded && clip.videoUrl ? (
@@ -366,21 +368,20 @@ const ClipCard = memo(function ClipCard({ clip, i, aspectRatio, isDark, FormatIc
 
               <Collapse in={showDetails}>
                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, mt: 1.5 }}>
-                  {/* Viral Potential */}
-                    <Box
-                      sx={{
-                        p: 1.75,
-                        borderRadius: '16px',
-                        border: '1px solid',
-                        borderColor: isDark ? alpha('#fff', 0.07) : alpha(scoreColor, 0.15),
-                        bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
-                        backdropFilter: 'blur(10px)',
-                        willChange: 'transform',
-                        transform: 'translateZ(0)',
-                        transition: 'transform 0.2s, border-color 0.2s',
-                        '&:hover': { borderColor: alpha(scoreColor, 0.4), transform: 'translate3d(0, -1px, 0)' }
-                      }}
-                    >
+                  <Box
+                    sx={{
+                      p: 1.75,
+                      borderRadius: '16px',
+                      border: '1px solid',
+                      borderColor: isDark ? alpha('#fff', 0.07) : alpha(scoreColor, 0.15),
+                      bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
+                      backdropFilter: 'blur(10px)',
+                      willChange: 'transform',
+                      transform: 'translateZ(0)',
+                      transition: 'transform 0.2s, border-color 0.2s',
+                      '&:hover': { borderColor: alpha(scoreColor, 0.4), transform: 'translate3d(0, -1px, 0)' }
+                    }}
+                  >
                     <Box
                       sx={{
                         width: 36,
@@ -418,21 +419,20 @@ const ClipCard = memo(function ClipCard({ clip, i, aspectRatio, isDark, FormatIc
                     </Typography>
                   </Box>
 
-                  {/* Best Hook */}
-                    <Box
-                      sx={{
-                        p: 1.75,
-                        borderRadius: '16px',
-                        border: '1px solid',
-                        borderColor: isDark ? alpha('#fff', 0.07) : alpha('#3b82f6', 0.15),
-                        bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
-                        backdropFilter: 'blur(10px)',
-                        willChange: 'transform',
-                        transform: 'translateZ(0)',
-                        transition: 'transform 0.2s, border-color 0.2s',
-                        '&:hover': { borderColor: alpha('#3b82f6', 0.4), transform: 'translate3d(0, -1px, 0)' }
-                      }}
-                    >
+                  <Box
+                    sx={{
+                      p: 1.75,
+                      borderRadius: '16px',
+                      border: '1px solid',
+                      borderColor: isDark ? alpha('#fff', 0.07) : alpha('#3b82f6', 0.15),
+                      bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
+                      backdropFilter: 'blur(10px)',
+                      willChange: 'transform',
+                      transform: 'translateZ(0)',
+                      transition: 'transform 0.2s, border-color 0.2s',
+                      '&:hover': { borderColor: alpha('#3b82f6', 0.4), transform: 'translate3d(0, -1px, 0)' }
+                    }}
+                  >
                     <Box
                       sx={{
                         width: 36,
@@ -463,21 +463,20 @@ const ClipCard = memo(function ClipCard({ clip, i, aspectRatio, isDark, FormatIc
                     </Typography>
                   </Box>
 
-                  {/* Best Time to Post */}
-                    <Box
-                      sx={{
-                        p: 1.75,
-                        borderRadius: '16px',
-                        border: '1px solid',
-                        borderColor: isDark ? alpha('#fff', 0.07) : alpha('#10b981', 0.15),
-                        bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
-                        backdropFilter: 'blur(10px)',
-                        willChange: 'transform',
-                        transform: 'translateZ(0)',
-                        transition: 'transform 0.2s, border-color 0.2s',
-                        '&:hover': { borderColor: alpha('#10b981', 0.4), transform: 'translate3d(0, -1px, 0)' }
-                      }}
-                    >
+                  <Box
+                    sx={{
+                      p: 1.75,
+                      borderRadius: '16px',
+                      border: '1px solid',
+                      borderColor: isDark ? alpha('#fff', 0.07) : alpha('#10b981', 0.15),
+                      bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
+                      backdropFilter: 'blur(10px)',
+                      willChange: 'transform',
+                      transform: 'translateZ(0)',
+                      transition: 'transform 0.2s, border-color 0.2s',
+                      '&:hover': { borderColor: alpha('#10b981', 0.4), transform: 'translate3d(0, -1px, 0)' }
+                    }}
+                  >
                     <Box
                       sx={{
                         width: 36,
@@ -508,21 +507,20 @@ const ClipCard = memo(function ClipCard({ clip, i, aspectRatio, isDark, FormatIc
                     </Typography>
                   </Box>
 
-                  {/* Recommended Hashtags */}
-                    <Box
-                      sx={{
-                        p: 1.75,
-                        borderRadius: '16px',
-                        border: '1px solid',
-                        borderColor: isDark ? alpha('#fff', 0.07) : alpha('#2563eb', 0.15),
-                        bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
-                        backdropFilter: 'blur(10px)',
-                        willChange: 'transform',
-                        transform: 'translateZ(0)',
-                        transition: 'transform 0.2s, border-color 0.2s',
-                        '&:hover': { borderColor: alpha('#2563eb', 0.4), transform: 'translate3d(0, -1px, 0)' }
-                      }}
-                    >
+                  <Box
+                    sx={{
+                      p: 1.75,
+                      borderRadius: '16px',
+                      border: '1px solid',
+                      borderColor: isDark ? alpha('#fff', 0.07) : alpha('#2563eb', 0.15),
+                      bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
+                      backdropFilter: 'blur(10px)',
+                      willChange: 'transform',
+                      transform: 'translateZ(0)',
+                      transition: 'transform 0.2s, border-color 0.2s',
+                      '&:hover': { borderColor: alpha('#2563eb', 0.4), transform: 'translate3d(0, -1px, 0)' }
+                    }}
+                  >
                     <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 1 }}>
                       <IconHash size={14} color="#2563eb" />
                       <Typography
@@ -577,8 +575,11 @@ export default function GeneratedClipsQueue({
   clipCount,
   format,
   onPublish,
-  onCleanup
+  onCleanup,
+  onReset
 }) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   const [localClips, setLocalClips] = useState([]);
@@ -625,10 +626,10 @@ export default function GeneratedClipsQueue({
 
   return (
     <Fade in>
-      <Stack spacing={3}>
+      <Stack spacing={2.5}>
         <Box
           sx={{
-            borderRadius: '32px',
+            borderRadius: '28px',
             border: '1px solid',
             borderColor: isDark ? alpha('#fff', 0.06) : alpha('#000', 0.04),
             bgcolor: isDark ? 'rgba(15, 23, 42, 0.4)' : 'rgba(250, 251, 252, 0.6)',
@@ -637,12 +638,19 @@ export default function GeneratedClipsQueue({
             boxShadow: isDark ? '0 8px 40px rgba(0,0,0,0.3)' : '0 8px 40px rgba(0,0,0,0.04)'
           }}
         >
-          <Box sx={{ p: 2.5, borderBottom: '1px solid', borderColor: isDark ? alpha('#fff', 0.04) : alpha('#000', 0.04) }}>
-            <Stack direction="row" spacing={2} alignItems="center">
+          <Box
+            sx={{
+              p: { xs: 2, sm: 2.5 },
+              borderBottom: '1px solid',
+              borderColor: isDark ? alpha('#fff', 0.04) : alpha('#000', 0.04),
+              bgcolor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(59,130,246,0.02)'
+            }}
+          >
+            <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
               <Box
                 sx={{
-                  width: 40,
-                  height: 40,
+                  width: { xs: 44, sm: 48 },
+                  height: { xs: 44, sm: 48 },
                   borderRadius: '16px',
                   bgcolor: allReady ? alpha('#10b981', 0.12) : alpha('#2563eb', 0.08),
                   display: 'flex',
@@ -651,39 +659,77 @@ export default function GeneratedClipsQueue({
                 }}
               >
                 {allReady ? (
-                  <IconCheck size={20} color="#10b981" />
+                  <IconCheck size={22} color="#10b981" />
                 ) : isGenerating ? (
-                  <CircularProgress size={20} sx={{ color: '#2563eb' }} />
+                  <CircularProgress size={22} sx={{ color: '#2563eb' }} />
                 ) : (
-                  <IconScissors size={20} color="#2563eb" />
+                  <IconScissors size={22} color="#2563eb" />
                 )}
               </Box>
-              <Box sx={{ flex: 1 }}>
-                <Typography sx={{ fontWeight: 800, fontSize: '1rem', letterSpacing: '-0.02em' }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 800, fontSize: { xs: '1rem', sm: '1.1rem' }, letterSpacing: '-0.02em' }}>
                   {allReady ? 'All clips ready' : jobMessage || STATUS_LABELS[jobStatus] || 'Processing...'}
                 </Typography>
                 {!hasRealClips && isGenerating && jobProgress > 0 && jobProgress < 100 && (
-                  <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', mt: 0.15 }}>
+                  <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', mt: 0.25 }}>
                     {Math.round(jobProgress)}% complete
                   </Typography>
                 )}
               </Box>
-              {allReady && (
-                <Chip
-                  icon={<IconSparkles size={14} />}
-                  label={`Avg ${avgScore}%`}
-                  size="small"
-                  sx={{
-                    borderRadius: '14px',
-                    fontWeight: 700,
-                    height: 28,
-                    fontSize: '0.75rem',
-                    bgcolor: alpha('#f59e0b', 0.1),
-                    color: '#f59e0b',
-                    '& .MuiChip-icon': { color: '#f59e0b' }
-                  }}
-                />
-              )}
+              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                {allReady && (
+                  <>
+                    <Chip
+                      icon={<IconScissors size={14} />}
+                      label={`${localClips.length} clips`}
+                      size="small"
+                      sx={{
+                        borderRadius: '14px',
+                        fontWeight: 700,
+                        height: 28,
+                        fontSize: '0.75rem',
+                        bgcolor: alpha('#2563eb', 0.1),
+                        color: '#2563eb',
+                        '& .MuiChip-icon': { color: '#2563eb' }
+                      }}
+                    />
+                    <Chip
+                      icon={<IconSparkles size={14} />}
+                      label={`Avg ${avgScore}%`}
+                      size="small"
+                      sx={{
+                        borderRadius: '14px',
+                        fontWeight: 700,
+                        height: 28,
+                        fontSize: '0.75rem',
+                        bgcolor: alpha('#f59e0b', 0.1),
+                        color: '#f59e0b',
+                        '& .MuiChip-icon': { color: '#f59e0b' }
+                      }}
+                    />
+                  </>
+                )}
+                {allReady && onReset && (
+                  <Button
+                    size="small"
+                    startIcon={<IconRefresh size={16} />}
+                    onClick={onReset}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      fontSize: '0.75rem',
+                      color: ACCENT,
+                      border: '1px solid',
+                      borderColor: alpha(ACCENT, 0.25),
+                      bgcolor: alpha(ACCENT, 0.06),
+                      borderRadius: '12px',
+                      '&:hover': { bgcolor: alpha(ACCENT, 0.12), borderColor: alpha(ACCENT, 0.4) }
+                    }}
+                  >
+                    New
+                  </Button>
+                )}
+              </Stack>
             </Stack>
             {!allReady && isGenerating && (
               <Box sx={{ mt: 2 }}>
@@ -706,11 +752,11 @@ export default function GeneratedClipsQueue({
               display: 'grid',
               gridTemplateColumns: {
                 xs: '1fr',
-                sm: clipCount <= 3 ? `repeat(${clipCount}, 1fr)` : 'repeat(3, 1fr)',
-                md: clipCount <= 5 ? `repeat(${Math.min(clipCount, 3)}, 1fr)` : 'repeat(4, 1fr)'
+                sm: 'repeat(2, 1fr)',
+                md: clipCount <= 3 ? 'repeat(3, 1fr)' : 'repeat(4, 1fr)'
               },
-              gap: 2.5,
-              p: 2.5
+              gap: { xs: 2, sm: 2.5 },
+              p: { xs: 2, sm: 2.5 }
             }}
           >
             {localClips.map((clip, i) => (
@@ -733,10 +779,12 @@ export default function GeneratedClipsQueue({
               sx={{
                 borderTop: '1px solid',
                 borderColor: isDark ? alpha('#fff', 0.04) : alpha('#000', 0.04),
-                p: 2.5,
+                p: { xs: 2, sm: 2.5 },
                 display: 'flex',
+                flexWrap: 'wrap',
                 justifyContent: 'center',
-                gap: 2
+                gap: { xs: 1, sm: 2 },
+                bgcolor: isDark ? 'rgba(0,0,0,0.15)' : 'rgba(59,130,246,0.015)'
               }}
             >
               <Button
@@ -745,9 +793,10 @@ export default function GeneratedClipsQueue({
                 sx={{
                   textTransform: 'none',
                   fontWeight: 600,
-                  fontSize: '0.85rem',
+                  fontSize: { xs: '0.8rem', sm: '0.85rem' },
                   color: 'text.secondary',
                   borderRadius: '14px',
+                  px: { xs: 1.5, sm: 2 },
                   '&:hover': { bgcolor: alpha('#2563eb', 0.06) }
                 }}
                 onClick={() => {
@@ -764,9 +813,10 @@ export default function GeneratedClipsQueue({
                 sx={{
                   textTransform: 'none',
                   fontWeight: 600,
-                  fontSize: '0.85rem',
+                  fontSize: { xs: '0.8rem', sm: '0.85rem' },
                   color: 'text.secondary',
                   borderRadius: '14px',
+                  px: { xs: 1.5, sm: 2 },
                   '&:hover': { bgcolor: alpha('#2563eb', 0.06) }
                 }}
               >
@@ -780,11 +830,12 @@ export default function GeneratedClipsQueue({
                 sx={{
                   textTransform: 'none',
                   fontWeight: 700,
-                  fontSize: '0.85rem',
+                  fontSize: { xs: '0.8rem', sm: '0.85rem' },
                   borderRadius: '14px',
-                  background: 'linear-gradient(135deg, #2563eb, #3b82f6)',
-                  boxShadow: `0 4px 16px ${alpha('#2563eb', 0.3)}`,
-                  '&:hover': { background: 'linear-gradient(135deg, #4527A0, #651FFF)', boxShadow: `0 6px 24px ${alpha('#2563eb', 0.4)}` }
+                  px: { xs: 2, sm: 3 },
+                  background: GRADIENT_MAIN,
+                  boxShadow: glowShadow('59,130,246', 0.4, 16),
+                  '&:hover': { background: GRADIENT_MAIN, filter: 'brightness(1.1)', boxShadow: glowShadow('59,130,246', 0.5, 20) }
                 }}
               >
                 Publish
@@ -792,7 +843,7 @@ export default function GeneratedClipsQueue({
               {onCleanup && (
                 <Button
                   size="small"
-                  startIcon={isCleaning ? <CircularProgress size={18} sx={{ color: '#ef4444' }} /> : <IconTrash size={18} />}
+                  startIcon={isCleaning ? <CircularProgress size={16} sx={{ color: '#ef4444' }} /> : <IconTrash size={16} />}
                   disabled={isCleaning}
                   onClick={async () => {
                     setIsCleaning(true);
@@ -802,14 +853,15 @@ export default function GeneratedClipsQueue({
                   sx={{
                     textTransform: 'none',
                     fontWeight: 600,
-                    fontSize: '0.85rem',
+                    fontSize: { xs: '0.75rem', sm: '0.8rem' },
                     color: '#ef4444',
                     borderRadius: '14px',
+                    px: { xs: 1.5, sm: 2 },
                     '&:hover': { bgcolor: alpha('#ef4444', 0.06) },
                     '&:disabled': { opacity: 0.5 }
                   }}
                 >
-                  Free Disk Space
+                  {isMobile ? 'Free Space' : 'Free Disk Space'}
                 </Button>
               )}
             </Box>

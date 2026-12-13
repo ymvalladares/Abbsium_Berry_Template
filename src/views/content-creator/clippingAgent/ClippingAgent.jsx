@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Box,
   Typography,
@@ -10,7 +10,9 @@ import {
   Fade,
   CircularProgress,
   Chip,
-  LinearProgress
+  LinearProgress,
+  useMediaQuery,
+  useTheme
 } from '@mui/material';
 import { alpha, useColorScheme } from '@mui/material/styles';
 import {
@@ -37,7 +39,7 @@ import { useNotification } from 'contexts/NotificationContext';
 import { useNavigate } from 'react-router-dom';
 import { clippingAPI } from 'services/AxiosService';
 import { clippingSignalR } from 'services/ClippingSignalRService';
-import { ACCENT, GRADIENT_MAIN, glowShadow, glassCard, gradientIconBox, gradientText, AuroraLayer } from '../../chat/aiUi';
+import { ACCENT, GRADIENT_MAIN, glowShadow, glassCard, gradientIconBox, gradientText, AuroraLayer, glassInput } from '../../chat/aiUi';
 
 const getYoutubeId = (url) => {
   const m = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
@@ -45,15 +47,15 @@ const getYoutubeId = (url) => {
 };
 
 const CLIP_COUNTS = [
-  { value: 3, label: '3 clips' },
-  { value: 5, label: '5 clips' },
-  { value: 10, label: '10 clips' }
+  { value: 3, label: '3', sub: 'Quick' },
+  { value: 5, label: '5', sub: 'Balanced' },
+  { value: 10, label: '10', sub: 'Complete' }
 ];
 
 const ASPECT_RATIOS = [
-  { id: '9:16', label: '9:16', sub: 'Vertical', icon: IconDeviceMobile },
-  { id: '1:1', label: '1:1', sub: 'Square', icon: IconSquare },
-  { id: '16:9', label: '16:9', sub: 'Landscape', icon: IconDeviceTv }
+  { id: '9:16', label: '9:16', sub: 'Vertical', icon: IconDeviceMobile, platforms: 'TikTok, Reels, Shorts' },
+  { id: '1:1', label: '1:1', sub: 'Square', icon: IconSquare, platforms: 'Feed, Profile' },
+  { id: '16:9', label: '16:9', sub: 'Landscape', icon: IconDeviceTv, platforms: 'YouTube, Vimeo' }
 ];
 
 const PLATFORMS = [
@@ -83,6 +85,8 @@ const transformClipData = (c) => {
 };
 
 export default function ClippingAgent() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   const notify = useNotification();
@@ -212,17 +216,273 @@ export default function ClippingAgent() {
     setGeneratedClips([]);
   };
 
+  const StepIndicator = () => (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
+      {[0, 1].map((i) => (
+        <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            onClick={() => i < step && setStep(i)}
+            sx={{
+              width: 32,
+              height: 32,
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: step === i ? GRADIENT_MAIN : isDark ? 'rgba(255,255,255,0.06)' : 'rgba(59,130,246,0.06)',
+              border: step === i ? 'none' : `1.5px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(59,130,246,0.15)'}`,
+              cursor: i < step ? 'pointer' : 'default',
+              transition: 'all 0.3s',
+              boxShadow: step === i ? glowShadow('59,130,246', 0.4, 12) : 'none'
+            }}
+          >
+            {i < step ? (
+              <IconCheck size={14} color={isDark ? '#fff' : ACCENT} />
+            ) : (
+              <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, color: step === i ? '#fff' : 'text.secondary' }}>{i + 1}</Typography>
+            )}
+          </Box>
+          {i < 1 && (
+            <Box
+              sx={{
+                width: 60,
+                height: 2,
+                borderRadius: 1,
+                bgcolor: i < step ? ACCENT : isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.1)',
+                transition: 'all 0.3s'
+              }}
+            />
+          )}
+        </Box>
+      ))}
+      <Box sx={{ ml: 'auto', display: { xs: 'none', sm: 'block' } }}>
+        <Typography sx={{ fontSize: '0.7rem', fontWeight: 600, color: 'text.secondary', letterSpacing: '0.04em' }}>
+          Step {step + 1} of 2
+        </Typography>
+      </Box>
+    </Box>
+  );
+
+  const GenerationProgressPanel = () => (
+    <Box
+      sx={{
+        ...glassCard(isDark),
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        height: 'fit-content',
+        position: isMobile ? 'static' : 'sticky',
+        top: isMobile ? 'auto' : 100
+      }}
+    >
+      <AuroraLayer isDark={isDark} />
+
+      <Box sx={{ position: 'relative', zIndex: 1, p: { xs: 2.5, sm: 3 } }}>
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 3 }}>
+          <Box
+            sx={{
+              ...gradientIconBox(40, '14px'),
+              '@keyframes aiPulse': {
+                '0%': { boxShadow: glowShadow('59,130,246', 0.35, 14) },
+                '50%': { boxShadow: glowShadow('59,130,246', 0.65, 22) },
+                '100%': { boxShadow: glowShadow('59,130,246', 0.35, 14) }
+              },
+              animation: isGenerating ? 'aiPulse 2s ease-in-out infinite' : undefined
+            }}
+          >
+            <IconSparkles size={20} color="#fff" />
+          </Box>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: '1rem', letterSpacing: '-0.02em' }}>AI Processing</Typography>
+            <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Real-time generation stats</Typography>
+          </Box>
+          {jobStatus === 'completed' && (
+            <Chip
+              size="small"
+              icon={<IconCheck size={12} />}
+              label="Ready"
+              sx={{
+                borderRadius: '12px',
+                height: 24,
+                fontSize: '0.65rem',
+                fontWeight: 700,
+                bgcolor: alpha('#10b981', 0.12),
+                color: '#10b981',
+                boxShadow: glowShadow('16,185,129', 0.3, 8),
+                '& .MuiChip-icon': { color: '#10b981' }
+              }}
+            />
+          )}
+        </Stack>
+
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr' }, gap: 1.5 }}>
+          {[
+            { label: 'Clips', value: clipCount, icon: IconScissors, color: '#3b82f6' },
+            {
+              label: 'Format',
+              value: aspectRatio,
+              icon: aspectRatio === '9:16' ? IconDeviceMobile : aspectRatio === '1:1' ? IconSquare : IconDeviceTv,
+              color: '#60a5fa'
+            },
+            {
+              label: 'Status',
+              value: jobStatus === 'completed' ? 'Ready' : jobStatus,
+              icon: jobStatus === 'completed' ? IconCheck : IconSparkles,
+              color: jobStatus === 'completed' ? '#10b981' : '#2563eb'
+            },
+            { label: 'Progress', value: `${Math.round(jobProgress)}%`, icon: IconTarget, color: '#f59e0b' }
+          ].map((item, i) => (
+            <Box
+              key={i}
+              sx={{
+                p: 1.5,
+                borderRadius: '16px',
+                border: '1px solid',
+                borderColor: isDark ? 'rgba(255,255,255,0.07)' : alpha(ACCENT, 0.1),
+                bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
+                backdropFilter: 'blur(10px)',
+                transition: 'all 0.25s',
+                '&:hover': { borderColor: alpha(item.color, 0.4), boxShadow: glowShadow('59,130,246', 0.12, 12) }
+              }}
+            >
+              <Box
+                sx={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: '10px',
+                  background: `linear-gradient(135deg, ${alpha(item.color, 0.18)}, ${alpha(item.color, 0.06)})`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mb: 1,
+                  boxShadow: `inset 0 1px 0 rgba(255,255,255,0.12)`
+                }}
+              >
+                <item.icon size={14} color={item.color} />
+              </Box>
+              <Typography
+                sx={{
+                  fontSize: '0.6rem',
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  lineHeight: 1.2
+                }}
+              >
+                {item.label}
+              </Typography>
+              <Typography
+                sx={{
+                  fontSize: '0.9rem',
+                  fontWeight: 800,
+                  color: 'text.primary',
+                  letterSpacing: '-0.01em',
+                  mt: 0.15,
+                  textTransform: 'capitalize'
+                }}
+              >
+                {item.value}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+
+        <Box sx={{ mt: 2.5 }}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+            <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary' }}>
+              {jobStatus === 'completed' ? 'Generation complete' : 'Generation progress'}
+            </Typography>
+            <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#f59e0b' }}>{Math.round(jobProgress)}%</Typography>
+          </Stack>
+          <LinearProgress
+            variant="determinate"
+            value={jobProgress || 0}
+            sx={{
+              height: 8,
+              borderRadius: '8px',
+              bgcolor: isDark ? 'rgba(59,130,246,0.1)' : alpha(ACCENT, 0.1),
+              boxShadow: `inset 0 1px 2px rgba(0,0,0,0.08)`,
+              '& .MuiLinearProgress-bar': {
+                borderRadius: '8px',
+                background:
+                  jobStatus === 'completed' ? 'linear-gradient(90deg, #10b981, #34d399)' : 'linear-gradient(90deg, #60a5fa, #2563eb)'
+              }
+            }}
+          />
+          {jobMessage && jobStatus !== 'completed' && (
+            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', mt: 1 }}>{jobMessage}</Typography>
+          )}
+        </Box>
+
+        <Box sx={{ height: 1, background: `linear-gradient(90deg, transparent, ${alpha(ACCENT, 0.2)}, transparent)`, my: 2.5 }} />
+
+        <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 1.5, letterSpacing: '-0.01em' }}>Target Platforms</Typography>
+        <Stack spacing={1}>
+          {PLATFORMS.map((p, i) => {
+            const Icon = p.icon;
+            return (
+              <Box
+                key={i}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.5,
+                  p: 1.25,
+                  borderRadius: '14px',
+                  border: '1px solid',
+                  borderColor: isDark ? 'rgba(255,255,255,0.07)' : alpha(ACCENT, 0.1),
+                  bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
+                  backdropFilter: 'blur(10px)',
+                  transition: 'all 0.2s',
+                  '&:hover': { borderColor: alpha(p.color, 0.35), bgcolor: alpha(p.color, 0.06), transform: 'translateY(-1px)' }
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: '10px',
+                    bgcolor: alpha(p.color, isDark ? 0.15 : 0.08),
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: `inset 0 1px 0 rgba(255,255,255,0.1)`
+                  }}
+                >
+                  <Icon size={16} color={p.color} />
+                </Box>
+                <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.primary' }}>{p.label}</Typography>
+                <Box
+                  sx={{
+                    ml: 'auto',
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    bgcolor: '#10b981',
+                    boxShadow: `0 0 8px ${alpha('#10b981', 0.6)}`
+                  }}
+                />
+              </Box>
+            );
+          })}
+        </Stack>
+      </Box>
+    </Box>
+  );
+
   return (
-    <Box sx={{ py: { xs: 1, sm: 1.5 }, width: '100%', maxWidth: '100%' }}>
-      {/* ── Header ── */}
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2.5 }}>
+    <Box sx={{ py: { xs: 1.5, sm: 2 }, width: '100%', maxWidth: '100%' }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <Box sx={gradientIconBox(36, '12px')}>
-            <IconScissors size={16} color="#fff" />
+          <Box sx={gradientIconBox(40, '14px')}>
+            <IconScissors size={18} color="#fff" />
           </Box>
           <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', letterSpacing: '-0.02em', ...gradientText }}>Clipping Agent</Typography>
-            <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Turn long videos into viral short clips</Typography>
+            <Typography sx={{ fontWeight: 800, fontSize: { xs: '1rem', sm: '1.15rem' }, letterSpacing: '-0.02em', ...gradientText }}>
+              Clipping Agent
+            </Typography>
+            <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', mt: 0.15 }}>Turn long videos into viral short clips</Typography>
           </Box>
         </Stack>
         {startGen && (
@@ -247,28 +507,20 @@ export default function ClippingAgent() {
         )}
       </Stack>
 
-      {/* ── Content Layout ── */}
-      <Box sx={{ display: 'flex', gap: 2.5, alignItems: 'stretch' }}>
-        {/* ── Main Card ── */}
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          {!startGen && (
-            <Box
-              sx={{
-                ...glassCard(isDark),
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column'
-              }}
-            >
+      {!startGen && (
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: 2.5, alignItems: 'flex-start' }}>
+          <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
+            <Box sx={{ ...glassCard(isDark), overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
               <AuroraLayer isDark={isDark} />
 
               <Box sx={{ p: { xs: 2.5, sm: 3 }, flex: 1, position: 'relative', zIndex: 1 }}>
-                {/* Step 0: URL */}
+                <StepIndicator />
+
                 {step === 0 && (
                   <Stack spacing={2.5}>
                     <Box>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', mb: 0.25 }}>Paste your video URL</Typography>
-                      <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', lineHeight: 1.4 }}>
+                      <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.5 }}>Paste your video URL</Typography>
+                      <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', lineHeight: 1.5 }}>
                         We'll find the best moments and turn them into short clips automatically
                       </Typography>
                     </Box>
@@ -293,19 +545,7 @@ export default function ClippingAgent() {
                           </InputAdornment>
                         )
                       }}
-                      sx={{
-                        '& .MuiOutlinedInput-root': {
-                          borderRadius: 3,
-                          fontSize: '0.9rem',
-                          bgcolor: isDark ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.85)',
-                          backdropFilter: 'blur(10px)',
-                          transition: 'all 0.25s',
-                          '& fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.12)' : alpha(ACCENT, 0.2) },
-                          '&:hover fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.25)' : alpha(ACCENT, 0.45) },
-                          '&.Mui-focused fieldset': { borderColor: ACCENT, borderWidth: 2 },
-                          '&.Mui-focused': { boxShadow: glowShadow('59,130,246', 0.14, 12) }
-                        }
-                      }}
+                      sx={{ ...glassInput(isDark), '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
                     />
 
                     {videoId && (
@@ -333,31 +573,29 @@ export default function ClippingAgent() {
                   </Stack>
                 )}
 
-                {/* Step 1: Quick Config */}
                 {step === 1 && (
-                  <Stack spacing={2.5}>
+                  <Stack spacing={3}>
                     <Box>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', mb: 0.25 }}>Quick settings</Typography>
-                      <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>
+                      <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.5 }}>Quick settings</Typography>
+                      <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', lineHeight: 1.5 }}>
                         Choose how many clips and what format you need
                       </Typography>
                     </Box>
 
-                    {/* Clip count */}
                     <Box>
                       <Typography
                         sx={{
-                          fontWeight: 600,
-                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          fontSize: '0.72rem',
                           color: 'text.secondary',
                           textTransform: 'uppercase',
-                          letterSpacing: '0.05em',
-                          mb: 1
+                          letterSpacing: '0.06em',
+                          mb: 1.25
                         }}
                       >
                         Number of clips
                       </Typography>
-                      <Stack direction="row" spacing={1}>
+                      <Stack direction="row" spacing={1.25}>
                         {CLIP_COUNTS.map((c) => {
                           const sel = clipCount === c.value;
                           return (
@@ -366,8 +604,9 @@ export default function ClippingAgent() {
                               onClick={() => setClipCount(c.value)}
                               sx={{
                                 flex: 1,
-                                py: 1.5,
-                                borderRadius: 2.5,
+                                py: { xs: 1.5, sm: 2 },
+                                px: { xs: 1, sm: 1.5 },
+                                borderRadius: '18px',
                                 border: '2px solid',
                                 borderColor: sel ? ACCENT : isDark ? 'rgba(255,255,255,0.12)' : 'rgba(59,130,246,0.15)',
                                 bgcolor: sel ? alpha(ACCENT, 0.08) : isDark ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.7)',
@@ -376,34 +615,49 @@ export default function ClippingAgent() {
                                 transition: 'all 0.2s',
                                 position: 'relative',
                                 boxShadow: sel ? glowShadow('59,130,246', 0.25, 14) : 'none',
-                                '&:hover': { borderColor: ACCENT }
+                                '&:hover': { borderColor: ACCENT, transform: 'translateY(-1px)' }
                               }}
                             >
                               {sel && (
                                 <Box
                                   sx={{
                                     position: 'absolute',
-                                    top: 5,
-                                    right: 5,
-                                    width: 16,
-                                    height: 16,
+                                    top: 6,
+                                    right: 6,
+                                    width: 18,
+                                    height: 18,
                                     borderRadius: '50%',
                                     bgcolor: '#10b981',
                                     display: 'flex',
                                     alignItems: 'center',
-                                    justifyContent: 'center'
+                                    justifyContent: 'center',
+                                    boxShadow: '0 2px 8px rgba(16,185,129,0.4)'
                                   }}
                                 >
-                                  <IconCheck size={9} color="#fff" />
+                                  <IconCheck size={10} color="#fff" />
                                 </Box>
                               )}
                               <Typography
-                                sx={{ fontWeight: 800, fontSize: '1.25rem', color: sel ? ACCENT : 'text.primary', lineHeight: 1 }}
+                                sx={{
+                                  fontWeight: 800,
+                                  fontSize: { xs: '1.3rem', sm: '1.5rem' },
+                                  color: sel ? ACCENT : 'text.primary',
+                                  lineHeight: 1
+                                }}
                               >
                                 {c.value}
                               </Typography>
-                              <Typography sx={{ fontSize: '0.7rem', color: sel ? ACCENT : 'text.secondary', fontWeight: 600, mt: 0.2 }}>
-                                {c.label}
+                              <Typography
+                                sx={{
+                                  fontSize: '0.7rem',
+                                  color: sel ? ACCENT : 'text.secondary',
+                                  fontWeight: 700,
+                                  mt: 0.3,
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.04em'
+                                }}
+                              >
+                                {c.sub}
                               </Typography>
                             </Box>
                           );
@@ -411,21 +665,20 @@ export default function ClippingAgent() {
                       </Stack>
                     </Box>
 
-                    {/* Aspect ratio */}
                     <Box>
                       <Typography
                         sx={{
-                          fontWeight: 600,
-                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          fontSize: '0.72rem',
                           color: 'text.secondary',
                           textTransform: 'uppercase',
-                          letterSpacing: '0.05em',
-                          mb: 1
+                          letterSpacing: '0.06em',
+                          mb: 1.25
                         }}
                       >
                         Aspect ratio
                       </Typography>
-                      <Stack direction="row" spacing={1}>
+                      <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
                         {ASPECT_RATIOS.map((r) => {
                           const sel = aspectRatio === r.id;
                           const Icon = r.icon;
@@ -434,9 +687,10 @@ export default function ClippingAgent() {
                               key={r.id}
                               onClick={() => setAspectRatio(r.id)}
                               sx={{
-                                flex: 1,
-                                p: 1.25,
-                                borderRadius: 2.5,
+                                flex: { xs: '1 1 calc(33.333% - 10px)', sm: 1 },
+                                minWidth: { xs: 'calc(33.333% - 10px)', sm: 0 },
+                                p: { xs: 1.25, sm: 1.5 },
+                                borderRadius: '18px',
                                 border: '2px solid',
                                 borderColor: sel ? ACCENT : isDark ? 'rgba(255,255,255,0.12)' : 'rgba(59,130,246,0.15)',
                                 bgcolor: sel ? alpha(ACCENT, 0.08) : isDark ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.7)',
@@ -445,47 +699,56 @@ export default function ClippingAgent() {
                                 transition: 'all 0.2s',
                                 position: 'relative',
                                 boxShadow: sel ? glowShadow('59,130,246', 0.25, 14) : 'none',
-                                '&:hover': { borderColor: ACCENT }
+                                '&:hover': { borderColor: ACCENT, transform: 'translateY(-1px)' }
                               }}
                             >
                               {sel && (
                                 <Box
                                   sx={{
                                     position: 'absolute',
-                                    top: 5,
-                                    right: 5,
-                                    width: 16,
-                                    height: 16,
+                                    top: 6,
+                                    right: 6,
+                                    width: 18,
+                                    height: 18,
                                     borderRadius: '50%',
                                     bgcolor: '#10b981',
                                     display: 'flex',
                                     alignItems: 'center',
-                                    justifyContent: 'center'
+                                    justifyContent: 'center',
+                                    boxShadow: '0 2px 8px rgba(16,185,129,0.4)'
                                   }}
                                 >
-                                  <IconCheck size={9} color="#fff" />
+                                  <IconCheck size={10} color="#fff" />
                                 </Box>
                               )}
                               <Box
                                 sx={{
-                                  width: 28,
-                                  height: 28,
+                                  width: 36,
+                                  height: 36,
                                   mx: 'auto',
-                                  mb: 0.5,
-                                  borderRadius: 1.5,
+                                  mb: 0.75,
+                                  borderRadius: '12px',
                                   background: sel ? GRADIENT_MAIN : alpha(ACCENT, 0.1),
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
-                                  boxShadow: sel ? glowShadow('59,130,246', 0.35, 10) : 'none'
+                                  boxShadow: sel ? glowShadow('59,130,246', 0.35, 10) : 'none',
+                                  transition: 'all 0.2s'
                                 }}
                               >
-                                <Icon size={14} color={sel ? '#fff' : ACCENT} />
+                                <Icon size={16} color={sel ? '#fff' : ACCENT} />
                               </Box>
-                              <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: sel ? ACCENT : 'text.primary' }}>
+                              <Typography sx={{ fontWeight: 800, fontSize: '0.85rem', color: sel ? ACCENT : 'text.primary' }}>
                                 {r.label}
                               </Typography>
-                              <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', mt: 0.1 }}>{r.sub}</Typography>
+                              <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600, mt: 0.2 }}>
+                                {r.sub}
+                              </Typography>
+                              {!isMobile && (
+                                <Typography sx={{ fontSize: '0.6rem', color: 'text.secondary', mt: 0.5, lineHeight: 1.3 }}>
+                                  {r.platforms}
+                                </Typography>
+                              )}
                             </Box>
                           );
                         })}
@@ -495,18 +758,18 @@ export default function ClippingAgent() {
                 )}
               </Box>
 
-              {/* ── Footer nav ── */}
               <Box
                 sx={{
                   borderTop: '1px solid',
                   borderColor: isDark ? 'rgba(255,255,255,0.06)' : alpha(ACCENT, 0.12),
                   px: { xs: 2.5, sm: 3 },
-                  py: { xs: 1.25, sm: 1.5 },
+                  py: { xs: 1.5, sm: 2 },
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   position: 'relative',
-                  zIndex: 1
+                  zIndex: 1,
+                  bgcolor: isDark ? 'rgba(0,0,0,0.15)' : 'rgba(59,130,246,0.015)'
                 }}
               >
                 <Box>
@@ -540,7 +803,8 @@ export default function ClippingAgent() {
                         textTransform: 'none',
                         fontWeight: 700,
                         borderRadius: '12px',
-                        px: 2.5,
+                        px: 3,
+                        py: 1,
                         fontSize: '0.8rem',
                         backgroundImage: GRADIENT_MAIN,
                         boxShadow: glowShadow('59,130,246', 0.5, 16),
@@ -564,7 +828,8 @@ export default function ClippingAgent() {
                       onClick={handleGenerate}
                       variant="contained"
                       sx={{
-                        px: 2.5,
+                        px: 3,
+                        py: 1,
                         textTransform: 'none',
                         fontWeight: 700,
                         borderRadius: '12px',
@@ -587,47 +852,26 @@ export default function ClippingAgent() {
                 </Box>
               </Box>
             </Box>
-          )}
+          </Box>
 
-          {/* ── Results ── */}
-          {startGen && (
-            <GeneratedClipsQueue
-              clips={generatedClips}
-              isGenerating={isGenerating}
-              jobStatus={jobStatus}
-              jobProgress={jobProgress}
-              jobMessage={jobMessage}
-              clipCount={clipCount}
-              format={aspectRatio}
-              onPublish={handlePublish}
-              onCleanup={handleCleanup}
-            />
-          )}
-        </Box>
-
-        {/* ── Side Panel (lg+) - Config ── */}
-        {!startGen && (
           <Box
             sx={{
-              display: { xs: 'none', lg: 'flex' },
-              width: 420,
-              minWidth: 420,
-              maxWidth: 420,
-              flexShrink: 0
+              width: { xs: '100%', lg: 420 },
+              minWidth: { lg: 420 },
+              maxWidth: { lg: 420 },
+              flexShrink: 0,
+              display: { xs: 'block', lg: 'block' }
             }}
           >
-            <Box
-              sx={{
-                ...glassCard(isDark),
-                height: '100%',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column'
-              }}
-            >
+            <Box sx={{ ...glassCard(isDark), overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%' }}>
               <AuroraLayer isDark={isDark} />
 
-              <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 3, p: 3, pb: 0, position: 'relative', zIndex: 1 }}>
+              <Stack
+                direction="row"
+                spacing={1.5}
+                alignItems="center"
+                sx={{ p: { xs: 2.5, sm: 3 }, pb: 0, position: 'relative', zIndex: 1 }}
+              >
                 <Box sx={gradientIconBox(40, '14px')}>
                   <IconSparkles size={20} color="#fff" />
                 </Box>
@@ -637,7 +881,7 @@ export default function ClippingAgent() {
                 </Box>
               </Stack>
 
-              <Stack spacing={2} sx={{ flex: 1, p: 3, pt: 2.5, position: 'relative', zIndex: 1 }}>
+              <Stack spacing={2} sx={{ flex: 1, p: { xs: 2.5, sm: 3 }, pt: { xs: 2, sm: 2.5 }, position: 'relative', zIndex: 1 }}>
                 {[
                   {
                     step: '01',
@@ -724,253 +968,39 @@ export default function ClippingAgent() {
               </Stack>
             </Box>
           </Box>
-        )}
+        </Box>
+      )}
 
-        {/* ── Side Panel (lg+) - Generation ── */}
-        {startGen && (
-          <Box
-            sx={{
-              display: { xs: 'none', lg: 'flex' },
-              width: 420,
-              minWidth: 420,
-              maxWidth: 420,
-              flexShrink: 0
-            }}
-          >
-            <Box
-              sx={{
-                ...glassCard(isDark),
-                position: 'sticky',
-                top: 100,
-                width: '100%',
-                height: 'fit-content',
-                overflow: 'hidden'
-              }}
-            >
-              <AuroraLayer isDark={isDark} />
-
-              <Box
-                sx={{
-                  position: 'relative',
-                  zIndex: 1,
-                  maxHeight: 'calc(100vh - 132px)',
-                  overflowY: 'auto',
-                  p: 3
-                }}
-              >
-                {/* Header */}
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 3 }}>
-                  <Box
-                    sx={{
-                      ...gradientIconBox(40, '14px'),
-                      '@keyframes aiPulse': {
-                        '0%': { boxShadow: glowShadow('59,130,246', 0.35, 14) },
-                        '50%': { boxShadow: glowShadow('59,130,246', 0.65, 22) },
-                        '100%': { boxShadow: glowShadow('59,130,246', 0.35, 14) }
-                      },
-                      animation: isGenerating ? 'aiPulse 2s ease-in-out infinite' : undefined
-                    }}
-                  >
-                    <IconSparkles size={20} color="#fff" />
-                  </Box>
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography sx={{ fontWeight: 800, fontSize: '1rem', letterSpacing: '-0.02em' }}>AI Processing</Typography>
-                    <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Real-time generation stats</Typography>
-                  </Box>
-                  {jobStatus === 'completed' && (
-                    <Chip
-                      size="small"
-                      icon={<IconCheck size={12} />}
-                      label="Ready"
-                      sx={{
-                        borderRadius: '12px',
-                        height: 24,
-                        fontSize: '0.65rem',
-                        fontWeight: 700,
-                        bgcolor: alpha('#10b981', 0.12),
-                        color: '#10b981',
-                        boxShadow: glowShadow('16,185,129', 0.3, 8),
-                        '& .MuiChip-icon': { color: '#10b981' }
-                      }}
-                    />
-                  )}
-                </Stack>
-
-                {/* Stats 2x2 grid */}
-                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
-                  {[
-                    { label: 'Clips Generated', value: clipCount, icon: IconScissors, color: '#3b82f6', bg: alpha('#3b82f6', 0.1) },
-                    {
-                      label: 'Output Format',
-                      value: aspectRatio,
-                      icon: aspectRatio === '9:16' ? IconDeviceMobile : aspectRatio === '1:1' ? IconSquare : IconDeviceTv,
-                      color: '#60a5fa',
-                      bg: alpha('#60a5fa', 0.1)
-                    },
-                    {
-                      label: 'Status',
-                      value: jobStatus === 'completed' ? 'Ready' : jobStatus,
-                      icon: jobStatus === 'completed' ? IconCheck : IconSparkles,
-                      color: jobStatus === 'completed' ? '#10b981' : '#2563eb',
-                      bg: jobStatus === 'completed' ? alpha('#10b981', 0.12) : alpha('#2563eb', 0.1)
-                    },
-                    {
-                      label: 'Progress',
-                      value: `${Math.round(jobProgress)}%`,
-                      icon: IconTarget,
-                      color: '#f59e0b',
-                      bg: alpha('#f59e0b', 0.1)
-                    }
-                  ].map((item, i) => (
-                    <Box
-                      key={i}
-                      sx={{
-                        p: 1.5,
-                        borderRadius: '16px',
-                        border: '1px solid',
-                        borderColor: isDark ? 'rgba(255,255,255,0.07)' : alpha(ACCENT, 0.1),
-                        bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
-                        backdropFilter: 'blur(10px)',
-                        transition: 'all 0.25s',
-                        '&:hover': { borderColor: alpha(item.color, 0.4), boxShadow: glowShadow('59,130,246', 0.12, 12) }
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: '12px',
-                          background: `linear-gradient(135deg, ${alpha(item.color, 0.18)}, ${alpha(item.color, 0.06)})`,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          mb: 1,
-                          boxShadow: `inset 0 1px 0 rgba(255,255,255,0.12)`
-                        }}
-                      >
-                        <item.icon size={16} color={item.color} />
-                      </Box>
-                      <Typography
-                        sx={{
-                          fontSize: '0.6rem',
-                          color: 'text.secondary',
-                          fontWeight: 600,
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.04em',
-                          lineHeight: 1.2
-                        }}
-                      >
-                        {item.label}
-                      </Typography>
-                      <Typography
-                        sx={{
-                          fontSize: '1rem',
-                          fontWeight: 800,
-                          color: 'text.primary',
-                          letterSpacing: '-0.01em',
-                          mt: 0.25,
-                          textTransform: 'capitalize'
-                        }}
-                      >
-                        {item.value}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Box>
-
-                {/* Progress */}
-                <Box sx={{ mt: 2.5 }}>
-                  <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-                    <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary' }}>
-                      {jobStatus === 'completed' ? 'Generation complete' : 'Generation progress'}
-                    </Typography>
-                    <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#f59e0b' }}>{Math.round(jobProgress)}%</Typography>
-                  </Stack>
-                  <LinearProgress
-                    variant="determinate"
-                    value={jobProgress || 0}
-                    sx={{
-                      height: 8,
-                      borderRadius: '8px',
-                      bgcolor: isDark ? 'rgba(59,130,246,0.1)' : alpha(ACCENT, 0.1),
-                      boxShadow: `inset 0 1px 2px rgba(0,0,0,0.08)`,
-                      '& .MuiLinearProgress-bar': {
-                        borderRadius: '8px',
-                        background:
-                          jobStatus === 'completed'
-                            ? 'linear-gradient(90deg, #10b981, #34d399)'
-                            : 'linear-gradient(90deg, #60a5fa, #2563eb)'
-                      }
-                    }}
-                  />
-                  {jobMessage && jobStatus !== 'completed' && (
-                    <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', mt: 1 }}>{jobMessage}</Typography>
-                  )}
-                </Box>
-
-                <Box
-                  sx={{
-                    height: 1,
-                    background: `linear-gradient(90deg, transparent, ${alpha(ACCENT, 0.2)}, transparent)`,
-                    my: 2.5
-                  }}
-                />
-
-                <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 1.5, letterSpacing: '-0.01em' }}>Target Platforms</Typography>
-                <Stack spacing={1}>
-                  {PLATFORMS.map((p, i) => {
-                    const Icon = p.icon;
-                    return (
-                      <Box
-                        key={i}
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 1.5,
-                          p: 1.25,
-                          borderRadius: '14px',
-                          border: '1px solid',
-                          borderColor: isDark ? 'rgba(255,255,255,0.07)' : alpha(ACCENT, 0.1),
-                          bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.75)',
-                          backdropFilter: 'blur(10px)',
-                          transition: 'all 0.2s',
-                          '&:hover': { borderColor: alpha(p.color, 0.35), bgcolor: alpha(p.color, 0.06), transform: 'translateY(-1px)' }
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: '10px',
-                            bgcolor: alpha(p.color, isDark ? 0.15 : 0.08),
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.1)`
-                          }}
-                        >
-                          <Icon size={16} color={p.color} />
-                        </Box>
-                        <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.primary' }}>{p.label}</Typography>
-                        <Box
-                          sx={{
-                            ml: 'auto',
-                            width: 8,
-                            height: 8,
-                            borderRadius: '50%',
-                            bgcolor: '#10b981',
-                            boxShadow: `0 0 8px ${alpha('#10b981', 0.6)}`
-                          }}
-                        />
-                      </Box>
-                    );
-                  })}
-                </Stack>
-              </Box>
-            </Box>
+      {startGen && (
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: 2.5, alignItems: 'flex-start' }}>
+          <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
+            <GeneratedClipsQueue
+              clips={generatedClips}
+              isGenerating={isGenerating}
+              jobStatus={jobStatus}
+              jobProgress={jobProgress}
+              jobMessage={jobMessage}
+              clipCount={clipCount}
+              format={aspectRatio}
+              onPublish={handlePublish}
+              onCleanup={handleCleanup}
+              onReset={reset}
+            />
           </Box>
-        )}
-      </Box>
+
+          {!isMobile && (
+            <Box sx={{ width: 420, minWidth: 420, maxWidth: 420, flexShrink: 0 }}>
+              <GenerationProgressPanel />
+            </Box>
+          )}
+        </Box>
+      )}
+
+      {startGen && isMobile && (
+        <Box sx={{ mt: 2.5 }}>
+          <GenerationProgressPanel />
+        </Box>
+      )}
     </Box>
   );
 }

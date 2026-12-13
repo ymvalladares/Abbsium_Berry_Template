@@ -1,5 +1,6 @@
 import { Box, Card, CardContent, Typography, Grid, Button, useTheme, alpha } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import BarChartIcon from '@mui/icons-material/BarChart';
@@ -12,6 +13,7 @@ import { useAuth } from '../../contexts/AuthContext';
 
 const StatsCard = ({ title, value, subtitle, trend, trendValue, iconBgColor, icon: Icon }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const isPositive = trend === 'up';
 
   return (
@@ -57,7 +59,7 @@ const StatsCard = ({ title, value, subtitle, trend, trendValue, iconBgColor, ico
                     color: isPositive ? 'success.main' : 'error.main'
                   }}
                 >
-                  {trendValue} this week
+                  {trendValue} {t('dashboard.thisWeek')}
                 </Typography>
               </Box>
             )}
@@ -86,13 +88,14 @@ export default function StatsCards() {
   const theme = useTheme();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const cardsData = [
     {
       id: 1,
       value: '47',
-      title: 'Scheduled Posts',
-      subtitle: 'Ready to publish',
+      title: t('dashboard.scheduledPosts'),
+      subtitle: t('dashboard.readyToPublish'),
       trend: 'up',
       trendValue: '12%',
       iconBgColor: theme.vars.palette.primary.main,
@@ -101,8 +104,8 @@ export default function StatsCards() {
     {
       id: 2,
       value: '5',
-      title: 'Connected Accounts',
-      subtitle: 'Instagram, TikTok, X, FB, YT',
+      title: t('dashboard.connectedAccounts'),
+      subtitle: t('dashboard.connectedSubtitle'),
       trend: null,
       trendValue: null,
       iconBgColor: '#06b6d4',
@@ -111,8 +114,8 @@ export default function StatsCards() {
     {
       id: 3,
       value: '156',
-      title: 'Video Clips',
-      subtitle: 'Generated this month',
+      title: t('dashboard.videoClips'),
+      subtitle: t('dashboard.generatedThisMonth'),
       trend: 'up',
       trendValue: '28%',
       iconBgColor: theme.vars.palette.secondary.main,
@@ -121,8 +124,8 @@ export default function StatsCards() {
     {
       id: 4,
       value: '89.2K',
-      title: 'Total Reach',
-      subtitle: 'Cross-platform views',
+      title: t('dashboard.totalReach'),
+      subtitle: t('dashboard.crossPlatform'),
       trend: 'up',
       trendValue: '34%',
       iconBgColor: theme.vars.palette.success.main,
@@ -140,10 +143,10 @@ export default function StatsCards() {
             color: 'text.heading'
           }}
         >
-          Welcome back, {user?.userName || 'Creator'}
+          {t('dashboard.welcome')}, {user?.userName || 'Creator'}
         </Typography>
 
-        <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>Your content performance at a glance.</Typography>
+        <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>{t('dashboard.subtitle')}</Typography>
       </Box>
 
       <Grid container spacing={3}>
@@ -325,7 +328,7 @@ export default function StatsCards() {
                     mb: 1.5
                   }}
                 >
-                  Ready to create something amazing?
+                  {t('dashboard.readyCreate')}
                 </Typography>
 
                 <Typography
@@ -336,7 +339,7 @@ export default function StatsCards() {
                     lineHeight: 1.6
                   }}
                 >
-                  Start publishing content that matters across all your platforms.
+                  {t('dashboard.startPublishing')}
                 </Typography>
 
                 <Box sx={{ mb: 3.5 }}>
@@ -349,7 +352,7 @@ export default function StatsCards() {
                         background: `linear-gradient(135deg, ${theme.vars.palette.primary.main}, ${theme.vars.palette.secondary.main})`
                       }}
                     />
-                    <Typography sx={{ fontSize: '0.9rem', color: 'text.primary' }}>AI-powered optimization for maximum reach</Typography>
+                    <Typography sx={{ fontSize: '0.9rem', color: 'text.primary' }}>{t('dashboard.aiOptimization')}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
                     <Box
@@ -360,7 +363,7 @@ export default function StatsCards() {
                         background: 'linear-gradient(135deg, #06b6d4, #3b82f6)'
                       }}
                     />
-                    <Typography sx={{ fontSize: '0.9rem', color: 'text.primary' }}>Schedule posts across all your social networks</Typography>
+                    <Typography sx={{ fontSize: '0.9rem', color: 'text.primary' }}>{t('dashboard.schedulePosts')}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <Box
@@ -372,7 +375,7 @@ export default function StatsCards() {
                       }}
                     />
                     <Typography sx={{ fontSize: '0.9rem', color: 'text.primary' }}>
-                      Generate video clips automatically from your content
+                      {t('dashboard.generateClips')}
                     </Typography>
                   </Box>
                 </Box>
@@ -398,7 +401,7 @@ export default function StatsCards() {
                     }
                   }}
                 >
-                  Create New Post
+                  {t('dashboard.createNewPost')}
                 </Button>
               </Grid>
             </Grid>
