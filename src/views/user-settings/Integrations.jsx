@@ -71,10 +71,6 @@ export default function Integrations() {
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
 
-  const primaryColor = '#8b5cf6';
-  const primaryHover = '#7c3aed';
-  const primaryLight = '#ede9fe';
-
   const [integrations, setIntegrations] = useState(initialIntegrations);
 
   const toggleConnection = (id) => {
@@ -105,38 +101,25 @@ export default function Integrations() {
     >
       <Box
         sx={{
-          bgcolor: isDark ? '#1e3a5f' : primaryLight,
-          p: 1.2,
-          borderRadius: 2.5,
+          bgcolor: 'secondary.light',
+          p: 1.25,
+          borderRadius: 2,
           display: 'flex',
-          boxShadow: isDark ? 'none' : `0 2px 8px ${primaryColor}1A`,
+          color: 'secondary.main',
         }}
       >
         {icon}
       </Box>
       <Box>
-        <Typography
-          variant="h6"
-          fontWeight={700}
-          sx={{ color: isDark ? '#f1f5f9' : '#0f172a', fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
-        >
+        <Typography variant="h5" fontWeight={600}>
           {title}
         </Typography>
-        <Typography variant="body2" sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.8rem' }}>
+        <Typography variant="caption" color="text.secondary">
           {subtitle}
         </Typography>
       </Box>
     </Box>
   );
-
-  const cardSx = {
-    mb: 4,
-    borderRadius: 4,
-    border: `1px solid ${isDark ? '#374151' : '#e2e8f0'}`,
-    boxShadow: isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.02)',
-    overflow: 'hidden',
-    background: isDark ? '#1e293b' : '#fff',
-  };
 
   const integrationCard = (item) => (
     <Box
@@ -147,7 +130,7 @@ export default function Integrations() {
         justifyContent: 'space-between',
         py: 2.5,
         px: { xs: 0, sm: 1 },
-        '&:not(:last-of-type)': { borderBottom: `1px solid ${isDark ? '#374151' : '#f1f5f9'}` },
+        '&:not(:last-of-type)': { borderBottom: '1px solid', borderColor: 'divider' },
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1, minWidth: 0 }}>
@@ -156,12 +139,13 @@ export default function Integrations() {
             width: 44,
             height: 44,
             borderRadius: 2.5,
-            bgcolor: item.connected ? `${primaryColor}10` : isDark ? '#0f172a' : '#f8fafc',
-            border: item.connected ? `1.5px solid ${primaryColor}30` : `1.5px solid ${isDark ? '#374151' : '#e2e8f0'}`,
+            bgcolor: item.connected ? 'secondary.light' : 'action.hover',
+            border: '1.5px solid',
+            borderColor: item.connected ? 'secondary.main' : 'divider',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: item.connected ? primaryColor : isDark ? '#64748b' : '#94a3b8',
+            color: item.connected ? 'secondary.main' : 'text.secondary',
             flexShrink: 0,
             transition: 'all 0.25s ease',
           }}
@@ -170,34 +154,28 @@ export default function Integrations() {
         </Box>
         <Box sx={{ minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography
-              variant="body2"
-              fontWeight={600}
-              sx={{ color: isDark ? '#f1f5f9' : '#1e293b', fontSize: '0.9rem' }}
-            >
+            <Typography variant="body2" fontWeight={600}>
               {item.name}
             </Typography>
             {item.popular && (
               <Chip
                 label="Popular"
                 size="small"
+                color="warning"
                 sx={{
                   height: 18,
                   fontSize: '0.55rem',
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.04em',
-                  bgcolor: isDark ? '#78350f' : '#fef3c7',
-                  color: isDark ? '#fbbf24' : '#d97706',
-                  borderRadius: '4px',
                 }}
               />
             )}
           </Box>
           <Typography
             variant="caption"
+            color="text.secondary"
             sx={{
-              color: isDark ? '#64748b' : '#94a3b8',
               display: 'block',
               mt: 0.2,
               overflow: 'hidden',
@@ -218,23 +196,13 @@ export default function Integrations() {
           onClick={() => toggleConnection(item.id)}
           startIcon={<LinkOff sx={{ fontSize: 14 }} />}
           sx={{
-            borderRadius: '8px',
-            textTransform: 'none',
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            py: 0.6,
-            px: 1.5,
-            borderColor: isDark ? '#374151' : '#e2e8f0',
-            color: isDark ? '#94a3b8' : '#64748b',
-            borderWidth: '1.5px',
             whiteSpace: 'nowrap',
             flexShrink: 0,
             '&:hover': {
-              borderColor: '#ef4444',
-              color: '#ef4444',
-              bgcolor: isDark ? '#450a0a' : '#fef2f2',
+              borderColor: 'error.main',
+              color: 'error.main',
+              bgcolor: 'error.light',
             },
-            transition: 'all 0.2s ease',
           }}
         >
           Disconnect
@@ -243,25 +211,12 @@ export default function Integrations() {
         <Button
           variant="contained"
           size="small"
+          color="secondary"
           onClick={() => toggleConnection(item.id)}
           startIcon={<LinkIcon sx={{ fontSize: 14 }} />}
           sx={{
-            borderRadius: '8px',
-            textTransform: 'none',
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            py: 0.6,
-            px: 1.5,
-            bgcolor: primaryColor,
             whiteSpace: 'nowrap',
             flexShrink: 0,
-            boxShadow: `0 2px 8px ${primaryColor}33`,
-            '&:hover': {
-              bgcolor: primaryHover,
-              boxShadow: `0 4px 14px ${primaryColor}4D`,
-              transform: 'translateY(-1px)',
-            },
-            transition: 'all 0.2s ease',
           }}
         >
           Connect
@@ -272,9 +227,9 @@ export default function Integrations() {
 
   return (
     <Box sx={{ maxWidth: '100%' }}>
-      <Paper elevation={0} sx={cardSx}>
+      <Paper sx={{ mb: 3 }}>
         {sectionHeader(
-          <CheckCircle sx={{ color: primaryColor, fontSize: 20 }} />,
+          <CheckCircle sx={{ fontSize: 20 }} />,
           'Connected apps',
           `${connected.length} integration${connected.length !== 1 ? 's' : ''} active`,
         )}
@@ -284,11 +239,11 @@ export default function Integrations() {
             connected.map(integrationCard)
           ) : (
             <Box sx={{ py: 4, textAlign: 'center' }}>
-              <Extension sx={{ fontSize: 40, color: isDark ? '#4B5563' : '#cbd5e1', mb: 1.5 }} />
-              <Typography variant="body2" sx={{ color: isDark ? '#64748b' : '#94a3b8' }}>
+              <Extension sx={{ fontSize: 40, color: 'text.disabled', mb: 1.5 }} />
+              <Typography variant="body2" color="text.secondary">
                 No apps connected yet
               </Typography>
-              <Typography variant="caption" sx={{ color: isDark ? '#4B5563' : '#cbd5e1' }}>
+              <Typography variant="caption" color="text.disabled">
                 Connect an app below to get started
               </Typography>
             </Box>
@@ -296,9 +251,9 @@ export default function Integrations() {
         </Box>
       </Paper>
 
-      <Paper elevation={0} sx={cardSx}>
+      <Paper sx={{ mb: 3 }}>
         {sectionHeader(
-          <Extension sx={{ color: primaryColor, fontSize: 20 }} />,
+          <Extension sx={{ fontSize: 20 }} />,
           'Available integrations',
           'Extend your workflow with these services',
         )}
@@ -308,8 +263,8 @@ export default function Integrations() {
             available.map(integrationCard)
           ) : (
             <Box sx={{ py: 4, textAlign: 'center' }}>
-              <CheckCircle sx={{ fontSize: 40, color: '#10b981', mb: 1.5 }} />
-              <Typography variant="body2" sx={{ color: isDark ? '#64748b' : '#94a3b8' }}>
+              <CheckCircle sx={{ fontSize: 40, color: 'success.main', mb: 1.5 }} />
+              <Typography variant="body2" color="text.secondary">
                 All popular integrations are connected
               </Typography>
             </Box>
@@ -320,60 +275,16 @@ export default function Integrations() {
       <Box
         sx={{
           display: 'flex',
-          gap: { xs: 2, sm: 3 },
+          gap: 2,
           justifyContent: { xs: 'stretch', sm: 'flex-end' },
           flexDirection: { xs: 'column-reverse', sm: 'row' },
-          pt: 3,
-          pb: 4,
-          borderTop: `1px solid ${isDark ? '#374151' : '#e2e8f0'}`,
+          pt: 2,
         }}
       >
-        <Button
-          variant="outlined"
-          fullWidth={isMobile}
-          sx={{
-            borderRadius: '12px',
-            textTransform: 'none',
-            px: 4,
-            py: 1.3,
-            fontSize: '0.9rem',
-            fontWeight: 600,
-            borderColor: isDark ? '#374151' : '#e2e8f0',
-            color: isDark ? '#94a3b8' : '#64748b',
-            borderWidth: '1.5px',
-            bgcolor: isDark ? '#1e293b' : '#fff',
-            '&:hover': {
-              borderColor: isDark ? '#4B5563' : '#cbd5e1',
-              bgcolor: isDark ? '#0f172a' : '#f8fafc',
-              transform: 'translateY(-2px)',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-            },
-            transition: 'all 0.2s ease',
-          }}
-        >
+        <Button variant="outlined" fullWidth={isMobile}>
           Browse marketplace
         </Button>
-        <Button
-          variant="contained"
-          onClick={handleSave}
-          fullWidth={isMobile}
-          sx={{
-            borderRadius: '12px',
-            textTransform: 'none',
-            px: 5,
-            py: 1.3,
-            fontSize: '0.9rem',
-            fontWeight: 600,
-            bgcolor: primaryColor,
-            boxShadow: `0 4px 12px ${primaryColor}4D`,
-            '&:hover': {
-              bgcolor: primaryHover,
-              boxShadow: `0 6px 20px ${primaryColor}66`,
-              transform: 'translateY(-2px)',
-            },
-            transition: 'all 0.2s ease',
-          }}
-        >
+        <Button variant="contained" onClick={handleSave} fullWidth={isMobile}>
           Save changes
         </Button>
       </Box>

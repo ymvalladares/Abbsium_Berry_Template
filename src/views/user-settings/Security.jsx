@@ -246,9 +246,7 @@ const Security = () => {
         elevation={0}
         sx={{
           p: { xs: 2, sm: 3 },
-          mb: { xs: 3, sm: 4 },
-          borderRadius: 3,
-          border: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+          mb: { xs: 3, sm: 4 }
         }}
       >
         {isDemoUser && (
@@ -557,9 +555,7 @@ const Security = () => {
         elevation={0}
         sx={{
           p: { xs: 2, sm: 3 },
-          mb: { xs: 3, sm: 4 },
-          borderRadius: 3,
-          border: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+          mb: { xs: 3, sm: 4 }
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
@@ -805,9 +801,7 @@ const Security = () => {
         elevation={0}
         sx={{
           p: { xs: 2, sm: 3 },
-          mb: { xs: 3, sm: 4 },
-          borderRadius: 3,
-          border: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+          mb: { xs: 3, sm: 4 }
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3, flexWrap: 'wrap', gap: 2 }}>
@@ -846,7 +840,7 @@ const Security = () => {
           <Table sx={{ minWidth: { xs: 300, sm: 650 } }}>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 600, color: isDark ? '#ffffff' : '#64748b', fontSize: '0.8rem', borderBottom: isDark ? '2px solid #374151' : '2px solid #e5e7eb', py: 1.5 }}>
+                <TableCell sx={{ fontWeight: 600, color: isDark ? '#ffffff' : '#64748b', fontSize: '0.8rem', borderBottom: '2px solid', borderColor: 'divider', py: 1.5 }}>
                   Device
                 </TableCell>
                   <TableCell
@@ -854,14 +848,15 @@ const Security = () => {
                       fontWeight: 600,
                       color: isDark ? '#ffffff' : '#64748b',
                       fontSize: '0.8rem',
-                      borderBottom: isDark ? '2px solid #374151' : '2px solid #e5e7eb',
+                      borderBottom: '2px solid',
+                      borderColor: 'divider',
                       py: 1.5,
                       display: { xs: 'none', sm: 'table-cell' }
                     }}
                   >
                     Location
                   </TableCell>
-                <TableCell sx={{ fontWeight: 600, color: isDark ? '#ffffff' : '#64748b', fontSize: '0.8rem', borderBottom: isDark ? '2px solid #374151' : '2px solid #e5e7eb', py: 1.5 }}>
+                <TableCell sx={{ fontWeight: 600, color: isDark ? '#ffffff' : '#64748b', fontSize: '0.8rem', borderBottom: '2px solid', borderColor: 'divider', py: 1.5 }}>
                   Date & Time
                 </TableCell>
                   <TableCell
@@ -869,20 +864,21 @@ const Security = () => {
                       fontWeight: 600,
                       color: isDark ? '#ffffff' : '#64748b',
                       fontSize: '0.8rem',
-                      borderBottom: isDark ? '2px solid #374151' : '2px solid #e5e7eb',
+                      borderBottom: '2px solid',
+                      borderColor: 'divider',
                       py: 1.5,
                       display: { xs: 'none', md: 'table-cell' }
                     }}
                   >
                     Status
                   </TableCell>
-                <TableCell sx={{ borderBottom: isDark ? '2px solid #374151' : '2px solid #e5e7eb', py: 1.5 }} />
+                <TableCell sx={{ borderBottom: '2px solid', borderColor: 'divider', py: 1.5 }} />
               </TableRow>
             </TableHead>
             <TableBody>
               {loginHistory.map((item, index) => (
                 <TableRow key={index} sx={{ '&:hover': { bgcolor: isDark ? '#0f172a' : '#f9fafb' } }}>
-                  <TableCell sx={{ borderBottom: isDark ? '1px solid #374151' : '1px solid #f3f4f6', py: 2 }}>
+                  <TableCell sx={{ borderBottom: '1px solid', borderColor: 'divider', py: 2 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                       <Box
                         sx={{
@@ -906,17 +902,17 @@ const Security = () => {
                       </Box>
                     </Box>
                   </TableCell>
-                  <TableCell sx={{ borderBottom: isDark ? '1px solid #374151' : '1px solid #f3f4f6', py: 2, display: { xs: 'none', sm: 'table-cell' } }}>
+                  <TableCell sx={{ borderBottom: '1px solid', borderColor: 'divider', py: 2, display: { xs: 'none', sm: 'table-cell' } }}>
                     <Typography variant="body2" sx={{ color: isDark ? '#cbd5e1' : '#475569', fontSize: '0.85rem' }}>
                       {item.location}
                     </Typography>
                   </TableCell>
-                  <TableCell sx={{ borderBottom: isDark ? '1px solid #374151' : '1px solid #f3f4f6', py: 2 }}>
+                  <TableCell sx={{ borderBottom: '1px solid', borderColor: 'divider', py: 2 }}>
                     <Typography variant="body2" sx={{ color: isDark ? '#cbd5e1' : '#475569', fontSize: '0.85rem' }}>
                       {item.date}
                     </Typography>
                   </TableCell>
-                  <TableCell sx={{ borderBottom: isDark ? '1px solid #374151' : '1px solid #f3f4f6', py: 2, display: { xs: 'none', md: 'table-cell' } }}>
+                  <TableCell sx={{ borderBottom: '1px solid', borderColor: 'divider', py: 2, display: { xs: 'none', md: 'table-cell' } }}>
                     <Chip
                       label={item.status === 'current' ? 'Current Session' : 'Success'}
                       size="small"
@@ -931,7 +927,7 @@ const Security = () => {
                       }}
                     />
                   </TableCell>
-                  <TableCell sx={{ borderBottom: isDark ? '1px solid #374151' : '1px solid #f3f4f6', py: 2 }}>
+                  <TableCell sx={{ borderBottom: '1px solid', borderColor: 'divider', py: 2 }}>
                     <IconButton size="small" sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>
                       <MoreVert sx={{ fontSize: 20 }} />
                     </IconButton>

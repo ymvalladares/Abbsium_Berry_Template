@@ -14,9 +14,9 @@ const MainStyled = styled('main', {
   width: '100%',
   minHeight: 'calc(100vh - 80px)',
   flexGrow: 1,
-  padding: 20,
+  padding: theme.spacing(2, 2.5),
   marginTop: 80,
-  marginRight: 20,
+  marginRight: 16,
   borderRadius: `${borderRadius}px`,
   borderBottomLeftRadius: 0,
   borderBottomRightRadius: 0,
@@ -44,8 +44,8 @@ const MainStyled = styled('main', {
     }
   }),
   [theme.breakpoints.down('md')]: {
-    marginLeft: 20,
-    padding: 16,
+    marginLeft: 16,
+    padding: theme.spacing(2, 1.5),
     marginTop: 80,
     ...(!open && {
       width: `calc(100% - ${drawerWidth}px)`
@@ -54,8 +54,8 @@ const MainStyled = styled('main', {
   [theme.breakpoints.down('sm')]: {
     marginLeft: 0,
     marginRight: 0,
-    paddingLeft: 12,
-    paddingRight: 12
+    paddingLeft: theme.spacing(1.5),
+    paddingRight: theme.spacing(1.5)
   }
 }));
 

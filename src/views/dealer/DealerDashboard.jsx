@@ -17,35 +17,34 @@ const StatsCard = ({ title, value, subtitle, trendValue, iconBgColor, icon: Icon
   const isDark = colorScheme === 'dark';
 
   return (
-    <Card
-      sx={{
-        height: '100%',
-        border: '1px solid',
-        borderColor: 'divider',
-        boxShadow: 'none',
-        borderRadius: 3,
-        bgcolor: 'background.paper'
-      }}
-    >
+    <Card sx={{ height: '100%' }}>
       <CardContent sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Box>
             <Typography
+              variant="overline"
+              color="text.secondary"
+              sx={{ mb: 0.5, display: 'block' }}
+            >
+              {title}
+            </Typography>
+            <Typography
+              variant="h4"
               sx={{
-                fontWeight: 700,
-                fontSize: { xs: '1.45rem', md: '1.75rem' },
-                color: 'text.heading',
-                lineHeight: 1.1
+                fontWeight: 600,
+                lineHeight: 1.2,
+                mb: 0.5
               }}
             >
               {value}
             </Typography>
-            <Typography sx={{ color: 'text.secondary', fontSize: '0.85rem', mt: 0.3 }}>{title}</Typography>
-            <Typography sx={{ color: 'text.disabled', fontSize: '0.75rem', mt: 0.3 }}>{subtitle}</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {subtitle}
+            </Typography>
             {trendValue && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.8 }}>
-                <TrendingUpIcon sx={{ fontSize: 15, color: 'success.main' }} />
-                <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: 'success.main' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 1 }}>
+                <TrendingUpIcon sx={{ fontSize: 16, color: 'success.main' }} />
+                <Typography variant="caption" sx={{ fontWeight: 500, color: 'success.main' }}>
                   {trendValue} this week
                 </Typography>
               </Box>
@@ -53,8 +52,8 @@ const StatsCard = ({ title, value, subtitle, trendValue, iconBgColor, icon: Icon
           </Box>
           <Box
             sx={{
-              width: 42,
-              height: 42,
+              width: 40,
+              height: 40,
               borderRadius: 2,
               bgcolor: iconBgColor,
               display: 'flex',
@@ -62,7 +61,7 @@ const StatsCard = ({ title, value, subtitle, trendValue, iconBgColor, icon: Icon
               justifyContent: 'center'
             }}
           >
-            <Icon sx={{ color: '#fff', fontSize: 21 }} />
+            <Icon sx={{ color: '#fff', fontSize: 20 }} />
           </Box>
         </Box>
       </CardContent>
@@ -145,26 +144,15 @@ export default function DealerDashboard() {
     <>
       <DealerSetupModal open={showSetupModal} onClose={handleCloseSetup} onSuccess={handleSuccess} />
 
-      <Box sx={{ py: { xs: 1, sm: 2 }, px: { xs: 0, sm: 1 }, width: '100%' }}>
-      {/* Dealer Header */}
-      <Card
-        sx={{
-          borderRadius: 3,
-          border: '1px solid',
-          borderColor: 'divider',
-          boxShadow: 'none',
-          mb: 3,
-          background: `linear-gradient(135deg, ${alpha('#6366f1', 0.08)}, ${alpha('#8b5cf6', 0.05)})`,
-          bgcolor: 'background.paper'
-        }}
-      >
+    <Box sx={{ py: { xs: 1, sm: 2 }, width: '100%' }}>
+      <Card sx={{ mb: 3 }}>
         <CardContent sx={{ p: 3 }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ flexWrap: 'wrap', gap: 2 }}>
             <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: { xs: '1.25rem', sm: '1.5rem' }, color: 'text.primary' }}>
+              <Typography variant="h5" sx={{ mb: 0.5 }}>
                 Welcome to {dealer?.name || 'Your Dealership'}
               </Typography>
-              <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mt: 0.25 }}>
+              <Typography variant="body2" color="text.secondary">
                 Domain: {dealer?.domain} · Status: {dealer?.isActive ? 'Active' : 'Inactive'}
               </Typography>
             </Box>
@@ -172,15 +160,7 @@ export default function DealerDashboard() {
               variant="contained"
               startIcon={<AddIcon />}
               onClick={() => handleNavigate('/platform/dealer/inventory/manage')}
-              sx={{
-                textTransform: 'none',
-                fontWeight: 600,
-                borderRadius: 2,
-                boxShadow: 'none',
-                '&:hover': { boxShadow: 'none' },
-                fontSize: '0.85rem',
-                px: 2
-              }}
+              size="small"
             >
               Add Vehicle
             </Button>
@@ -188,7 +168,6 @@ export default function DealerDashboard() {
         </CardContent>
       </Card>
 
-      {/* Stats */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         {statsCards.map((card) => (
           <Grid key={card.id} size={{ xs: 12, sm: 6, md: 3 }}>
@@ -197,10 +176,9 @@ export default function DealerDashboard() {
         ))}
       </Grid>
 
-      {/* Quick Actions */}
-      <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+      <Card>
         <CardContent sx={{ p: 3 }}>
-          <Typography sx={{ fontWeight: 700, fontSize: '1.1rem', color: 'text.primary', mb: 2 }}>
+          <Typography variant="h5" sx={{ mb: 2 }}>
             Quick Actions
           </Typography>
           <Grid container spacing={2}>
@@ -210,15 +188,7 @@ export default function DealerDashboard() {
                 variant="outlined"
                 startIcon={<DirectionsCarIcon />}
                 onClick={() => handleNavigate('/platform/dealer/inventory/manage')}
-                sx={{
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  borderRadius: 2,
-                  py: 1.5,
-                  justifyContent: 'flex-start',
-                  borderColor: isDark ? '#374151' : '#e2e8f0',
-                  '&:hover': { borderColor: '#6366f1', bgcolor: alpha('#6366f1', 0.05) }
-                }}
+                sx={{ justifyContent: 'flex-start', py: 1.5 }}
               >
                 Manage Inventory
               </Button>
@@ -229,15 +199,7 @@ export default function DealerDashboard() {
                 variant="outlined"
                 startIcon={<AddIcon />}
                 onClick={() => handleNavigate('/platform/dealer/inventory/manage')}
-                sx={{
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  borderRadius: 2,
-                  py: 1.5,
-                  justifyContent: 'flex-start',
-                  borderColor: isDark ? '#374151' : '#e2e8f0',
-                  '&:hover': { borderColor: '#6366f1', bgcolor: alpha('#6366f1', 0.05) }
-                }}
+                sx={{ justifyContent: 'flex-start', py: 1.5 }}
               >
                 Add New Vehicle
               </Button>
@@ -248,15 +210,7 @@ export default function DealerDashboard() {
                 variant="outlined"
                 startIcon={<VisibilityIcon />}
                 onClick={() => handleNavigate('/platform/dealer/inventory/manage')}
-                sx={{
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  borderRadius: 2,
-                  py: 1.5,
-                  justifyContent: 'flex-start',
-                  borderColor: isDark ? '#374151' : '#e2e8f0',
-                  '&:hover': { borderColor: '#6366f1', bgcolor: alpha('#6366f1', 0.05) }
-                }}
+                sx={{ justifyContent: 'flex-start', py: 1.5 }}
               >
                 View All Vehicles
               </Button>

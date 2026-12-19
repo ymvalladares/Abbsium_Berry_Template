@@ -163,11 +163,6 @@ const StatsCard = ({ title, value, subtitle, trend, trendValue, iconBgColor, ico
     <Card
       sx={{
         height: '100%',
-        border: '1px solid',
-        borderColor: 'divider',
-        boxShadow: 'none',
-        borderRadius: 3,
-        bgcolor: 'background.paper'
       }}
     >
       <CardContent sx={{ p: 2.5 }}>
@@ -697,7 +692,6 @@ export default function ManageInventory() {
 
   const inputStyle = {
     '& .MuiOutlinedInput-root': {
-      borderRadius: '12px',
       bgcolor: isDark ? '#1e293b' : '#f8fafc',
       transition: 'all 0.2s ease',
       '& fieldset': { borderColor: isDark ? '#374151' : '#e2e8f0', borderWidth: '1.5px' },
@@ -801,7 +795,7 @@ export default function ManageInventory() {
           <Grid container spacing={3} sx={{ mb: 3 }}>
             {[1, 2, 3, 4].map((i) => (
               <Grid key={i} size={{ xs: 12, sm: 6, md: 3 }}>
-                <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: 'none', bgcolor: 'background.paper' }}>
+                <Card sx={{ bgcolor: 'background.paper' }}>
                   <CardContent sx={{ p: 2.5 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                       <Box sx={{ width: '100%' }}>
@@ -817,7 +811,7 @@ export default function ManageInventory() {
             ))}
           </Grid>
 
-          <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: 'none', mb: 0 }}>
+          <Card sx={{ mb: 0 }}>
             <Box sx={{ p: { xs: 1.5, sm: 2.5 } }}>
               <Skeleton width="100%" height={40} sx={{ mb: 2 }} />
               {[1, 2, 3, 4, 5].map((i) => (
@@ -836,7 +830,7 @@ export default function ManageInventory() {
           </Card>
         </>
       ) : isDealerInactive ? (
-        <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: 'none', textAlign: 'center', py: 6 }}>
+        <Card sx={{ textAlign: 'center', py: 6 }}>
           <CardContent sx={{ py: 6 }}>
             <Box sx={{ width: 80, height: 80, borderRadius: '50%', bgcolor: alpha('#ef4444', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
               <CancelIcon sx={{ fontSize: 40, color: '#ef4444' }} />
@@ -864,7 +858,7 @@ export default function ManageInventory() {
             ))}
           </Grid>
 
-          <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: 'none', mb: 0 }}>
+          <Card sx={{ mb: 0 }}>
             <Box sx={{ p: { xs: 1.5, sm: 2.5 }, borderBottom: '1px solid', borderColor: 'divider' }}>
               {/* Mobile: stacked layout */}
               <Box sx={{ display: { xs: 'flex', sm: 'none' }, flexDirection: 'column', gap: 1.5 }}>
@@ -1078,7 +1072,7 @@ export default function ManageInventory() {
         {/* Mobile Card View */}
         <Box sx={{ display: { xs: 'block', sm: 'none' }, px: 1.5, pb: 1 }}>
           {paginated.map((item) => (
-            <Card key={item.id} sx={{ mb: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: 'none', overflow: 'hidden' }}>
+            <Card key={item.id} sx={{ mb: 2, overflow: 'hidden' }}>
               <Box sx={{ display: 'flex', gap: 2, p: 2 }}>
                 <Badge
                   badgeContent={item.photoCount > 0 ? item.photoCount : null}

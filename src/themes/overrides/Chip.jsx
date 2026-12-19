@@ -3,7 +3,7 @@ import { withAlpha } from 'utils/colorUtils';
 
 // ===============================||  OVERRIDES - CHIP  ||=============================== //
 
-export default function Chip(theme) {
+export default function Chip(theme, borderRadius) {
   return {
     MuiChip: {
       defaultProps: {
@@ -12,6 +12,10 @@ export default function Chip(theme) {
       },
       styleOverrides: {
         root: {
+          borderRadius,
+          fontWeight: 500,
+          fontSize: '0.8125rem',
+          height: 28,
           variants: [
             {
               props: { variant: 'light' }, // Variant for light Chip

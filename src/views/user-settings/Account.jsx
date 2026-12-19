@@ -11,11 +11,6 @@ export default function Account({ user }) {
   const isDark = colorScheme === 'dark';
   const notify = useNotification();
 
-  const primaryColor = '#0399DF';
-  const primaryHover = '#0288cc';
-  const primaryLight = '#E3F2FD';
-  const primaryUltraLight = '#F0F9FF';
-
   const [formData, setFormData] = useState({
     fullName: user?.userName || '',
     username: user?.userName ? '@' + user.userName : '',
@@ -24,26 +19,9 @@ export default function Account({ user }) {
 
   const fieldStyle = {
     '& .MuiOutlinedInput-root': {
-      borderRadius: '12px',
-      bgcolor: isDark ? '#0f172a' : '#fff',
-      transition: 'all 0.2s ease',
-      '& fieldset': {
-        borderColor: isDark ? '#374151' : '#e2e8f0',
-        borderWidth: '1.5px'
-      },
-      '&:hover fieldset': {
-        borderColor: '#cbd5e1'
-      },
-      '&.Mui-focused fieldset': {
-        borderColor: primaryColor,
-        borderWidth: '2px',
-        boxShadow: `0 0 0 3px ${primaryLight}`
-      },
       '& input': {
         py: 1.5,
-        fontSize: '0.95rem',
-        fontWeight: 500,
-        color: isDark ? '#f1f5f9' : '#1e293b'
+        fontSize: '0.875rem'
       }
     }
   };
@@ -62,24 +40,17 @@ export default function Account({ user }) {
 
   return (
     <Box sx={{ maxWidth: '100%' }}>
-      {/* Personal Information */}
       <Paper
         elevation={0}
         sx={{
-          mb: 4,
-          borderRadius: 4,
-          border: `1px solid ${isDark ? '#374151' : '#e2e8f0'}`,
-          boxShadow: isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.02)',
-          overflow: 'hidden',
-          background: isDark ? '#1e293b' : '#fff'
+          mb: 3
         }}
       >
-        {/* Section Header */}
         <Box
           sx={{
-            px: { xs: 3, sm: 4, md: 5 },
-            pt: { xs: 3, sm: 4 },
-            pb: { xs: 2, sm: 3 },
+            px: { xs: 3, md: 4 },
+            pt: 3,
+            pb: 2,
             display: 'flex',
             alignItems: 'center',
             gap: 1.5
@@ -87,62 +58,47 @@ export default function Account({ user }) {
         >
           <Box
             sx={{
-              bgcolor: isDark ? '#1e3a5f' : primaryLight,
-              p: 1.2,
-              borderRadius: 2.5,
+              bgcolor: 'primary.light',
+              p: 1.25,
+              borderRadius: 2,
               display: 'flex',
-              boxShadow: isDark ? 'none' : `0 2px 8px ${primaryColor}1A`
+              color: 'primary.main'
             }}
           >
-            <Person sx={{ color: primaryColor, fontSize: 20 }} />
+            <Person sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Typography
-              variant="h6"
-              fontWeight={700}
-              sx={{
-                color: isDark ? '#f1f5f9' : '#0f172a',
-                fontSize: { xs: '1.1rem', sm: '1.25rem' }
-              }}
-            >
+            <Typography variant="h5" sx={{ fontWeight: 600 }}>
               Personal information
             </Typography>
-            <Typography variant="body2" sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.8rem' }}>
+            <Typography variant="caption" color="text.secondary">
               Your basic account details
             </Typography>
           </Box>
         </Box>
 
-        <Divider sx={{ mx: { xs: 3, sm: 4, md: 5 }, borderColor: isDark ? '#374151' : undefined }} />
+        <Divider sx={{ mx: { xs: 3, md: 4 } }} />
 
         {/* Form Fields */}
-        <Box sx={{ px: { xs: 3, sm: 4, md: 5 }, py: { xs: 3, sm: 4 } }}>
-          {/* Full Name */}
+        <Box sx={{ px: { xs: 3, md: 4 }, py: 3 }}>
           <Box
             sx={{
               display: 'flex',
               flexDirection: { xs: 'column', sm: 'row' },
-              gap: { xs: 2, sm: 0 },
+              gap: { xs: 1, sm: 0 },
               alignItems: { sm: 'center' },
-              mb: 4
+              mb: 3
             }}
           >
-            <Box sx={{ width: { sm: '32%' }, flexShrink: 0, mb: { xs: 0, sm: 0 } }}>
-              <Typography
-                variant="body2"
-                fontWeight={600}
-                sx={{
-                  color: isDark ? '#e2e8f0' : '#334155',
-                  fontSize: '0.875rem'
-                }}
-              >
+            <Box sx={{ width: { sm: '30%' }, flexShrink: 0 }}>
+              <Typography variant="body2" fontWeight={500} sx={{ mb: 0.25 }}>
                 Full name
               </Typography>
-              <Typography variant="caption" sx={{ color: isDark ? '#64748b' : '#94a3b8', display: 'block' }}>
+              <Typography variant="caption" color="text.secondary">
                 As it appears on your ID
               </Typography>
             </Box>
-            <Box sx={{ flex: 1, width: { sm: '68%' } }}>
+            <Box sx={{ flex: 1, width: { sm: '70%' } }}>
               <TextField
                 fullWidth
                 value={formData.fullName}
@@ -153,94 +109,71 @@ export default function Account({ user }) {
             </Box>
           </Box>
 
-          <Divider sx={{ mb: 4, borderColor: isDark ? '#374151' : '#f1f5f9' }} />
+          <Divider sx={{ mb: 3 }} />
 
-          {/* Username */}
           <Box
             sx={{
               display: 'flex',
               flexDirection: { xs: 'column', sm: 'row' },
-              gap: { xs: 2, sm: 0 },
+              gap: { xs: 1, sm: 0 },
               alignItems: { sm: 'center' },
-              mb: 4
+              mb: 3
             }}
           >
-            <Box sx={{ width: { sm: '32%' }, flexShrink: 0, mb: { xs: 0, sm: 0 } }}>
-              <Typography
-                variant="body2"
-                fontWeight={600}
-                sx={{
-                  color: isDark ? '#e2e8f0' : '#334155',
-                  fontSize: '0.875rem'
-                }}
-              >
+            <Box sx={{ width: { sm: '30%' }, flexShrink: 0 }}>
+              <Typography variant="body2" fontWeight={500} sx={{ mb: 0.25 }}>
                 Username
               </Typography>
-              <Typography variant="caption" sx={{ color: isDark ? '#64748b' : '#94a3b8', display: 'block' }}>
+              <Typography variant="caption" color="text.secondary">
                 Your unique handle
               </Typography>
             </Box>
-            <Box sx={{ flex: 1, width: { sm: '68%' } }}>
+            <Box sx={{ flex: 1, width: { sm: '70%' } }}>
               <TextField
                 fullWidth
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 placeholder="Enter your username"
                 InputProps={{
-                  startAdornment: <AlternateEmail sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: 20, mr: 1 }} />
+                  startAdornment: <AlternateEmail sx={{ color: 'text.secondary', fontSize: 20, mr: 1 }} />
                 }}
-                sx={{
-                  ...fieldStyle,
-                  '& .MuiOutlinedInput-root': {
-                    ...fieldStyle['& .MuiOutlinedInput-root'],
-                    display: 'flex',
-                    alignItems: 'center'
-                  }
-                }}
+                sx={fieldStyle}
               />
             </Box>
           </Box>
 
-          <Divider sx={{ mb: 4, borderColor: isDark ? '#374151' : '#f1f5f9' }} />
+          <Divider sx={{ mb: 3 }} />
 
-          {/* Email */}
           <Box
             sx={{
               display: 'flex',
               flexDirection: { xs: 'column', sm: 'row' },
-              gap: { xs: 2, sm: 0 },
+              gap: { xs: 1, sm: 0 },
               alignItems: { sm: 'flex-start' }
             }}
           >
-            <Box sx={{ width: { sm: '32%' }, flexShrink: 0, mb: { xs: 0, sm: 1.5 } }}>
-              <Typography
-                variant="body2"
-                fontWeight={600}
-                sx={{
-                  color: isDark ? '#e2e8f0' : '#334155',
-                  fontSize: '0.875rem'
-                }}
-              >
+            <Box sx={{ width: { sm: '30%' }, flexShrink: 0, mb: { xs: 0, sm: 1.5 } }}>
+              <Typography variant="body2" fontWeight={500} sx={{ mb: 0.25 }}>
                 Email address
               </Typography>
-              <Typography variant="caption" sx={{ color: isDark ? '#64748b' : '#94a3b8', display: 'block' }}>
+              <Typography variant="caption" color="text.secondary">
                 Primary contact
               </Typography>
             </Box>
-            <Box sx={{ flex: 1, width: { sm: '68%' } }}>
+            <Box sx={{ flex: 1, width: { sm: '70%' } }}>
               <TextField
                 fullWidth
                 value={formData.email}
                 disabled
                 InputProps={{
-                  startAdornment: <Mail sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: 20, mr: 1 }} />,
+                  startAdornment: <Mail sx={{ color: 'text.secondary', fontSize: 20, mr: 1 }} />,
                   endAdornment: (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 1 }}>
                       <Box
                         sx={{
-                          bgcolor: '#10b981',
+                          bgcolor: 'success.main',
                           borderRadius: '50%',
-                          p: 0.4,
+                          p: 0.5,
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center'
@@ -251,9 +184,8 @@ export default function Account({ user }) {
                       <Typography
                         variant="caption"
                         sx={{
-                          color: '#10b981',
-                          fontWeight: 600,
-                          fontSize: '0.75rem'
+                          color: 'success.main',
+                          fontWeight: 500
                         }}
                       >
                         Verified
@@ -261,74 +193,59 @@ export default function Account({ user }) {
                     </Box>
                   )
                 }}
-                sx={{
-                  ...fieldStyle,
-                  '& .MuiOutlinedInput-root': {
-                    ...fieldStyle['& .MuiOutlinedInput-root'],
-                    bgcolor: isDark ? '#0f172a' : '#f8fafc',
-                    display: 'flex',
-                    alignItems: 'center',
-                    '& input': {
-                      ...fieldStyle['& .MuiOutlinedInput-root']['& input'],
-                      color: isDark ? '#94a3b8' : '#64748b'
-                    }
-                  }
-                }}
+                sx={fieldStyle}
               />
 
-              {/* Email Notice */}
               <Box
                 sx={{
                   mt: 2.5,
-                  px: { xs: 2.5, sm: 3 },
-                  py: { xs: 2, sm: 2.5 },
-                  background: isDark ? `linear-gradient(135deg, #0c4a6e 0%, #1e293b 100%)` : `linear-gradient(135deg, ${primaryUltraLight} 0%, #ffffff 100%)`,
-                  borderRadius: 3,
-                  border: `1.5px solid ${primaryColor}20`,
+                  px: 2.5,
+                  py: 2,
+                  bgcolor: 'primary.light',
+                  borderRadius: 2,
                   display: 'flex',
                   alignItems: 'flex-start',
-                  gap: 2
+                  gap: 1.5
                 }}
               >
                 <Box
                   sx={{
-                    width: 8,
-                    height: 8,
+                    width: 6,
+                    height: 6,
                     borderRadius: '50%',
-                    bgcolor: primaryColor,
+                    bgcolor: 'primary.main',
                     flexShrink: 0,
-                    mt: 1
+                    mt: 0.75
                   }}
                 />
                 <Box>
                   <Typography
                     variant="body2"
                     sx={{
-                      color: isDark ? '#38bdf8' : '#0369a1',
-                      fontWeight: 600,
+                      color: 'primary.main',
+                      fontWeight: 500,
                       mb: 0.5,
-                      fontSize: { xs: '0.8rem', sm: '0.85rem' }
+                      fontSize: '0.8125rem'
                     }}
                   >
                     Email cannot be changed directly
                   </Typography>
                   <Typography
-                    variant="body2"
+                    variant="caption"
                     sx={{
-                      color: isDark ? '#7dd3fc' : '#0288cc',
-                      lineHeight: 1.6,
-                      fontSize: { xs: '0.75rem', sm: '0.8rem' }
+                      color: 'text.secondary',
+                      lineHeight: 1.5
                     }}
                   >
                     If you need to update your email, please{' '}
                     <Typography
                       component="span"
+                      variant="caption"
                       sx={{
-                        fontWeight: 600,
+                        fontWeight: 500,
                         cursor: 'pointer',
-                        textDecoration: 'underline',
-                        color: primaryColor,
-                        '&:hover': { color: primaryHover }
+                        color: 'primary.main',
+                        '&:hover': { textDecoration: 'underline' }
                       }}
                     >
                       contact support
@@ -342,41 +259,19 @@ export default function Account({ user }) {
         </Box>
       </Paper>
 
-      {/* Action Buttons */}
       <Box
         sx={{
           display: 'flex',
-          gap: { xs: 2, sm: 3 },
+          gap: 2,
           justifyContent: { xs: 'stretch', sm: 'flex-end' },
           flexDirection: { xs: 'column-reverse', sm: 'row' },
-          pt: 3,
-          pb: 4,
-          borderTop: `1px solid ${isDark ? '#374151' : '#e2e8f0'}`
+          pt: 2
         }}
       >
         <Button
           variant="outlined"
           onClick={handleCancel}
           fullWidth={isMobile}
-          sx={{
-            borderRadius: '12px',
-            textTransform: 'none',
-            px: 4,
-            py: 1.3,
-            fontSize: '0.9rem',
-            fontWeight: 600,
-            borderColor: isDark ? '#374151' : '#e2e8f0',
-            color: isDark ? '#94a3b8' : '#64748b',
-            borderWidth: '1.5px',
-            bgcolor: isDark ? '#1e293b' : '#fff',
-            '&:hover': {
-              borderColor: isDark ? '#4B5563' : '#cbd5e1',
-              bgcolor: isDark ? '#1e293b' : '#f8fafc',
-              transform: 'translateY(-2px)',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
-            },
-            transition: 'all 0.2s ease'
-          }}
         >
           Cancel
         </Button>
@@ -384,22 +279,6 @@ export default function Account({ user }) {
           variant="contained"
           onClick={handleSave}
           fullWidth={isMobile}
-          sx={{
-            borderRadius: '12px',
-            textTransform: 'none',
-            px: 5,
-            py: 1.3,
-            fontSize: '0.9rem',
-            fontWeight: 600,
-            bgcolor: primaryColor,
-            boxShadow: `0 4px 12px rgba(3, 153, 223, 0.3)`,
-            '&:hover': {
-              bgcolor: primaryHover,
-              boxShadow: `0 6px 20px rgba(3, 153, 223, 0.4)`,
-              transform: 'translateY(-2px)'
-            },
-            transition: 'all 0.2s ease'
-          }}
         >
           Save changes
         </Button>

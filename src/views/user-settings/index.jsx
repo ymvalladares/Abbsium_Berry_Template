@@ -77,11 +77,7 @@ export default function SettingsPage() {
             sx={{
               mb: 3,
               px: 2.5,
-              py: 1.5, // Padding vertical ultra recortado para eliminar espacios muertos
-              bgcolor: 'background.paper',
-              border: `1px solid ${isDark ? '#374151' : '#e2e8f0'}`,
-              borderRadius: 2.5,
-              boxShadow: '0 1px 6px rgba(0,0,0,0.01)'
+              py: 1.5,
             }}
           >
             <Box
@@ -206,7 +202,7 @@ export default function SettingsPage() {
           </Paper>
 
           {/* Horizontal Stepper Component */}
-          <Paper sx={{ mb: 3, px: { xs: 2, sm: 3, md: 5 }, borderRadius: 3, border: `1px solid ${isDark ? '#374151' : '#e2e8f0'}` }}>
+          <Paper sx={{ mb: 3, px: { xs: 2, sm: 3, md: 5 } }}>
             <HorizontalStepper sections={sections} activeSection={activeSection} onSectionChange={setActiveSection} />
           </Paper>
 

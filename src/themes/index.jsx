@@ -23,6 +23,9 @@ export default function ThemeCustomization({ children }) {
   const themeOptions = useMemo(
     () => ({
       direction: 'ltr',
+      shape: {
+        borderRadius: borderRadius / 2
+      },
       mixins: {
         toolbar: {
           minHeight: '48px',
@@ -49,7 +52,7 @@ export default function ThemeCustomization({ children }) {
         colorSchemeSelector: 'data-color-scheme'
       }
     }),
-    [themeTypography, palette]
+    [themeTypography, palette, borderRadius]
   );
 
   const themes = createTheme(themeOptions);

@@ -1,4 +1,4 @@
-export default function Paper(borderRadius) {
+export default function Paper(theme, borderRadius) {
   return {
     MuiPaper: {
       defaultProps: {
@@ -6,13 +6,16 @@ export default function Paper(borderRadius) {
       },
       styleOverrides: {
         root: {
-          backgroundImage: 'none'
-        },
-        rounded: {
-          borderRadius: `${borderRadius}px`
+          backgroundImage: 'none',
+          borderRadius,
+          border: `1px solid ${theme.vars.palette.divider}`,
+          transition: 'box-shadow 0.2s ease'
         },
         outlined: {
-          borderColor: 'var(--mui-palette-divider)'
+          borderColor: theme.vars.palette.divider,
+          '&:hover': {
+            borderColor: theme.vars.palette.divider
+          }
         }
       }
     }

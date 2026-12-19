@@ -75,7 +75,7 @@ function ConnectionModal({ open, onClose, platform, conn }) {
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '28px', overflow: 'hidden', boxShadow: isDark ? '0 25px 60px rgba(0,0,0,0.5)' : '0 25px 60px rgba(0,0,0,0.15)', bgcolor: isDark ? 'rgba(15, 23, 42, 0.95)' : undefined, backdropFilter: 'blur(20px)' } }} TransitionComponent={Fade} transitionDuration={200}>
       <Box sx={{ position: 'relative' }}>
         <Box sx={{ height: 100, background: `linear-gradient(135deg, ${platform.color}, ${alpha(platform.color, 0.6)})`, display: 'flex', alignItems: 'center', px: 3, gap: 2 }}>
-          <Box sx={{ width: 56, height: 56, borderRadius: '18px', bgcolor: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(12px)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(255,255,255,0.15)', boxShadow: '0 8px 24px rgba(0,0,0,0.2)' }}>
+          <Box sx={{ width: 56, height: 56, borderRadius: 2.25, bgcolor: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(12px)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(255,255,255,0.15)', boxShadow: '0 8px 24px rgba(0,0,0,0.2)' }}>
             <Icon size={28} style={{ color: '#fff' }} />
           </Box>
           <Box>
@@ -100,8 +100,8 @@ function ConnectionModal({ open, onClose, platform, conn }) {
             {stats.map((stat) => {
               const StatIcon = stat.icon;
               return (
-                <Box key={stat.label} sx={{ p: 2, borderRadius: '18px', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : alpha(stat.color, 0.04), border: '1px solid', borderColor: isDark ? alpha('#fff', 0.06) : alpha(stat.color, 0.08), display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box sx={{ width: 44, height: 44, borderRadius: '14px', bgcolor: alpha(stat.color, 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Box key={stat.label} sx={{ p: 2, borderRadius: 2.25, bgcolor: isDark ? 'rgba(255,255,255,0.04)' : alpha(stat.color, 0.04), border: '1px solid', borderColor: isDark ? alpha('#fff', 0.06) : alpha(stat.color, 0.08), display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Box sx={{ width: 44, height: 44, borderRadius: 1.75, bgcolor: alpha(stat.color, 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <StatIcon size={20} style={{ color: stat.color }} />
                   </Box>
                   <Box sx={{ flex: 1 }}>
@@ -146,7 +146,7 @@ const PlatformRow = memo(function PlatformRow({ platform, conn, isConnecting, on
         sx={{
           width: 44,
           height: 44,
-          borderRadius: '14px',
+          borderRadius: 1.75,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -193,7 +193,7 @@ const PlatformRow = memo(function PlatformRow({ platform, conn, isConnecting, on
 
       <Stack direction="row" spacing={1} alignItems="center">
         {isConnected && (
-          <Button size="small" onClick={(e) => { e.stopPropagation(); setShowDetails(!showDetails); }} sx={{ borderRadius: '10px', px: 1.5, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary', '&:hover': { bgcolor: alpha('#2563eb', 0.06) } }}>
+          <Button size="small" onClick={(e) => { e.stopPropagation(); setShowDetails(!showDetails); }} sx={{ borderRadius: 1.25, px: 1.5, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary', '&:hover': { bgcolor: alpha('#2563eb', 0.06) } }}>
             {showDetails ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
           </Button>
         )}
@@ -205,7 +205,7 @@ const PlatformRow = memo(function PlatformRow({ platform, conn, isConnecting, on
             isConnected ? onDisconnect(platform.name) : onConnect(platform.name);
           }}
           sx={{
-            borderRadius: '12px',
+            borderRadius: 1.5,
             px: 2,
             py: 0.5,
             fontWeight: 600,
@@ -382,10 +382,10 @@ export default function SocialHub() {
 
       {/* Search & Filter */}
       <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-        <TextField size="small" inputRef={searchRef} placeholder="Search platforms...  ( / )" value={search} onChange={(e) => setSearch(e.target.value)} InputProps={{ startAdornment: (<InputAdornment position="start"><IconSearch size={15} style={{ color: 'text.secondary' }} /></InputAdornment>), sx: { borderRadius: '14px', '& fieldset': { border: 'none' }, bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.8)', fontSize: '0.85rem', height: 42, boxShadow: isDark ? '0 4px 16px rgba(0,0,0,0.2)' : '0 4px 16px rgba(0,0,0,0.04)' } }} sx={{ width: { xs: '100%', sm: 320 } }} />
-        <Box sx={{ p: 0.5, borderRadius: '14px', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.8)', display: 'flex', gap: 0.5, boxShadow: isDark ? '0 4px 16px rgba(0,0,0,0.2)' : '0 4px 16px rgba(0,0,0,0.04)', flexShrink: 0 }}>
+        <TextField size="small" inputRef={searchRef} placeholder="Search platforms...  ( / )" value={search} onChange={(e) => setSearch(e.target.value)} InputProps={{ startAdornment: (<InputAdornment position="start"><IconSearch size={15} style={{ color: 'text.secondary' }} /></InputAdornment>), sx: { borderRadius: 1.75, '& fieldset': { border: 'none' }, bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.8)', fontSize: '0.85rem', height: 42, boxShadow: isDark ? '0 4px 16px rgba(0,0,0,0.2)' : '0 4px 16px rgba(0,0,0,0.04)' } }} sx={{ width: { xs: '100%', sm: 320 } }} />
+        <Box sx={{ p: 0.5, borderRadius: 1.75, bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.8)', display: 'flex', gap: 0.5, boxShadow: isDark ? '0 4px 16px rgba(0,0,0,0.2)' : '0 4px 16px rgba(0,0,0,0.04)', flexShrink: 0 }}>
           {[{ key: 'all', label: 'All' }, { key: 'connected', label: 'Connected' }, { key: 'available', label: 'Available' }].map((f) => (
-            <Button key={f.key} size="small" onClick={() => setFilter(f.key)} sx={{ borderRadius: '10px', px: { xs: 1.5, sm: 2 }, py: 0.5, fontWeight: 600, fontSize: '0.75rem', textTransform: 'none', color: filter === f.key ? '#fff' : 'text.secondary', bgcolor: filter === f.key ? '#2563eb' : 'transparent', '&:hover': { bgcolor: filter === f.key ? alpha('#2563eb', 0.85) : alpha('#2563eb', 0.06) }, transition: 'all 0.2s ease' }}>
+            <Button key={f.key} size="small" onClick={() => setFilter(f.key)} sx={{ borderRadius: 1.25, px: { xs: 1.5, sm: 2 }, py: 0.5, fontWeight: 600, fontSize: '0.75rem', textTransform: 'none', color: filter === f.key ? '#fff' : 'text.secondary', bgcolor: filter === f.key ? '#2563eb' : 'transparent', '&:hover': { bgcolor: filter === f.key ? alpha('#2563eb', 0.85) : alpha('#2563eb', 0.06) }, transition: 'all 0.2s ease' }}>
               {f.label}
             </Button>
           ))}
@@ -393,7 +393,7 @@ export default function SocialHub() {
       </Box>
 
       {/* Platform List */}
-      <Box sx={{ borderRadius: '24px', border: '1px solid', borderColor: isDark ? alpha('#fff', 0.06) : alpha('#000', 0.04), overflow: 'hidden', bgcolor: isDark ? 'rgba(15, 23, 42, 0.4)' : 'rgba(255, 255, 255, 0.6)', backdropFilter: 'blur(16px)', boxShadow: isDark ? '0 8px 40px rgba(0,0,0,0.3)' : '0 8px 40px rgba(0,0,0,0.04)' }}>
+      <Box sx={{ borderRadius: 3, border: '1px solid', borderColor: isDark ? alpha('#fff', 0.06) : alpha('#000', 0.04), overflow: 'hidden', bgcolor: isDark ? 'rgba(15, 23, 42, 0.4)' : 'rgba(255, 255, 255, 0.6)', backdropFilter: 'blur(16px)', boxShadow: isDark ? '0 8px 40px rgba(0,0,0,0.3)' : '0 8px 40px rgba(0,0,0,0.04)' }}>
         {filtered.length === 0 ? (
           <Box sx={{ p: 8, textAlign: 'center' }}>
             <Typography sx={{ color: 'text.secondary' }}>No platforms found</Typography>

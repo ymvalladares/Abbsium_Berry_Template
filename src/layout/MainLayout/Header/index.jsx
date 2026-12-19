@@ -30,7 +30,7 @@ export default function Header() {
 
   return (
     <>
-      <Box sx={{ width: downMD ? 'auto' : 228, display: 'flex' }}>
+      <Box sx={{ width: downMD ? 'auto' : 228, display: 'flex', alignItems: 'center' }}>
         <Box component="span" sx={{ display: { xs: 'none', md: 'block' }, flexGrow: 1 }}>
           <LogoSection />
         </Box>
@@ -41,12 +41,13 @@ export default function Header() {
             ...theme.typography.commonAvatar,
             ...theme.typography.mediumAvatar,
             overflow: 'hidden',
-            transition: 'all .2s ease-in-out',
-            color: isDark ? theme.vars.palette.primary[200] : theme.vars.palette.primary.dark,
+            transition: 'all 0.2s ease',
+            color: isDark ? theme.vars.palette.primary[200] : theme.vars.palette.primary.main,
             background: isDark ? theme.vars.palette.primary[800] : theme.vars.palette.primary.light,
+            cursor: 'pointer',
             '&:hover': {
-              color: isDark ? theme.vars.palette.primary.light : theme.vars.palette.primary[800],
-              background: isDark ? theme.vars.palette.primary[800] : theme.vars.palette.primary.dark
+              color: isDark ? theme.vars.palette.primary.light : theme.vars.palette.primary.main,
+              background: isDark ? theme.vars.palette.primary[800] : theme.vars.palette.primary[200]
             }
           }}
           onClick={() => handlerDrawerOpen(!drawerOpen)}
@@ -67,14 +68,8 @@ export default function Header() {
         <Button
           component={Link}
           to="/login"
-          sx={{
-            border: '2.5px solid',
-            borderColor: 'primary.light',
-            borderRadius: '8px',
-            color: 'primary.main',
-            fontWeight: 'bold'
-          }}
           variant="outlined"
+          size="small"
         >
           Login
         </Button>

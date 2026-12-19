@@ -99,41 +99,44 @@ export default function NavItem({ item, level, isParents = false, setSelectedID 
         onClick={() => itemHandler()}
           sx={{
             zIndex: 1201,
-            borderRadius: '14px',
+            borderRadius: 2,
             mb: 0.5,
-            ...(drawerOpen && level !== 1 && { ml: `${level * 18}px` }),
-            ...(!drawerOpen && { pl: 1.25 }),
-            ...((!drawerOpen || level !== 1) && {
-              py: level === 1 ? 0 : 1
-            }),
-            '&:hover': { bgcolor: 'transparent' },
-            '&.Mui-selected': { bgcolor: 'transparent' },
+            py: 1,
+            px: 1.5,
+            ...(drawerOpen && level !== 1 && { ml: `${level * 16}px` }),
+            ...(!drawerOpen && { py: 0.5, px: 0, justifyContent: 'center', '&:hover': { bgcolor: 'transparent' } }),
+            '&:hover': { bgcolor: 'action.hover' },
+            '&.Mui-selected': { 
+              bgcolor: 'transparent',
+              '& .MuiTypography-root': { color: 'primary.main', fontWeight: 600 },
+              '& .MuiListItemIcon-root': { color: 'primary.main' }
+            },
             '&.Mui-selected:hover': { bgcolor: 'transparent' },
             ...(drawerOpen && level === 1 && {
-              bgcolor: isSelected ? (isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(59, 130, 246, 0.08)') : 'transparent',
-              '&:hover': { bgcolor: isDark ? 'rgba(59, 130, 246, 0.08)' : 'rgba(59, 130, 246, 0.06)' },
-              '&.Mui-selected': { bgcolor: isSelected ? (isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(59, 130, 246, 0.08)') : 'transparent' },
-              '&.Mui-selected:hover': { bgcolor: isDark ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.1)' }
+              '&:hover': { bgcolor: 'action.hover' },
+              '&.Mui-selected': { bgcolor: 'primary.light' },
+              '&.Mui-selected:hover': { bgcolor: 'primary.light' }
             })
           }}
       >
-        <ButtonBase aria-label="theme-icon" sx={{ borderRadius: '12px' }} disableRipple={drawerOpen}>
+        <ButtonBase aria-label="theme-icon" sx={{ borderRadius: 1.5 }} disableRipple={drawerOpen}>
           <ListItemIcon
             sx={{
               minWidth: level === 1 ? 36 : 18,
-              color: isSelected ? '#3b82f6' : 'text.primary',
+              color: isSelected ? 'primary.main' : 'text.primary',
               ...(!drawerOpen &&
                 level === 1 && {
-                  borderRadius: '12px',
-                  width: 46,
-                  height: 46,
+                  borderRadius: 1.5,
+                  width: 44,
+                  height: 44,
+                  minWidth: 44,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  bgcolor: isSelected ? (isDark ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.08)') : 'transparent',
-                  boxShadow: isSelected ? (isDark ? '0 4px 12px rgba(59, 130, 246, 0.2)' : '0 4px 12px rgba(59, 130, 246, 0.15)') : 'none',
-                  ...(isSelected ? {} : { '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59, 130, 246, 0.06)' } })
+                  bgcolor: 'transparent',
+                  '&:hover': { bgcolor: 'action.hover' },
+                  ...(isSelected && { bgcolor: 'primary.light' })
                 })
-          }}
+            }}
           >
             {itemIcon}
           </ListItemIcon>
@@ -145,11 +148,11 @@ export default function NavItem({ item, level, isParents = false, setSelectedID 
               primary={
                 <Typography
                   ref={ref}
-                  variant={isSelected ? 'h5' : 'body1'}
+                  variant="body1"
                   sx={{
-                    color: isSelected ? '#3b82f6' : 'inherit',
-                    fontWeight: isSelected ? 700 : 500,
-                    letterSpacing: isSelected ? '-0.01em' : 'normal'
+                    color: isSelected ? 'primary.main' : 'text.primary',
+                    fontWeight: isSelected ? 600 : 400,
+                    fontSize: '0.875rem'
                   }}
                 >
                   {t(itemTranslations[item.id] || item.title)}
@@ -159,14 +162,13 @@ export default function NavItem({ item, level, isParents = false, setSelectedID 
                 item.caption && (
                   <Typography
                     variant="caption"
-                    gutterBottom
                     sx={{
                       display: 'block',
-                      fontSize: '0.6875rem',
-                      fontWeight: 500,
+                      fontSize: '0.75rem',
+                      fontWeight: 400,
                       color: 'text.secondary',
-                      textTransform: 'capitalize',
-                      lineHeight: 1.66
+                      lineHeight: 1.4,
+                      mt: 0.25
                     }}
                   >
                     {item.caption}

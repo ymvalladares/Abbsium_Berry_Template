@@ -3,8 +3,10 @@ import { merge } from 'lodash-es';
 
 // project imports
 import Alert from './Alert';
+import AppBar from './AppBar';
 import Avatar from './Avatar';
 import Button from './Button';
+import Card from './Card';
 import CardActions from './CardActions';
 import CardContent from './CardContent';
 import CardHeader from './CardHeader';
@@ -17,10 +19,12 @@ import Divider from './Divider';
 import DateTimePickerToolbar from './DateTimePickerToolbar';
 import Dialog from './Dialog';
 import DialogTitle from './DialogTitle';
+import Drawer from './Drawer';
 import InputBase from './InputBase';
 import ListItemButton from './ListItemButton';
 import ListItemIcon from './ListItemIcon';
 import ListItemText from './ListItemText';
+import OutlinedInput from './OutlinedInput';
 import Paper from './Paper';
 import Select from './Select';
 import Slider from './Slider';
@@ -33,13 +37,15 @@ import Typography from './Typography';
 export default function ComponentsOverrides(theme, borderRadius, outlinedFilled) {
   return merge(
     Alert(theme),
+    AppBar(theme),
     Avatar(theme),
-    Button(theme),
+    Button(theme, borderRadius),
+    Card(theme, borderRadius),
     CardActions,
     CardContent(),
     CardHeader(theme),
     Checkbox(),
-    Chip(theme),
+    Chip(theme, borderRadius),
     CssBaseline(),
     DataGrid(theme),
     DatePicker(),
@@ -47,11 +53,13 @@ export default function ComponentsOverrides(theme, borderRadius, outlinedFilled)
     Dialog(),
     DialogTitle(),
     Divider(theme),
+    Drawer(),
     InputBase(theme),
     ListItemButton(theme),
     ListItemIcon(theme),
     ListItemText(theme),
-    Paper(borderRadius),
+    OutlinedInput(theme, borderRadius),
+    Paper(theme, borderRadius),
     Select(),
     Slider(theme),
     TableCell(theme),

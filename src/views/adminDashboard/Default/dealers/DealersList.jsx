@@ -1,245 +1,74 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Box,
+  Card,
   Typography,
-  Table,
-  TableBody,
-  TableCell,
+  IconButton,
+  Checkbox,
   TableContainer,
+  Table,
   TableHead,
+  TableBody,
   TableRow,
+  TableCell,
+  Avatar,
+  Chip,
   TablePagination,
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
   TextField,
   InputAdornment,
-  Button,
-  Checkbox,
-  Chip,
-  Avatar,
-  IconButton,
-  Card,
-  CardContent,
   Grid,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  Divider,
-  MenuItem,
+  Select,
   FormControl,
   InputLabel,
-  Select,
-  Stack,
-  Menu,
-  Skeleton
+  Divider
 } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
-import { useNotification } from 'contexts/NotificationContext';
 import SearchIcon from '@mui/icons-material/Search';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import DownloadIcon from '@mui/icons-material/Download';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import StorefrontIcon from '@mui/icons-material/Storefront';
-import CloseIcon from '@mui/icons-material/Close';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import TrendingDownIcon from '@mui/icons-material/TrendingDown';
+import StorefrontIcon from '@mui/icons-material/Storefront';
+import BusinessIcon from '@mui/icons-material/Business';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CancelIcon from '@mui/icons-material/Cancel';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CloseIcon from '@mui/icons-material/Close';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import api from 'services/AxiosService';
+import { useNotification } from 'contexts/NotificationContext';
 
-import {
-  glassCard,
-  glassInput,
-  gradientText,
-  gradientButton,
-  gradientIconBox,
-  glowShadow,
-  GRADIENT_MAIN,
-  GRADIENT_DANGER
-} from './aiUi';
-
-const ACCENT_RGB = '59,130,246';
-
-const dialogSx = (isDark) => ({
-  ...glassCard(isDark),
-  borderRadius: '24px',
-  p: 1.5,
-  boxShadow: isDark
-    ? '0 32px 80px -20px rgba(2,6,23,0.85), inset 0 1px 0 rgba(255,255,255,0.08)'
-    : '0 32px 80px -24px rgba(30,58,138,0.3), inset 0 1px 0 rgba(255,255,255,0.95)'
-});
-
-const StatsCard = ({ title, value, subtitle, trend, trendValue, color, isDark, icon: Icon }) => {
-  const isPositive = trend === 'up';
-
-  return (
-    <Card elevation={0} sx={{ ...glassCard(isDark), height: '100%' }}>
-      <CardContent sx={{ p: 2.5, position: 'relative', zIndex: 1 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Box>
-            <Typography sx={{ ...gradientText, fontWeight: 800, fontSize: { xs: '1.45rem', md: '1.75rem' }, lineHeight: 1.1, letterSpacing: '-0.03em' }}>
-              {value}
-            </Typography>
-            <Typography sx={{ color: 'text.secondary', fontSize: '0.85rem', mt: 0.3, fontWeight: 600 }}>{title}</Typography>
-            <Typography sx={{ color: 'text.disabled', fontSize: '0.75rem', mt: 0.3 }}>{subtitle}</Typography>
-            {trendValue && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.8 }}>
-                {isPositive ? (
-                  <TrendingUpIcon sx={{ fontSize: 15, color: '#34d399' }} />
-                ) : (
-                  <TrendingDownIcon sx={{ fontSize: 15, color: '#fb7185' }} />
-                )}
-                <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: isPositive ? '#34d399' : '#fb7185' }}>
-                  {trendValue} this week
-                </Typography>
-              </Box>
-            )}
-          </Box>
-          <Box sx={gradientIconBox(42, '12px', GRADIENT_MAIN, ACCENT_RGB)}>
-            <Icon sx={{ color: '#fff', fontSize: 21 }} />
-          </Box>
-        </Box>
-      </CardContent>
-    </Card>
-  );
-};
-
-const TH = ({ children, align = 'left' }) => {
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
-  return (
-    <TableCell
-      align={align}
-      sx={{
-        fontWeight: 600,
-        fontSize: '0.875rem',
-        color: isDark ? '#e2e8f0' : '#374151',
-        py: 1.5,
-        bgcolor: isDark ? '#0f172a' : '#F9FAFB',
-        borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}`,
-        whiteSpace: 'nowrap'
-      }}
-    >
-      {children}
-    </TableCell>
-  );
-};
-
-const StatusChip = ({ active }) => {
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
-  return (
-    <Chip
-      label={active ? 'Active' : 'Inactive'}
-      size="small"
-      color={active ? 'success' : 'default'}
-      sx={{
-        fontWeight: 500,
-        fontSize: '0.75rem',
-        bgcolor: active
-          ? isDark ? 'rgba(34, 197, 94, 0.2)' : undefined
-          : isDark ? 'rgba(148, 163, 184, 0.2)' : undefined,
-        color: active
-          ? isDark ? '#4ade80' : undefined
-          : isDark ? '#94a3b8' : undefined,
-        border: active
-          ? isDark ? '1px solid rgba(34, 197, 94, 0.3)' : undefined
-          : isDark ? '1px solid rgba(148, 163, 184, 0.3)' : undefined,
-        px: 0.25
-      }}
-    />
-  );
-};
-
-const RowMenu = ({ dealerName, onEdit, onDelete }) => {
-  const [anchor, setAnchor] = useState(null);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
-
-  const handleDeleteClick = () => {
-    setConfirmOpen(true);
-    setAnchor(null);
-  };
-
-  const handleConfirmDelete = () => {
-    setConfirmOpen(false);
-    onDelete();
-  };
-
-  return (
-    <>
-      <IconButton size="small" onClick={(e) => setAnchor(e.currentTarget)} sx={{ color: 'text.secondary', borderRadius: '10px', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(59,130,246,0.05)', transition: 'all 0.2s', '&:hover': { color: '#3b82f6', bgcolor: isDark ? 'rgba(59,130,246,0.14)' : 'rgba(59,130,246,0.1)' } }}>
-        <MoreVertIcon fontSize="small" />
-      </IconButton>
-      <Menu
-        anchorEl={anchor}
-        open={Boolean(anchor)}
-        onClose={() => setAnchor(null)}
-        PaperProps={{ elevation: 0, sx: { ...glassCard(isDark), borderRadius: '16px', width: 168, mt: 0.5, py: 0.75 } }}
-      >
-        <MenuItem
-          sx={{ fontSize: '0.85rem', gap: 1.25, fontWeight: 600, borderRadius: '10px', mx: 0.5, px: 1.25 }}
-          onClick={() => {
-            setAnchor(null);
-            onEdit();
-          }}
-        >
-          <EditOutlinedIcon sx={{ fontSize: 17, color: '#3b82f6' }} /> Edit
-        </MenuItem>
-        <MenuItem
-          sx={{ fontSize: '0.85rem', gap: 1.25, color: 'error.main', fontWeight: 600, borderRadius: '10px', mx: 0.5, px: 1.25 }}
-          onClick={handleDeleteClick}
-        >
-          <DeleteOutlineIcon sx={{ fontSize: 17 }} /> Delete
-        </MenuItem>
-      </Menu>
-
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} maxWidth="xs" fullWidth
-        PaperProps={{ sx: dialogSx(isDark) }}
-      >
-        <DialogTitle sx={{ fontWeight: 800, fontSize: '1.1rem' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={gradientIconBox(36, '10px', GRADIENT_DANGER, '239,68,68')}>
-              <WarningAmberRoundedIcon sx={{ fontSize: 18, color: '#fff' }} />
-            </Box>
-            Delete Dealer?
-          </Box>
-        </DialogTitle>
-        <DialogContent>
-          <Typography sx={{ color: 'text.secondary' }}>
-            Are you sure you want to delete <strong>{dealerName}</strong>? This action cannot be undone and will remove all associated data.
-          </Typography>
-        </DialogContent>
-        <Box sx={{ px: 3, py: 2, display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>
-          <Button onClick={() => setConfirmOpen(false)} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px' }}>Cancel</Button>
-          <Button variant="contained" color="error" onClick={handleConfirmDelete}
-            sx={{ ...gradientButton(GRADIENT_DANGER, '239,68,68'), textTransform: 'none', fontWeight: 700 }}>Delete</Button>
-        </Box>
-      </Dialog>
-    </>
-  );
-};
-
-export default function DealersList() {
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+function DealersList() {
   const notify = useNotification();
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === 'dark';
 
   const [dealers, setDealers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [showFilters, setShowFilters] = useState(false);
   const [selected, setSelected] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [openDialog, setOpenDialog] = useState(false);
   const [editDealer, setEditDealer] = useState(null);
   const [logoPreview, setLogoPreview] = useState(null);
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteIds, setPendingDeleteIds] = useState(null);
   const fileInputRef = useRef(null);
+
+  // Delete confirmation dialog
+  const [openDeleteConfirm, setOpenDeleteConfirm] = useState(false);
+  const [dealerToDelete, setDealerToDelete] = useState(null);
 
   const [dealerForm, setDealerForm] = useState({
     name: '',
@@ -267,23 +96,48 @@ export default function DealersList() {
     fetchDealers();
   }, []);
 
-  const filtered = dealers.filter((d) => {
-    const matchSearch =
-      d.name.toLowerCase().includes(search.toLowerCase()) ||
-      d.domain.toLowerCase().includes(search.toLowerCase()) ||
-      d.ownerEmail.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === 'All' || (statusFilter === 'Active' && d.isActive) || (statusFilter === 'Inactive' && !d.isActive);
-    return matchSearch && matchStatus;
-  });
+  const filtered = useMemo(() => {
+    return dealers.filter((d) => {
+      const q = search.toLowerCase();
+      const matchSearch = !search ||
+        d.name.toLowerCase().includes(q) ||
+        d.domain.toLowerCase().includes(q) ||
+        d.ownerEmail.toLowerCase().includes(q);
+      const matchStatus = statusFilter === 'All' ||
+        (statusFilter === 'Active' && d.isActive) ||
+        (statusFilter === 'Inactive' && !d.isActive);
+      return matchSearch && matchStatus;
+    });
+  }, [dealers, search, statusFilter]);
 
-  const paginated = filtered.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
-  const allSelected = paginated.length > 0 && paginated.every((r) => selected.includes(r.id));
-  const toggleAll = () => setSelected(allSelected ? [] : paginated.map((r) => r.id));
-  const toggleRow = (id) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const paginated = useMemo(() => {
+    const start = page * rowsPerPage;
+    return filtered.slice(start, start + rowsPerPage);
+  }, [filtered, page, rowsPerPage]);
 
-  const handleFormChange = (field) => (e) => {
-    setDealerForm((prev) => ({ ...prev, [field]: e.target.value }));
+  const dealerStats = useMemo(() => {
+    const total = dealers.length;
+    const active = dealers.filter((d) => d.isActive).length;
+    const inactive = total - active;
+    const activePercent = total > 0 ? Math.round((active / total) * 100) : 0;
+    return { total, active, inactive, activePercent };
+  }, [dealers]);
+
+  const handleChangePage = (_, newPage) => setPage(newPage);
+  const handleChangeRowsPerPage = (e) => {
+    setRowsPerPage(parseInt(e.target.value, 10));
+    setPage(0);
   };
+
+  const handleSelectAll = (e) => {
+    setSelected(e.target.checked ? paginated.map((r) => r.id) : []);
+  };
+
+  const toggleRow = (id) => {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const allSelected = paginated.length > 0 && paginated.every((r) => selected.includes(r.id));
 
   const handleLogoUpload = (e) => {
     const file = e.target.files?.[0];
@@ -345,653 +199,834 @@ export default function DealersList() {
     }
   };
 
-  const handleDeleteSelected = () => {
-    setPendingDeleteIds([...selected]);
-    setDeleteConfirmOpen(true);
+  const handleAskDelete = (dealer) => {
+    setDealerToDelete(dealer);
+    setOpenDeleteConfirm(true);
   };
 
-  const handleConfirmDeleteSelected = async () => {
-    setDeleteConfirmOpen(false);
-    for (const id of pendingDeleteIds) {
-      try {
-        await api.delete(`/Dealer/Delete/${id}`);
-      } catch (err) {
-        console.error(`Failed to delete dealer ${id}:`, err);
-      }
+  const handleConfirmDelete = async () => {
+    if (dealerToDelete) {
+      await handleDelete(dealerToDelete.id);
     }
-    notify.success(`${pendingDeleteIds.length} dealer(s) removed`, 'Dealers Deleted');
-    setSelected([]);
-    setPendingDeleteIds(null);
-    fetchDealers();
+    setOpenDeleteConfirm(false);
+    setDealerToDelete(null);
   };
 
-  const stats = [
-    {
-      title: 'Total Dealers',
-      value: dealers.length.toString(),
-      change: '+12%',
-      subtitle: 'All registered',
-      color: '#9b87f5',
-      isPositive: true
-    },
-    {
-      title: 'Active Dealers',
-      value: dealers.filter((d) => d.isActive).length.toString(),
-      change: '+8%',
-      subtitle: 'Currently active',
-      color: '#4ade80',
-      isPositive: true
-    },
-    {
-      title: 'Inactive Dealers',
-      value: dealers.filter((d) => !d.isActive).length.toString(),
-      change: '-3%',
-      subtitle: 'Suspended or inactive',
-      color: '#f87171',
-      isPositive: false
-    },
-    { title: 'Total Users', value: '—', change: '', subtitle: 'Across all dealers', color: '#fbbf24', isPositive: true }
-  ];
+  const handleCancelDelete = () => {
+    setOpenDeleteConfirm(false);
+    setDealerToDelete(null);
+  };
 
   const checkboxSx = { color: '#3b82f6', '&.Mui-checked': { color: '#3b82f6' } };
 
   return (
-    <Box sx={{ position: 'relative', py: { xs: 1, sm: 2 }, px: { xs: 0, sm: 1 }, width: '100%' }}>
-      <Box sx={{ position: 'relative', zIndex: 1 }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-        <Box>
-          {loading ? (
-            <>
-              <Skeleton variant="text" width={180} height={32} sx={{ mb: 0.5, bgcolor: 'rgba(148,163,184,0.18)' }} />
-              <Skeleton variant="text" width={120} height={20} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} />
-            </>
-          ) : (
-            <>
-              <Typography sx={{ ...gradientText, fontWeight: 800, fontSize: { xs: '1.15rem', sm: '1.5rem' }, letterSpacing: '-0.02em' }}>Manage Dealers</Typography>
-              <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mt: 0.25 }}>{dealers.length} dealer(s) registered</Typography>
-            </>
-          )}
-        </Box>
-      </Stack>
-
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        {loading ? (
-          stats.map((stat, index) => (
-            <Grid key={index} size={{ xs: 12, sm: 6, md: 3 }}>
-              <Card elevation={0} sx={{ ...glassCard(isDark), height: '100%' }}>
-                <CardContent sx={{ p: 2.5 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Box sx={{ width: '100%' }}>
-                      <Skeleton variant="text" width={100} height={32} sx={{ mb: 1, bgcolor: 'rgba(148,163,184,0.18)' }} />
-                      <Skeleton variant="text" width={80} height={20} sx={{ mb: 0.5, bgcolor: 'rgba(148,163,184,0.18)' }} />
-                      <Skeleton variant="text" width={120} height={16} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} />
-                    </Box>
-                    <Skeleton variant="rounded" width={42} height={42} sx={{ borderRadius: 2, bgcolor: 'rgba(148,163,184,0.18)' }} />
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))
-        ) : (
-          stats.map((stat, index) => (
-          <Grid key={index} size={{ xs: 12, sm: 6, md: 3 }}>
-            <StatsCard {...stat} icon={StorefrontIcon} isDark={isDark} />
-          </Grid>
-          ))
-        )}
-      </Grid>
-
-      {!loading && (
-        <Card
-          elevation={0}
-          sx={{
-            border: `1px solid ${isDark ? '#374151' : '#E5E7EB'}`,
-            borderRadius: 2,
+    <>
+      <Box>
+        {/* Stats Cards */}
+        <Box sx={{ mb: 3, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, gap: 2 }}>
+          {/* Total Dealers */}
+          <Card sx={{
+            p: { xs: 2, sm: 2.5 },
+            bgcolor: isDark ? '#0f172a' : '#ffffff',
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: isDark ? '#1e293b' : '#e2e8f0',
+            position: 'relative',
             overflow: 'hidden',
-            boxShadow: 'none',
-            mb: 0
-          }}
-        >
-        <Box sx={{ p: { xs: 1.5, sm: 2.5 }, borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}`, position: 'relative', zIndex: 1 }}>
-          <Box
-            sx={{
-              display: { xs: 'flex', sm: 'flex' },
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: { sm: 1.5, md: 2 }
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: { sm: 1, md: 1.5 }, flex: 1, flexWrap: 'wrap' }}>
+            boxShadow: isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.08)'
+          }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+              <Box sx={{
+                width: 36,
+                height: 36,
+                borderRadius: 2,
+                bgcolor: isDark ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <StorefrontIcon sx={{ fontSize: 20, color: '#3b82f6' }} />
+              </Box>
+              <Box sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                bgcolor: isDark ? 'rgba(34, 197, 94, 0.15)' : 'rgba(34, 197, 94, 0.1)',
+                px: 1,
+                py: 0.5,
+                borderRadius: 1.5
+              }}>
+                <TrendingUpIcon sx={{ fontSize: 14, color: '#22c55e' }} />
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#22c55e' }}>+12%</Typography>
+              </Box>
+            </Box>
+            <Typography sx={{ fontSize: '0.8125rem', color: isDark ? '#94a3b8' : '#64748b', mb: 0.5, fontWeight: 500 }}>Total Dealers</Typography>
+            <Typography sx={{ fontSize: '1.75rem', fontWeight: 700, color: isDark ? '#ffffff' : '#0f172a', mb: 0.5 }}>{dealerStats.total}</Typography>
+            <Typography sx={{ fontSize: '0.75rem', color: isDark ? '#64748b' : '#94a3b8' }}>All registered</Typography>
+          </Card>
+
+          {/* Active Dealers */}
+          <Card sx={{
+            p: { xs: 2, sm: 2.5 },
+            bgcolor: isDark ? '#0f172a' : '#ffffff',
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: isDark ? '#1e293b' : '#e2e8f0',
+            position: 'relative',
+            overflow: 'hidden',
+            boxShadow: isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.08)'
+          }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+              <Box sx={{
+                width: 36,
+                height: 36,
+                borderRadius: 2,
+                bgcolor: isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <CheckCircleIcon sx={{ fontSize: 20, color: '#10b981' }} />
+              </Box>
+              <Box sx={{
+                px: 1.5,
+                py: 0.5,
+                borderRadius: 1.5,
+                bgcolor: isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5
+              }}>
+                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#10b981' }} />
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#10b981' }}>Active</Typography>
+              </Box>
+            </Box>
+            <Typography sx={{ fontSize: '0.8125rem', color: isDark ? '#94a3b8' : '#64748b', mb: 0.5, fontWeight: 500 }}>Active Dealers</Typography>
+            <Typography sx={{ fontSize: '1.75rem', fontWeight: 700, color: isDark ? '#ffffff' : '#0f172a', mb: 1 }}>{dealerStats.active}</Typography>
+            {/* Mini Bar Chart */}
+            <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.5, height: 32 }}>
+              {[40, 55, 45, 60, 75, 50, 65, 80, 70, 85, 75, 90].map((h, i) => (
+                <Box
+                  key={i}
+                  sx={{
+                    flex: 1,
+                    height: `${h}%`,
+                    bgcolor: i === 11 ? '#10b981' : isDark ? '#334155' : '#cbd5e1',
+                    borderRadius: 0.5,
+                    minHeight: 4
+                  }}
+                />
+              ))}
+            </Box>
+          </Card>
+
+          {/* Inactive Dealers */}
+          <Card sx={{
+            p: { xs: 2, sm: 2.5 },
+            bgcolor: isDark ? '#0f172a' : '#ffffff',
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: isDark ? '#1e293b' : '#e2e8f0',
+            position: 'relative',
+            overflow: 'hidden',
+            boxShadow: isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.08)'
+          }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+              <Box sx={{
+                width: 36,
+                height: 36,
+                borderRadius: 2,
+                bgcolor: isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(239, 68, 68, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <CancelIcon sx={{ fontSize: 20, color: '#ef4444' }} />
+              </Box>
+              <Box sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                bgcolor: isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(239, 68, 68, 0.1)',
+                px: 1,
+                py: 0.5,
+                borderRadius: 1.5
+              }}>
+                <TrendingUpIcon sx={{ fontSize: 14, color: '#ef4444', transform: 'rotate(180deg)' }} />
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#ef4444' }}>-3%</Typography>
+              </Box>
+            </Box>
+            <Typography sx={{ fontSize: '0.8125rem', color: isDark ? '#94a3b8' : '#64748b', mb: 0.5, fontWeight: 500 }}>Inactive Dealers</Typography>
+            <Typography sx={{ fontSize: '1.75rem', fontWeight: 700, color: isDark ? '#ffffff' : '#0f172a', mb: 0.5 }}>{dealerStats.inactive}</Typography>
+            <Typography sx={{ fontSize: '0.75rem', color: isDark ? '#64748b' : '#94a3b8' }}>Suspended or inactive</Typography>
+          </Card>
+
+          {/* Active Rate */}
+          <Card sx={{
+            p: { xs: 2, sm: 2.5 },
+            bgcolor: isDark ? '#0f172a' : '#ffffff',
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: isDark ? '#1e293b' : '#e2e8f0',
+            position: 'relative',
+            overflow: 'hidden',
+            boxShadow: isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.08)'
+          }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+              <Box sx={{
+                width: 36,
+                height: 36,
+                borderRadius: 2,
+                bgcolor: isDark ? 'rgba(249, 115, 22, 0.15)' : 'rgba(249, 115, 22, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <BusinessIcon sx={{ fontSize: 20, color: '#f97316' }} />
+              </Box>
+              <Box sx={{
+                px: 1.5,
+                py: 0.5,
+                borderRadius: 1.5,
+                bgcolor: isDark ? 'rgba(249, 115, 22, 0.15)' : 'rgba(249, 115, 22, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5
+              }}>
+                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#f97316' }} />
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#f97316' }}>Rate</Typography>
+              </Box>
+            </Box>
+            <Typography sx={{ fontSize: '0.8125rem', color: isDark ? '#94a3b8' : '#64748b', mb: 0.5, fontWeight: 500 }}>Active Rate</Typography>
+            <Typography sx={{ fontSize: '1.75rem', fontWeight: 700, color: isDark ? '#ffffff' : '#0f172a', mb: 1 }}>{dealerStats.activePercent}%</Typography>
+            {/* Progress Bar */}
+            <Box sx={{ mb: 0.5 }}>
+              <Box sx={{
+                height: 6,
+                bgcolor: isDark ? '#1e293b' : '#e2e8f0',
+                borderRadius: 3,
+                overflow: 'hidden'
+              }}>
+                <Box sx={{
+                  height: '100%',
+                  width: `${dealerStats.activePercent}%`,
+                  bgcolor: '#f97316',
+                  borderRadius: 3
+                }} />
+              </Box>
+            </Box>
+            <Typography sx={{ fontSize: '0.75rem', color: isDark ? '#64748b' : '#94a3b8' }}>Of all dealers</Typography>
+          </Card>
+        </Box>
+
+        {/* Table */}
+        <Card sx={{
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: isDark ? '#334155' : '#e2e8f0',
+          bgcolor: isDark ? '#1e293b' : '#fff',
+          overflow: 'hidden'
+        }}>
+          <Box sx={{ p: 3, pb: 0 }}>
+            {/* Toolbar */}
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5, mb: 3, flexWrap: 'wrap' }}>
               <TextField
                 size="small"
-                placeholder="Search by name, domain or email..."
+                placeholder="Search dealers..."
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(0);
-                }}
+                onChange={(e) => { setSearch(e.target.value); setPage(0); }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                      <SearchIcon sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: 20 }} />
                     </InputAdornment>
                   ),
                   sx: {
-                    borderRadius: '12px',
                     bgcolor: isDark ? '#0f172a' : '#fff',
-                    '& fieldset': { border: `1px solid ${isDark ? '#374151' : '#e2e8f0'}`, borderWidth: '1.5px' },
-                    '&:hover fieldset': { borderColor: '#cbd5e1' },
-                    '&.Mui-focused fieldset': { borderColor: '#0399DF', borderWidth: '2px', boxShadow: '0 0 0 3px #E3F2FD' }
+                    color: isDark ? '#e2e8f0' : '#1e293b',
+                    borderRadius: 2.5,
+                    fontSize: '0.875rem',
+                    '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
+                    '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' },
+                    '&.Mui-focused fieldset': { borderColor: '#3b82f6' },
+                    '& .MuiInputBase-input::placeholder': { color: isDark ? '#64748b' : '#94a3b8', opacity: 1 },
+                    minHeight: 42
                   }
                 }}
-                sx={{ minWidth: { sm: 220, md: 260 } }}
+                sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: { xs: '100%', sm: 220 }, flex: { sm: 1 } }}
               />
-
-              <FormControl size="small" sx={{ minWidth: 140 }}>
-                <Select
-                  value={statusFilter}
-                  onChange={(e) => {
-                    setStatusFilter(e.target.value);
-                    setPage(0);
-                  }}
-                  displayEmpty
-                  IconComponent={() => null}
+              <Box sx={{ display: 'flex', gap: 1.5, flex: 1, alignItems: 'stretch', width: { xs: '100%', sm: 'auto' } }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={() => setShowFilters(!showFilters)}
+                  startIcon={<FilterListIcon sx={{ fontSize: 18 }} />}
                   sx={{
-                    borderRadius: '12px',
-                    fontSize: '0.85rem',
-                    bgcolor: isDark ? '#0f172a' : '#fff',
-                    '& fieldset': { border: `1px solid ${isDark ? '#374151' : '#e2e8f0'}`, borderWidth: '1.5px' },
-                    '&:hover fieldset': { borderColor: '#cbd5e1' },
-                    '&.Mui-focused fieldset': { borderColor: '#0399DF', borderWidth: '2px', boxShadow: '0 0 0 3px #E3F2FD' },
-                    '& .MuiSelect-select': { pl: 2, pr: 2, py: 1, display: 'flex', alignItems: 'center', gap: 1 }
+                    textTransform: 'none',
+                    fontWeight: 500,
+                    fontSize: '0.8125rem',
+                    borderRadius: 2.5,
+                    borderColor: isDark ? '#334155' : '#e2e8f0',
+                    color: isDark ? '#cbd5e1' : '#475569',
+                    px: { xs: 1.5, sm: 2.5 },
+                    height: 42,
+                    flex: 1,
+                    '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
                   }}
-                  renderValue={(selectedValue) => (
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box
-                        sx={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: '50%',
-                          bgcolor: statusFilter === 'All' ? 'text.secondary' : statusFilter === 'Active' ? '#10b981' : '#ef4444'
-                        }}
-                      />
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {selectedValue === 'All' ? 'All Status' : selectedValue}
-                      </Typography>
-                    </Box>
-                  )}
                 >
-                  <MenuItem value="All">
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'text.secondary' }} />
-                      All Status
-                    </Box>
-                  </MenuItem>
-                  <MenuItem value="Active">
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#10b981' }} />
-                      Active
-                    </Box>
-                  </MenuItem>
-                  <MenuItem value="Inactive">
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#ef4444' }} />
-                      Inactive
-                    </Box>
-                  </MenuItem>
-                </Select>
-              </FormControl>
+                  Filter
+                </Button>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<DownloadIcon sx={{ fontSize: 18 }} />}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 500,
+                    fontSize: '0.8125rem',
+                    borderRadius: 2.5,
+                    borderColor: isDark ? '#334155' : '#e2e8f0',
+                    color: isDark ? '#cbd5e1' : '#475569',
+                    px: { xs: 1.5, sm: 2.5 },
+                    height: 42,
+                    flex: 1,
+                    '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
+                  }}
+                >
+                  Export
+                </Button>
+                <Button
+                  variant="contained"
+                  onClick={() => {
+                    setEditDealer(null);
+                    setDealerForm({
+                      name: '',
+                      domain: '',
+                      logo: '',
+                      primaryColor: '#5E35B1',
+                      ownerEmail: '',
+                      isActive: true
+                    });
+                    setLogoPreview(null);
+                    setOpenDialog(true);
+                  }}
+                  startIcon={<AddCircleIcon sx={{ fontSize: 20 }} />}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    fontSize: '0.8125rem',
+                    borderRadius: 2.5,
+                    bgcolor: '#3b82f6',
+                    color: '#fff',
+                    px: { xs: 1.5, sm: 2.5 },
+                    height: 42,
+                    flex: 1,
+                    boxShadow: '0 4px 12px -2px rgba(59, 130, 246, 0.3)',
+                    '&:hover': { bgcolor: '#2563eb', boxShadow: '0 6px 16px -2px rgba(59, 130, 246, 0.4)' }
+                  }}
+                >
+                  Create Dealer
+                </Button>
+              </Box>
             </Box>
 
-            {selected.length > 0 && (
-              <Button
-                size="small"
-                onClick={handleDeleteSelected}
-                sx={{
-                  textTransform: 'none',
-                  color: '#ef4444',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  borderRadius: '10px',
-                  px: 1.5,
-                  border: '1px solid',
-                  borderColor: 'rgba(239,68,68,0.5)',
-                  bgcolor: 'rgba(239,68,68,0.06)',
-                  '&:hover': { bgcolor: '#ef4444', color: '#fff' },
-                  transition: 'all 0.2s'
-                }}
-              >
-                Delete Selected ({selected.length})
-              </Button>
+            {/* Role filters - collapsible */}
+            {showFilters && (
+              <Box sx={{
+                display: 'flex',
+                gap: 1,
+                mb: 3,
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                p: 1.5,
+                bgcolor: isDark ? '#0f172a' : '#f8fafc',
+                borderRadius: 2,
+                border: `1px solid ${isDark ? '#334155' : '#e2e8f0'}`
+              }}>
+                <Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: isDark ? '#94a3b8' : '#64748b', mr: 1 }}>Status:</Typography>
+                {['All', 'Active', 'Inactive'].map((status) => (
+                  <Button
+                    key={status}
+                    size="small"
+                    onClick={() => { setStatusFilter(status); setPage(0); }}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: statusFilter === status ? 700 : 500,
+                      fontSize: '0.8125rem',
+                      px: 2.5,
+                      py: 0.8,
+                      borderRadius: 1.5,
+                      bgcolor: statusFilter === status ? '#3b82f6' : 'transparent',
+                      color: statusFilter === status ? '#fff' : isDark ? '#cbd5e1' : '#475569',
+                      boxShadow: statusFilter === status ? '0 4px 12px -2px rgba(59, 130, 246, 0.3)' : 'none',
+                      '&:hover': {
+                        bgcolor: statusFilter === status ? '#2563eb' : isDark ? 'rgba(59,130,246,0.12)' : 'rgba(59, 130, 246, 0.08)',
+                        color: statusFilter === status ? '#fff' : '#3b82f6',
+                        transform: 'translateY(-1px)',
+                        boxShadow: statusFilter === status ? '0 6px 16px -2px rgba(59, 130, 246, 0.4)' : '0 2px 8px -2px rgba(0, 0, 0, 0.08)'
+                      },
+                      transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
+                    }}
+                  >
+                    {status}
+                  </Button>
+                ))}
+              </Box>
             )}
           </Box>
-        </Box>
 
-        <TableContainer sx={{ overflowX: 'auto', '&::-webkit-scrollbar': { height: 6 } }}>
-          {loading ? (
+          <TableContainer>
             <Table>
               <TableHead>
-                <TableRow>
-                  <TableCell padding="checkbox" sx={{ bgcolor: isDark ? '#0f172a' : '#F9FAFB', borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}`, pl: 2, minWidth: 120 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Skeleton variant="circular" width={20} height={20} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} />
-                      <Skeleton variant="text" width={30} height={16} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} />
-                    </Box>
+                <TableRow sx={{ bgcolor: isDark ? '#0f172a' : '#fafafa' }}>
+                  <TableCell padding="checkbox" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                    <Checkbox
+                      checked={allSelected}
+                      indeterminate={selected.length > 0 && !allSelected}
+                      onChange={handleSelectAll}
+                      size="small"
+                      sx={checkboxSx}
+                    />
                   </TableCell>
-                  <TableCell sx={{ bgcolor: isDark ? '#0f172a' : '#F9FAFB', borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={60} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                  <TableCell sx={{ bgcolor: isDark ? '#0f172a' : '#F9FAFB', borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={80} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                  <TableCell sx={{ bgcolor: isDark ? '#0f172a' : '#F9FAFB', borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={100} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                  <TableCell sx={{ bgcolor: isDark ? '#0f172a' : '#F9FAFB', borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={120} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                  <TableCell sx={{ bgcolor: isDark ? '#0f172a' : '#F9FAFB', borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={80} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                  <TableCell sx={{ bgcolor: isDark ? '#0f172a' : '#F9FAFB', borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={60} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                  <TableCell align="right" sx={{ bgcolor: isDark ? '#0f172a' : '#F9FAFB', borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={30} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                    ID
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                    Dealer
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                    Domain
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                    API Key
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                    Owner Email
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                    Created
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                    Status
+                  </TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                    Actions
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell padding="checkbox" sx={{ pl: 2, borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Skeleton variant="circular" width={20} height={20} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} />
-                        <Skeleton variant="text" width={60} height={16} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} />
-                      </Box>
+                {loading
+                  ? Array.from({ length: 5 }).map((_, i) => (
+                      <TableRow key={i}>
+                        <TableCell padding="checkbox" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}><Checkbox disabled size="small" /></TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>—</TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <Avatar sx={{ width: 32, height: 32, bgcolor: isDark ? '#334155' : '#e2e8f0' }} />
+                            <Typography sx={{ color: isDark ? '#64748b' : '#94a3b8' }}>—</Typography>
+                          </Box>
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>—</TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>—</TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>—</TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>—</TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>—</TableCell>
+                        <TableCell align="right" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <IconButton size="small" disabled sx={{ color: isDark ? '#475569' : '#94a3b8' }}><MoreVertIcon fontSize="small" /></IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  : paginated.map((item) => (
+                      <TableRow
+                        key={item.id}
+                        hover
+                        sx={{ '&:hover': { bgcolor: isDark ? '#0f172a' : '#fafafa' } }}
+                      >
+                        <TableCell padding="checkbox" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <Checkbox
+                            checked={selected.includes(item.id)}
+                            onChange={() => toggleRow(item.id)}
+                            size="small"
+                            sx={checkboxSx}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', fontWeight: 500, fontFamily: 'monospace', color: isDark ? '#94a3b8' : '#64748b' }}>
+                          {item.id.toString().slice(0, 8)}
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <Avatar
+                              variant="rounded"
+                              src={item.logo}
+                              sx={{
+                                width: 36,
+                                height: 36,
+                                borderRadius: 2,
+                                border: `1px solid ${isDark ? '#334155' : '#e2e8f0'}`,
+                                bgcolor: item.primaryColor || '#3b82f6',
+                                color: '#fff',
+                                fontWeight: 700,
+                                fontSize: '0.875rem'
+                              }}
+                            >
+                              {!item.logo && item.name.charAt(0).toUpperCase()}
+                            </Avatar>
+                            <Box>
+                              <Typography sx={{ fontWeight: 600, fontSize: '0.875rem', color: isDark ? '#e2e8f0' : '#1e293b' }}>
+                                {item.name}
+                              </Typography>
+                              {item.primaryColor && (
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25 }}>
+                                  <Box
+                                    sx={{
+                                      width: 10,
+                                      height: 10,
+                                      borderRadius: 0.5,
+                                      bgcolor: item.primaryColor,
+                                      border: `1px solid ${isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)'}`
+                                    }}
+                                  />
+                                  <Typography sx={{ fontSize: '0.7rem', color: isDark ? '#64748b' : '#94a3b8' }}>Brand color</Typography>
+                                </Box>
+                              )}
+                            </Box>
+                          </Box>
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.875rem', color: '#3b82f6', fontWeight: 600 }}>
+                          {item.domain}
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, maxWidth: 150 }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Typography
+                              sx={{
+                                fontSize: '0.75rem',
+                                fontFamily: 'monospace',
+                                color: item.apiKey ? (isDark ? '#a5b4fc' : '#6366f1') : isDark ? '#475569' : '#94a3b8',
+                                bgcolor: isDark ? 'rgba(99,102,241,0.1)' : 'rgba(99,102,241,0.05)',
+                                px: 1,
+                                py: 0.4,
+                                borderRadius: 1,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                maxWidth: 120
+                              }}
+                              title={item.apiKey || 'No API key'}
+                            >
+                              {item.apiKey || 'N/A'}
+                            </Typography>
+                            {item.apiKey && (
+                              <IconButton
+                                size="small"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(item.apiKey);
+                                  notify.success('API key copied to clipboard', 'Copied');
+                                }}
+                                sx={{
+                                  color: '#6366f1',
+                                  p: 0.2,
+                                  '&:hover': { bgcolor: 'rgba(99,102,241,0.15)' }
+                                }}
+                              >
+                                <ContentCopyIcon sx={{ fontSize: 14 }} />
+                              </IconButton>
+                            )}
+                          </Box>
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.875rem', color: isDark ? '#cbd5e1' : '#475569' }}>
+                          {item.ownerEmail}
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', color: isDark ? '#cbd5e1' : '#475569', fontWeight: 600 }}>
+                          {new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <Chip
+                            label={item.isActive ? 'Active' : 'Inactive'}
+                            size="small"
+                            sx={{
+                              fontWeight: 600,
+                              fontSize: '0.75rem',
+                              height: 26,
+                              borderRadius: 1.5,
+                              bgcolor: item.isActive
+                                ? (isDark ? 'rgba(16,185,129,0.15)' : 'rgba(16,185,129,0.08)')
+                                : (isDark ? 'rgba(148,163,184,0.15)' : 'rgba(148,163,184,0.08)'),
+                              color: item.isActive ? '#10b981' : isDark ? '#94a3b8' : '#64748b',
+                              border: `1px solid ${item.isActive ? 'rgba(16,185,129,0.3)' : 'rgba(148,163,184,0.3)'}`
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell align="right" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                            <IconButton
+                              size="small"
+                              onClick={() => openEditDialog(item)}
+                              sx={{
+                                color: isDark ? '#60a5fa' : '#1d4ed8',
+                                '&:hover': { bgcolor: isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.08)' }
+                              }}
+                            >
+                              <EditIcon fontSize="small" />
+                            </IconButton>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleAskDelete(item)}
+                              sx={{
+                                color: isDark ? '#fb7185' : '#ef4444',
+                                '&:hover': { bgcolor: isDark ? 'rgba(239,68,68,0.1)' : 'rgba(239,68,68,0.08)' }
+                              }}
+                            >
+                              <DeleteIcon fontSize="small" />
+                            </IconButton>
+                          </Box>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                {!loading && paginated.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={9} sx={{ textAlign: 'center', py: 6, borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                      <StorefrontIcon sx={{ fontSize: 48, color: isDark ? '#475569' : '#94a3b8', mb: 1 }} />
+                      <Typography sx={{ color: isDark ? '#94a3b8' : '#64748b', fontSize: '0.9rem' }}>
+                        {search || statusFilter !== 'All' ? 'No dealers match your filters' : 'No dealers registered yet'}
+                      </Typography>
                     </TableCell>
-                    <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                      <Stack direction="row" spacing={1.75} alignItems="center">
-                        <Skeleton variant="rounded" width={48} height={48} sx={{ borderRadius: 2, bgcolor: 'rgba(148,163,184,0.18)' }} />
-                        <Box>
-                          <Skeleton variant="text" width={100} height={20} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} />
-                          <Skeleton variant="text" width={80} height={16} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} />
-                        </Box>
-                      </Stack>
-                    </TableCell>
-                    <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={80} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                    <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={100} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                    <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={120} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                    <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="text" width={80} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                    <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="rounded" width={60} height={26} sx={{ borderRadius: '8px', bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
-                    <TableCell align="right" sx={{ pr: 1.5, borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}><Skeleton variant="circular" width={32} height={32} sx={{ bgcolor: 'rgba(148,163,184,0.18)' }} /></TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
-          ) : (
-            <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell
-                  padding="checkbox"
-                  sx={{
-                    bgcolor: isDark ? '#0f172a' : '#F9FAFB',
-                    borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}`,
-                    pl: 2,
-                    minWidth: 120
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Checkbox size="small" sx={checkboxSx} checked={allSelected} indeterminate={selected.length > 0 && !allSelected} onChange={toggleAll} />
-                    <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#e2e8f0' : '#374151', fontSize: '0.875rem' }}>
-                      ID
-                    </Typography>
-                  </Box>
-                </TableCell>
-                <TH>Dealer</TH>
-                <TH>Domain</TH>
-                <TH>API Key</TH>
-                <TH>Owner Email</TH>
-                <TH>Created</TH>
-                <TH>Status</TH>
-                <TH align="right"> </TH>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {paginated.map((item) => (
-                <TableRow
-                  key={item.id}
-                  selected={selected.includes(item.id)}
-                  sx={{
-                    '&:hover': { '& td': { bgcolor: isDark ? '#0f172a' : '#F9FAFB' } },
-                    '&:last-child td': { borderBottom: 0 },
-                    '&.Mui-selected': { '& td': { bgcolor: isDark ? 'rgba(3, 153, 223, 0.16)' : 'rgba(3, 153, 223, 0.08)' } },
-                    '& td': { transition: 'background-color 0.15s ease' }
-                  }}
-                >
-                  <TableCell padding="checkbox" sx={{ pl: 2, borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Checkbox size="small" sx={checkboxSx} checked={selected.includes(item.id)} onChange={() => toggleRow(item.id)} />
-                      <Typography
-                        variant="caption"
-                        sx={{ fontWeight: 600, fontFamily: 'monospace', color: isDark ? '#94a3b8' : '#64748b', fontSize: '0.78rem' }}
-                      >
-                        {item.id.toString().slice(0, 8)}
-                      </Typography>
-                    </Box>
-                  </TableCell>
+          </TableContainer>
 
-                  <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                    <Stack direction="row" spacing={1.75} alignItems="center">
-                        <Avatar
-                          variant="rounded"
-                          src={item.logo}
-                          sx={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: '10px',
-                            border: `1px solid ${isDark ? '#374151' : '#e2e8f0'}`,
-                            bgcolor: item.primaryColor || '#3b82f6',
-                            color: '#fff',
-                            fontWeight: 700,
-                            fontSize: '1.1rem'
-                          }}
-                        >
-                          {!item.logo && item.name.charAt(0).toUpperCase()}
-                        </Avatar>
-                      <Box>
-                        <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: 'text.primary', lineHeight: 1.3 }}>
-                          {item.name}
-                        </Typography>
-                        {item.primaryColor && (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.3 }}>
-                            <Box
-                              sx={{
-                                width: 12,
-                                height: 12,
-                                borderRadius: 1,
-                                bgcolor: item.primaryColor,
-                                border: '1px solid',
-                                borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(59,130,246,0.2)'
-                              }}
-                            />
-                            <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>Brand color</Typography>
-                          </Box>
-                        )}
-                      </Box>
-                    </Stack>
-                  </TableCell>
-
-                  <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                    <Typography sx={{ fontSize: '0.85rem', color: '#3b82f6', fontWeight: 600 }}>{item.domain}</Typography>
-                  </TableCell>
-
-                  <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}`, maxWidth: 200 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Typography
-                        sx={{
-                          fontSize: '0.75rem',
-                          fontFamily: 'monospace',
-                          color: item.apiKey ? (isDark ? '#a5b4fc' : '#6366f1') : 'text.disabled',
-                          bgcolor: isDark ? 'rgba(99,102,241,0.1)' : 'rgba(99,102,241,0.05)',
-                          px: 1,
-                          py: 0.5,
-                          borderRadius: '6px',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                          maxWidth: 160
-                        }}
-                        title={item.apiKey || 'No API key'}
-                      >
-                        {item.apiKey || 'N/A'}
-                      </Typography>
-                      {item.apiKey && (
-                        <IconButton
-                          size="small"
-                          onClick={() => {
-                            navigator.clipboard.writeText(item.apiKey);
-                            notify.success('API key copied to clipboard', 'Copied');
-                          }}
-                          sx={{
-                            color: '#6366f1',
-                            p: 0.3,
-                            '&:hover': { bgcolor: 'rgba(99,102,241,0.15)' }
-                          }}
-                        >
-                          <ContentCopyIcon sx={{ fontSize: 14 }} />
-                        </IconButton>
-                      )}
-                    </Box>
-                  </TableCell>
-
-                  <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                    <Typography sx={{ fontSize: '0.85rem', color: 'text.primary' }}>{item.ownerEmail}</Typography>
-                  </TableCell>
-
-                  <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                    <Typography sx={{ fontSize: '0.85rem', color: 'text.primary', fontWeight: 600 }}>
-                      {new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </Typography>
-                  </TableCell>
-
-                  <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                    <StatusChip active={item.isActive} />
-                  </TableCell>
-
-                  <TableCell align="right" sx={{ pr: 1.5, borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                    <RowMenu dealerName={item.name} onEdit={() => openEditDialog(item)} onDelete={() => handleDelete(item.id)} />
-                  </TableCell>
-                </TableRow>
-              ))}
-              {paginated.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={8} sx={{ textAlign: 'center', py: 6, borderBottom: `1px solid ${isDark ? '#374151' : '#E5E7EB'}` }}>
-                    <StorefrontIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
-                    <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem' }}>
-                      {search || statusFilter !== 'All' ? 'No dealers match your filters' : 'No dealers registered yet'}
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-          )}
-        </TableContainer>
-
-        {!loading && (
-          <TablePagination
-            component="div"
-            count={filtered.length}
-            page={page}
-            onPageChange={(_, p) => setPage(p)}
-            rowsPerPage={rowsPerPage}
-            onRowsPerPageChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(0);
-            }}
-            rowsPerPageOptions={[5, 10, 25]}
-            sx={{ borderTop: `1px solid ${isDark ? '#374151' : '#E5E7EB'}`, '& .MuiTablePagination-toolbar': { px: 2 } }}
-          />
-        )}
-      </Card>
-      )}
-
-      {/* Bulk Delete Confirmation Dialog */}
-      <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)} maxWidth="xs" fullWidth
-        PaperProps={{ sx: dialogSx(isDark) }}
-      >
-        <DialogTitle sx={{ fontWeight: 800, fontSize: '1.1rem' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={gradientIconBox(36, '10px', GRADIENT_DANGER, '239,68,68')}>
-              <WarningAmberRoundedIcon sx={{ fontSize: 18, color: '#fff' }} />
+          {!loading && (
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', px: 2, py: 1 }}>
+              <TablePagination
+                component="div"
+                count={filtered.length}
+                page={page}
+                onPageChange={handleChangePage}
+                rowsPerPage={rowsPerPage}
+                onRowsPerPageChange={handleChangeRowsPerPage}
+                labelRowsPerPage="Rows per page:"
+                labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
+                sx={{
+                  '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                    fontSize: '0.8125rem',
+                    color: isDark ? '#94a3b8' : '#64748b'
+                  }
+                }}
+              />
             </Box>
-            Delete {pendingDeleteIds?.length} Dealer(s)?
-          </Box>
-        </DialogTitle>
-        <DialogContent>
-          <Typography sx={{ color: 'text.secondary' }}>
-            Are you sure you want to delete <strong>{pendingDeleteIds?.length}</strong> selected dealer(s)? This action cannot be undone and will remove all associated data.
-          </Typography>
-        </DialogContent>
-        <Box sx={{ px: 3, py: 2, display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>
-          <Button onClick={() => setDeleteConfirmOpen(false)} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px' }}>Cancel</Button>
-          <Button variant="contained" color="error" onClick={handleConfirmDeleteSelected}
-            sx={{ ...gradientButton(GRADIENT_DANGER, '239,68,68'), textTransform: 'none', fontWeight: 700 }}>Delete All</Button>
-        </Box>
-      </Dialog>
+          )}
+        </Card>
+      </Box>
 
-      {/* Add/Edit Dealer Dialog */}
+      {/* Edit/Create Dealer Dialog */}
       <Dialog
         open={openDialog}
         onClose={() => setOpenDialog(false)}
         maxWidth="sm"
         fullWidth
-        PaperProps={{ sx: dialogSx(isDark) }}
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: isDark ? '#334155' : '#e2e8f0',
+            bgcolor: isDark ? '#1e293b' : '#fff'
+          }
+        }}
       >
-        <Box sx={{ position: 'sticky', top: 0, zIndex: 5, height: 5, borderRadius: '24px 24px 0 0', backgroundImage: GRADIENT_MAIN, boxShadow: glowShadow(ACCENT_RGB, 0.5, 8) }} />
         <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Avatar sx={{ width: 44, height: 44, backgroundImage: GRADIENT_MAIN, boxShadow: glowShadow(ACCENT_RGB, 0.5, 14), fontWeight: 800 }}>
+            <Avatar sx={{
+              width: 44,
+              height: 44,
+              bgcolor: '#3b82f6',
+              fontWeight: 800
+            }}>
               <AutoAwesomeIcon sx={{ fontSize: 22 }} />
             </Avatar>
             <Box>
-              <Typography sx={{ ...gradientText, fontWeight: 800, fontSize: '1.25rem' }}>Edit Dealer</Typography>
-              <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.25 }}>Update dealer information</Typography>
+              <Typography sx={{ fontWeight: 800, fontSize: '1.25rem', color: isDark ? '#fff' : '#0f172a' }}>
+                {editDealer ? 'Edit Dealer' : 'Create Dealer'}
+              </Typography>
+              <Typography sx={{ fontSize: '0.8rem', color: isDark ? '#94a3b8' : '#64748b', mt: 0.25 }}>
+                {editDealer ? 'Update dealer information' : 'Add a new dealer'}
+              </Typography>
             </Box>
           </Box>
           <IconButton
             onClick={() => setOpenDialog(false)}
             sx={{
-              color: 'text.secondary',
-              borderRadius: '10px',
-              bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(59,130,246,0.05)',
-              border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(59,130,246,0.2)'}`,
-              transition: 'all 0.2s',
-              '&:hover': { bgcolor: isDark ? 'rgba(251,113,133,0.15)' : 'rgba(251,113,133,0.1)', color: '#fb7185', transform: 'rotate(90deg)' }
+              color: isDark ? '#94a3b8' : '#64748b',
+              borderRadius: 2,
+              bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+              '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)' }
             }}
           >
             <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
-        <Divider sx={{ borderColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(59,130,246,0.1)' }} />
-        <DialogContent sx={{ p: 0 }}>
-          <Box sx={{ p: 3 }}>
-            {/* Logo Upload */}
-            <Box sx={{ mb: 3, textAlign: 'center' }}>
-              <Box
-                onClick={() => fileInputRef.current?.click()}
-                sx={{
-                  width: 80,
-                  height: 80,
-                  borderRadius: '18px',
-                  border: `2px dashed ${isDark ? 'rgba(59,130,246,0.4)' : 'rgba(59,130,246,0.35)'}`,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  bgcolor: isDark ? 'rgba(15,23,42,0.4)' : 'rgba(255,255,255,0.6)',
-                  overflow: 'hidden',
-                  transition: 'all 0.2s ease',
-                  boxShadow: glowShadow(ACCENT_RGB, 0.15, 14),
-                  '&:hover': { borderColor: '#3b82f6', bgcolor: isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.05)' }
-                }}
-              >
-                <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleLogoUpload} />
-                {logoPreview ? (
-                  <Box component="img" src={logoPreview} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                ) : (
-                  <CloudUploadIcon sx={{ fontSize: 28, color: isDark ? '#64748b' : '#94a3b8' }} />
-                )}
-              </Box>
-              <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', mt: 1 }}>Upload logo (optional)</Typography>
+        <Divider sx={{ borderColor: isDark ? '#334155' : '#e2e8f0' }} />
+        <DialogContent sx={{ p: 3 }}>
+          {/* Logo Upload */}
+          <Box sx={{ mb: 3, textAlign: 'center' }}>
+            <Box
+              onClick={() => fileInputRef.current?.click()}
+              sx={{
+                width: 80,
+                height: 80,
+                borderRadius: 3,
+                border: `2px dashed ${isDark ? 'rgba(59,130,246,0.4)' : 'rgba(59,130,246,0.35)'}`,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                bgcolor: isDark ? 'rgba(15,23,42,0.4)' : 'rgba(255,255,255,0.6)',
+                overflow: 'hidden',
+                transition: 'all 0.2s ease',
+                '&:hover': { borderColor: '#3b82f6', bgcolor: isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.05)' }
+              }}
+            >
+              <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleLogoUpload} />
+              {logoPreview ? (
+                <Box component="img" src={logoPreview} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                <CloudUploadIcon sx={{ fontSize: 28, color: isDark ? '#64748b' : '#94a3b8' }} />
+              )}
             </Box>
-
-            <Grid container spacing={2.5}>
-              <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  label="Dealer Name *"
-                  placeholder="e.g. AutoMax Motors"
-                  value={dealerForm.name}
-                  onChange={handleFormChange('name')}
-                  sx={glassInput(isDark)}
-                  required
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  label="Domain (subdomain) *"
-                  placeholder="e.g. automax"
-                  value={dealerForm.domain}
-                  onChange={handleFormChange('domain')}
-                  sx={glassInput(isDark)}
-                  required
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <TextField
-                    fullWidth
-                    label="Primary Color"
-                    value={dealerForm.primaryColor}
-                    onChange={handleFormChange('primaryColor')}
-                    sx={glassInput(isDark)}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <input
-                            type="color"
-                            value={dealerForm.primaryColor}
-                            onChange={handleFormChange('primaryColor')}
-                            style={{ width: 32, height: 32, border: 'none', cursor: 'pointer', borderRadius: 6 }}
-                          />
-                        </InputAdornment>
-                      )
-                    }}
-                  />
-                </Box>
-              </Grid>
-
-              <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  label="Owner Email *"
-                  placeholder="dealer@example.com"
-                  type="email"
-                  value={dealerForm.ownerEmail}
-                  onChange={handleFormChange('ownerEmail')}
-                  sx={glassInput(isDark)}
-                  required
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12 }}>
-                <FormControl fullWidth sx={glassInput(isDark)}>
-                  <InputLabel>Status</InputLabel>
-                  <Select
-                    value={dealerForm.isActive ? 'Active' : 'Inactive'}
-                    label="Status"
-                    onChange={(e) => setDealerForm((prev) => ({ ...prev, isActive: e.target.value === 'Active' }))}
-                  >
-                    <MenuItem value="Active">Active</MenuItem>
-                    <MenuItem value="Inactive">Inactive</MenuItem>
-                  </Select>
-                </FormControl>
-              </Grid>
-            </Grid>
+            <Typography sx={{ fontSize: '0.75rem', color: isDark ? '#94a3b8' : '#64748b', mt: 1 }}>Upload logo (optional)</Typography>
           </Box>
+
+          <Grid container spacing={2.5}>
+            <Grid size={{ xs: 12 }}>
+              <TextField
+                fullWidth
+                label="Dealer Name *"
+                placeholder="e.g. AutoMax Motors"
+                value={dealerForm.name}
+                onChange={(e) => setDealerForm((prev) => ({ ...prev, name: e.target.value }))}
+                required
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    bgcolor: isDark ? '#0f172a' : '#fff',
+                    '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
+                    '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' },
+                    '&.Mui-focused fieldset': { borderColor: '#3b82f6' }
+                  },
+                  '& .MuiInputLabel-root': { color: isDark ? '#94a3b8' : '#64748b' },
+                  '& .MuiInputBase-input': { color: isDark ? '#e2e8f0' : '#1e293b' }
+                }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                fullWidth
+                label="Domain (subdomain) *"
+                placeholder="e.g. automax"
+                value={dealerForm.domain}
+                onChange={(e) => setDealerForm((prev) => ({ ...prev, domain: e.target.value }))}
+                required
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    bgcolor: isDark ? '#0f172a' : '#fff',
+                    '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
+                    '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' },
+                    '&.Mui-focused fieldset': { borderColor: '#3b82f6' }
+                  },
+                  '& .MuiInputLabel-root': { color: isDark ? '#94a3b8' : '#64748b' },
+                  '& .MuiInputBase-input': { color: isDark ? '#e2e8f0' : '#1e293b' }
+                }}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <TextField
+                  fullWidth
+                  label="Primary Color"
+                  value={dealerForm.primaryColor}
+                  onChange={(e) => setDealerForm((prev) => ({ ...prev, primaryColor: e.target.value }))}
+                  sx={{
+                    '& .MuiOutlinedInput-root': {
+                      bgcolor: isDark ? '#0f172a' : '#fff',
+                      '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
+                      '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' },
+                      '&.Mui-focused fieldset': { borderColor: '#3b82f6' }
+                    },
+                    '& .MuiInputLabel-root': { color: isDark ? '#94a3b8' : '#64748b' },
+                    '& .MuiInputBase-input': { color: isDark ? '#e2e8f0' : '#1e293b' }
+                  }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <input
+                          type="color"
+                          value={dealerForm.primaryColor}
+                          onChange={(e) => setDealerForm((prev) => ({ ...prev, primaryColor: e.target.value }))}
+                          style={{ width: 32, height: 32, border: 'none', cursor: 'pointer', borderRadius: 6 }}
+                        />
+                      </InputAdornment>
+                    )
+                  }}
+                />
+              </Box>
+            </Grid>
+
+            <Grid size={{ xs: 12 }}>
+              <TextField
+                fullWidth
+                label="Owner Email *"
+                placeholder="dealer@example.com"
+                type="email"
+                value={dealerForm.ownerEmail}
+                onChange={(e) => setDealerForm((prev) => ({ ...prev, ownerEmail: e.target.value }))}
+                required
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    bgcolor: isDark ? '#0f172a' : '#fff',
+                    '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
+                    '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' },
+                    '&.Mui-focused fieldset': { borderColor: '#3b82f6' }
+                  },
+                  '& .MuiInputLabel-root': { color: isDark ? '#94a3b8' : '#64748b' },
+                  '& .MuiInputBase-input': { color: isDark ? '#e2e8f0' : '#1e293b' }
+                }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12 }}>
+              <FormControl fullWidth>
+                <InputLabel sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>Status</InputLabel>
+                <Select
+                  value={dealerForm.isActive ? 'Active' : 'Inactive'}
+                  label="Status"
+                  onChange={(e) => setDealerForm((prev) => ({ ...prev, isActive: e.target.value === 'Active' }))}
+                  sx={{
+                    bgcolor: isDark ? '#0f172a' : '#fff',
+                    '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
+                    '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' },
+                    '&.Mui-focused fieldset': { borderColor: '#3b82f6' },
+                    color: isDark ? '#e2e8f0' : '#1e293b'
+                  }}
+                >
+                  <MenuItem value="Active">Active</MenuItem>
+                  <MenuItem value="Inactive">Inactive</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
+          </Grid>
         </DialogContent>
 
-        <Box
-          sx={{
-            px: 3,
-            py: 2,
-            borderTop: isDark ? '1px solid rgba(255,255,255,0.07)' : '1px solid rgba(59,130,246,0.1)',
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: 1.5
-          }}
-        >
+        <DialogActions sx={{ px: 3, py: 2.5, gap: 1.5 }}>
           <Button
             onClick={() => setOpenDialog(false)}
+            variant="outlined"
             sx={{
-              borderRadius: '10px',
               textTransform: 'none',
-              fontWeight: 700,
-              px: 3,
-              color: 'text.secondary',
-              '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(59,130,246,0.06)', color: '#3b82f6' }
+              fontWeight: 600,
+              borderRadius: 2,
+              borderColor: isDark ? '#334155' : '#e2e8f0',
+              color: isDark ? '#cbd5e1' : '#475569',
+              '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
             }}
           >
             Cancel
@@ -1000,13 +1035,111 @@ export default function DealersList() {
             variant="contained"
             onClick={handleSubmit}
             startIcon={<CheckCircleIcon />}
-            sx={{ ...gradientButton(), px: 3 }}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: 2,
+              bgcolor: '#3b82f6',
+              px: 3,
+              boxShadow: '0 4px 12px -2px rgba(59, 130, 246, 0.3)',
+              '&:hover': { bgcolor: '#2563eb', boxShadow: '0 6px 16px -2px rgba(59, 130, 246, 0.4)' }
+            }}
           >
-            Update Dealer
+            {editDealer ? 'Update Dealer' : 'Create Dealer'}
           </Button>
-        </Box>
+        </DialogActions>
       </Dialog>
-      </Box>
-    </Box>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={openDeleteConfirm}
+        onClose={handleCancelDelete}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: isDark ? '#334155' : '#e2e8f0',
+            bgcolor: isDark ? '#1e293b' : '#fff'
+          }
+        }}
+      >
+        <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box sx={{
+              width: 40,
+              height: 40,
+              borderRadius: 2,
+              bgcolor: 'rgba(239, 68, 68, 0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              <DeleteIcon sx={{ fontSize: 20, color: '#ef4444' }} />
+            </Box>
+            <Typography sx={{ fontWeight: 700, fontSize: '1.1rem', color: isDark ? '#fff' : '#0f172a' }}>
+              Delete Dealer?
+            </Typography>
+          </Box>
+        </DialogTitle>
+        <DialogContent sx={{ px: 3, pb: 2 }}>
+          <Typography sx={{ color: isDark ? '#94a3b8' : '#64748b', mb: 2, fontSize: '0.875rem' }}>
+            Are you sure you want to delete this dealer?
+          </Typography>
+          {dealerToDelete && (
+            <Box sx={{
+              p: 1.5,
+              borderRadius: 2,
+              bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(59,130,246,0.05)',
+              border: `1px solid ${isDark ? 'rgba(255,255,255,0.07)' : 'rgba(59,130,246,0.12)'}`
+            }}>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.875rem', color: isDark ? '#e2e8f0' : '#1e293b' }}>
+                {dealerToDelete.name}
+              </Typography>
+              <Typography sx={{ fontSize: '0.75rem', color: isDark ? '#94a3b8' : '#64748b' }}>
+                {dealerToDelete.domain}
+              </Typography>
+            </Box>
+          )}
+          <Typography sx={{ display: 'block', mt: 2, color: '#ef4444', fontWeight: 600, fontSize: '0.75rem' }}>
+            This action cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2.5, gap: 1.5 }}>
+          <Button
+            onClick={handleCancelDelete}
+            variant="outlined"
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: 2,
+              borderColor: isDark ? '#334155' : '#e2e8f0',
+              color: isDark ? '#cbd5e1' : '#475569',
+              '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleConfirmDelete}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: 2,
+              bgcolor: '#ef4444',
+              px: 3,
+              boxShadow: '0 4px 12px -2px rgba(239, 68, 68, 0.3)',
+              '&:hover': { bgcolor: '#dc2626', boxShadow: '0 6px 16px -2px rgba(239, 68, 68, 0.4)' }
+            }}
+          >
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 }
+
+export default DealersList;

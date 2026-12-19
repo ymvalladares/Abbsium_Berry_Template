@@ -149,11 +149,9 @@ export default function NavCollapse({ menu, level, parentId }) {
             zIndex: 1201,
             borderRadius: `${borderRadius}px`,
             mb: 0.5,
+            py: 1,
             ...(drawerOpen && level !== 1 && { ml: `${level * 18}px` }),
-            ...(!drawerOpen && { pl: 1.25 }),
-            ...((!drawerOpen || level !== 1) && {
-              py: level === 1 ? 0 : 1
-            }),
+            ...(!drawerOpen && { px: 1.5, py: 0.5 }),
             '&:hover': { bgcolor: 'transparent' },
             '&.Mui-selected': { bgcolor: 'transparent' },
             '&.Mui-selected:hover': { bgcolor: 'transparent' },
@@ -256,7 +254,8 @@ export default function NavCollapse({ menu, level, parentId }) {
                   sx={{
                     overflow: 'hidden',
                     boxShadow: theme.shadows[8],
-                    backgroundImage: 'none'
+                    backgroundImage: 'none',
+                    p: 1
                   }}
                 >
                   <ClickAwayListener onClickAway={handleClosePopper}>
