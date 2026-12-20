@@ -15,6 +15,7 @@ import Sidebar from './Sidebar';
 import MainContentStyled from './MainContentStyled.jsx';
 import Customization from '../Customization';
 import Loader from 'ui-component/Loader';
+import RouteProgressBar from 'ui-component/RouteProgressBar';
 import Breadcrumbs from 'ui-component/extended/Breadcrumbs';
 
 import useConfig from 'hooks/useConfig';
@@ -46,6 +47,7 @@ export default function MainLayout() {
 
   return (
     <Box sx={{ display: 'flex', bgcolor: 'background.paper' }}>
+      <RouteProgressBar />
       {/* header */}
       <AppBar enableColorOnDark position="fixed" color="inherit" elevation={0} sx={{ bgcolor: 'background.paper' }}>
         <Toolbar sx={{ p: 2 }}>

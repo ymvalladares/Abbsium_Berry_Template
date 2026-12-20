@@ -88,20 +88,14 @@ export const ChatProvider = ({ children, isAdmin, isAuthenticated }) => {
   useEffect(() => {
     if (!isConnected) return;
 
-    console.log('🔄 ChatContext loadData - isAdmin:', isAdmin);
-
     const loadData = async () => {
       setIsLoading(true);
       try {
         if (isAdmin) {
-          console.log('👑 Loading admin data...');
           const [convs, usersRes] = await Promise.all([
             chatService.getMyConversations(),
             api.get('/User/All-Users')
           ]);
-
-          console.log('📋 Conversations:', convs);
-          console.log('👥 All users:', usersRes.data);
 
           const allUsers = (usersRes.data || []).map((u) => ({
             ...u,
@@ -124,16 +118,11 @@ export const ChatProvider = ({ children, isAdmin, isAuthenticated }) => {
             };
           });
 
-          console.log('✅ Enriched users for sidebar:', enrichedUsers);
           setConversations(enrichedUsers);
           // Request online status immediately after loading
           setTimeout(() => signalRService.requestOnlineUsers(), 500);
         } else {
-          console.log('👤 Loading user data (admins list)...');
           const [adminsList, convs] = await Promise.all([chatService.getAdmins(), chatService.getMyConversations()]);
-
-          console.log('🛡️ Admins:', adminsList);
-          console.log('📋 User conversations:', convs);
 
           const enrichedAdmins = adminsList.map((admin) => {
             const adminId = admin.id || admin.userId || admin.adminId;
@@ -149,7 +138,6 @@ export const ChatProvider = ({ children, isAdmin, isAuthenticated }) => {
             };
           });
 
-          console.log('✅ Enriched admins for sidebar:', enrichedAdmins);
           setAdmins(enrichedAdmins);
           setConversations(convs);
           // Request online status immediately after loading
@@ -158,7 +146,7 @@ export const ChatProvider = ({ children, isAdmin, isAuthenticated }) => {
 
         await signalRService.requestOnlineUsers();
       } catch (err) {
-        console.error('❌ Error loading data:', err);
+        console.error('Error loading data:', err);
       } finally {
         setIsLoading(false);
       }
@@ -625,6 +613,8 @@ export const ChatProvider = ({ children, isAdmin, isAuthenticated }) => {
       signalRService.setActiveConversation(convId);
       try {
         setSelectedConversationId(convId);
+        // Clear messages while loading new ones
+        setMessages([]);
         const msgs = await chatService.getMessages(convId);
 
         const enrichedMessages = msgs.map((msg) => ({
@@ -635,15 +625,8 @@ export const ChatProvider = ({ children, isAdmin, isAuthenticated }) => {
           reactions: msg.reactions || {},
         }));
 
-        // Merge with any messages that arrived via SignalR during the async load
-        setMessages((prev) => {
-          const existingIds = new Set(enrichedMessages.map((m) => m.id || m.messageId));
-          const signalRMessages = prev.filter((m) => !existingIds.has(m.id || m.messageId));
-          const merged = [...enrichedMessages, ...signalRMessages].sort(
-            (a, b) => new Date(a.sentAt || a.timestamp) - new Date(b.sentAt || b.timestamp)
-          );
-          return merged;
-        });
+        // Only set messages from the API, don't merge with old conversation
+        setMessages(enrichedMessages);
 
         // Mark as read immediately on UI
         const now = new Date().toISOString();

@@ -29,6 +29,7 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  DialogActions,
   InputLabel,
   Divider,
   CircularProgress,
@@ -71,13 +72,12 @@ const StatusChip = ({ status }) => {
       size="small"
       sx={{
         fontWeight: 600,
-        fontSize: "0.72rem",
-        borderRadius: "8px",
-        bgcolor: isPublished ? "rgba(20,184,166,0.12)" : "rgba(107,114,128,0.1)",
-        color: isPublished ? "#0D9488" : "#6B7280",
-        border: "none",
-        px: 0.25,
+        fontSize: "0.75rem",
         height: 26,
+        borderRadius: 1.5,
+        bgcolor: isPublished ? "rgba(16,185,129,0.15)" : "rgba(100,116,139,0.15)",
+        color: isPublished ? "#10b981" : "#64748b",
+        border: `1px solid ${isPublished ? "rgba(16,185,129,0.3)" : "rgba(100,116,139,0.3)"}`,
       }}
     />
   );
@@ -91,13 +91,12 @@ const TitleTypeChip = ({ titleType }) => {
       size="small"
       sx={{
         fontWeight: 600,
-        fontSize: "0.72rem",
-        borderRadius: "8px",
-        bgcolor: isClean ? "rgba(34,197,94,0.1)" : "rgba(245,158,11,0.1)",
-        color: isClean ? "#16A34A" : "#D97706",
-        border: "none",
-        px: 0.25,
+        fontSize: "0.75rem",
         height: 26,
+        borderRadius: 1.5,
+        bgcolor: isClean ? "rgba(59,130,246,0.08)" : "rgba(249,115,22,0.08)",
+        color: isClean ? "#3b82f6" : "#f97316",
+        border: `1px solid ${isClean ? "rgba(59,130,246,0.2)" : "rgba(249,115,22,0.2)"}`,
       }}
     />
   );
@@ -106,6 +105,8 @@ const TitleTypeChip = ({ titleType }) => {
 const RowMenu = ({ carId, onEdit, onDelete }) => {
   const [anchor, setAnchor] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const { mode } = useColorScheme();
+  const isDark = mode === 'dark';
 
   const handleDeleteClick = () => {
     setConfirmOpen(true);
@@ -119,37 +120,66 @@ const RowMenu = ({ carId, onEdit, onDelete }) => {
 
   return (
     <>
-      <IconButton size="small" onClick={(e) => setAnchor(e.currentTarget)} sx={{ color: "text.secondary" }}>
+      <IconButton size="small" onClick={(e) => setAnchor(e.currentTarget)} sx={{ color: isDark ? "#94a3b8" : "#64748b" }}>
         <MoreVertIcon fontSize="small" />
       </IconButton>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}
         PaperProps={{ elevation: 2, sx: { borderRadius: 2, minWidth: 148, border: "1px solid", borderColor: "divider" } }}
       >
-        <MenuItem sx={{ fontSize: "0.85rem", gap: 1.25 }} onClick={() => setAnchor(null)}>
+        <MenuItem sx={{ fontSize: "0.875rem", gap: 1.25 }} onClick={() => setAnchor(null)}>
           <RemoveRedEyeOutlinedIcon sx={{ fontSize: 17, color: "text.secondary" }} /> View
         </MenuItem>
-        <MenuItem sx={{ fontSize: "0.85rem", gap: 1.25 }} onClick={() => { setAnchor(null); onEdit(); }}>
+        <MenuItem sx={{ fontSize: "0.875rem", gap: 1.25 }} onClick={() => { setAnchor(null); onEdit(); }}>
           <EditOutlinedIcon sx={{ fontSize: 17, color: "text.secondary" }} /> Edit
         </MenuItem>
-        <MenuItem sx={{ fontSize: "0.85rem", gap: 1.25, color: "error.main" }} onClick={handleDeleteClick}>
+        <MenuItem sx={{ fontSize: "0.875rem", gap: 1.25, color: "#ef4444" }} onClick={handleDeleteClick}>
           <DeleteOutlineIcon sx={{ fontSize: 17 }} /> Delete
         </MenuItem>
       </Menu>
 
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} maxWidth="xs" fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 3, border: '1px solid', borderColor: isDark ? '#334155' : '#e2e8f0', bgcolor: isDark ? '#1e293b' : '#fff' } }}
       >
-        <DialogTitle sx={{ fontWeight: 700, fontSize: '1.1rem' }}>Delete Vehicle</DialogTitle>
-        <DialogContent>
-          <Typography sx={{ color: 'text.secondary' }}>
+        <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1.5, fontWeight: 700, fontSize: '1.1rem', color: isDark ? '#fff' : '#0f172a' }}>Delete Vehicle</DialogTitle>
+        <DialogContent sx={{ px: 3, pb: 2 }}>
+          <Typography sx={{ color: isDark ? '#94a3b8' : '#64748b', fontSize: '0.875rem' }}>
             Are you sure you want to delete this vehicle? All associated photos will be permanently removed.
           </Typography>
+          <Typography sx={{ display: 'block', mt: 2, color: '#ef4444', fontWeight: 600, fontSize: '0.75rem' }}>
+            This action cannot be undone.
+          </Typography>
         </DialogContent>
-        <Box sx={{ px: 3, py: 2, display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>
-          <Button onClick={() => setConfirmOpen(false)} sx={{ textTransform: 'none', fontWeight: 600 }}>Cancel</Button>
-          <Button variant="contained" color="error" onClick={handleConfirmDelete}
-            sx={{ textTransform: 'none', fontWeight: 600 }}>Delete</Button>
-        </Box>
+        <DialogActions sx={{ px: 3, py: 2.5, gap: 1.5 }}>
+          <Button
+            onClick={() => setConfirmOpen(false)}
+            variant="outlined"
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: 2,
+              borderColor: isDark ? '#334155' : '#e2e8f0',
+              color: isDark ? '#cbd5e1' : '#475569',
+              '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleConfirmDelete}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: 2,
+              bgcolor: '#ef4444',
+              px: 3,
+              boxShadow: '0 4px 12px -2px rgba(239, 68, 68, 0.3)',
+              '&:hover': { bgcolor: '#dc2626', boxShadow: '0 6px 16px -2px rgba(239, 68, 68, 0.4)' }
+            }}
+          >
+            Delete
+          </Button>
+        </DialogActions>
       </Dialog>
     </>
   );
@@ -157,67 +187,57 @@ const RowMenu = ({ carId, onEdit, onDelete }) => {
 
 const StatsCard = ({ title, value, subtitle, trend, trendValue, iconBgColor, icon: Icon }) => {
   const theme = useTheme();
+  const { mode } = useColorScheme();
+  const isDark = mode === 'dark';
   const isPositive = trend === 'up';
 
   return (
-    <Card
-      sx={{
-        height: '100%',
-      }}
-    >
-      <CardContent sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-          <Box>
-            <Typography
-              sx={{
-                fontWeight: 700,
-                fontSize: { xs: '1.45rem', md: '1.75rem' },
-                color: 'text.heading',
-                lineHeight: 1.1
-              }}
-            >
-              {value}
-            </Typography>
-
-            <Typography sx={{ color: 'text.secondary', fontSize: '0.85rem', mt: 0.3 }}>{title}</Typography>
-
-            <Typography sx={{ color: 'text.disabled', fontSize: '0.75rem', mt: 0.3 }}>{subtitle}</Typography>
-
-            {trendValue && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.8 }}>
-                {isPositive ? (
-                  <TrendingUpIcon sx={{ fontSize: 15, color: 'success.main' }} />
-                ) : (
-                  <TrendingDownIcon sx={{ fontSize: 15, color: 'error.main' }} />
-                )}
-                <Typography
-                  sx={{
-                    fontSize: '0.78rem',
-                    fontWeight: 600,
-                    color: isPositive ? 'success.main' : 'error.main'
-                  }}
-                >
-                  {trendValue} this week
-                </Typography>
-              </Box>
-            )}
-          </Box>
-
-          <Box
-            sx={{
-              width: 42,
-              height: 42,
-              borderRadius: 2,
-              bgcolor: iconBgColor,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <Icon sx={{ color: '#fff', fontSize: 21 }} />
-          </Box>
+    <Card sx={{
+      p: { xs: 2, sm: 2.5 },
+      bgcolor: isDark ? '#0f172a' : '#ffffff',
+      borderRadius: 3,
+      border: '1px solid',
+      borderColor: isDark ? '#1e293b' : '#e2e8f0',
+      position: 'relative',
+      overflow: 'hidden',
+      boxShadow: isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.08)'
+    }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+        <Box sx={{
+          width: 36,
+          height: 36,
+          borderRadius: 2,
+          bgcolor: iconBgColor,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}>
+          <Icon sx={{ fontSize: 20, color: '#fff' }} />
         </Box>
-      </CardContent>
+        {trendValue && (
+          <Box sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.5,
+            bgcolor: isDark ? 'rgba(34, 197, 94, 0.15)' : 'rgba(34, 197, 94, 0.1)',
+            px: 1,
+            py: 0.5,
+            borderRadius: 1.5
+          }}>
+            {isPositive ? (
+              <TrendingUpIcon sx={{ fontSize: 14, color: '#22c55e' }} />
+            ) : (
+              <TrendingDownIcon sx={{ fontSize: 14, color: '#ef4444' }} />
+            )}
+            <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: isPositive ? '#22c55e' : '#ef4444' }}>
+              {trendValue}
+            </Typography>
+          </Box>
+        )}
+      </Box>
+      <Typography sx={{ fontSize: '0.8125rem', color: isDark ? '#94a3b8' : '#64748b', mb: 0.5, fontWeight: 500 }}>{title}</Typography>
+      <Typography sx={{ fontSize: '1.75rem', fontWeight: 700, color: isDark ? '#ffffff' : '#0f172a', mb: 0.5 }}>{value}</Typography>
+      <Typography sx={{ fontSize: '0.75rem', color: isDark ? '#64748b' : '#94a3b8' }}>{subtitle}</Typography>
     </Card>
   );
 };
@@ -226,7 +246,7 @@ const TH = ({ children, align = "left" }) => {
   const { mode } = useColorScheme();
   const isDark = mode === 'dark';
   return (
-    <TableCell align={align} sx={{ fontWeight: 600, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "text.secondary", py: 1.5, bgcolor: isDark ? "grey.900" : "grey.100", borderBottom: "1px solid", borderColor: "divider", whiteSpace: "nowrap" }}>
+    <TableCell align={align} sx={{ fontWeight: 600, fontSize: "0.8125rem", color: isDark ? "#e2e8f0" : "#374151", borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
       {children}
     </TableCell>
   );
@@ -775,37 +795,34 @@ export default function ManageInventory() {
 
   return (
     <Box sx={{ py: { xs: 1, sm: 2 }, px: { xs: 0, sm: 1 }, width: '100%' }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-        <Box>
-          <Typography sx={{ fontWeight: 700, fontSize: { xs: '1.15rem', sm: '1.5rem' }, color: "text.primary" }}>
-            Manage Inventory
-          </Typography>
-          <Typography sx={{ fontSize: "0.85rem", color: "text.secondary", mt: 0.25 }}>
-            {loading ? <Skeleton width={120} height={20} sx={{ mt: 0.5 }} /> : `${cars.length} vehicles total`}
-          </Typography>
-        </Box>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => { resetFormErrors(); setOpenAddDialog(true); }}
-          sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, boxShadow: "none", "&:hover": { boxShadow: "none" }, fontSize: { xs: '0.75rem', sm: '0.85rem' }, px: { xs: 1.5, sm: 2 } }}>
-          Add Vehicle
-        </Button>
-      </Stack>
+      <Box sx={{ mb: 3 }}>
+        <Typography sx={{ fontWeight: 700, fontSize: { xs: '1.15rem', sm: '1.5rem' }, color: "text.primary" }}>
+          Manage Inventory
+        </Typography>
+        <Typography sx={{ fontSize: "0.85rem", color: "text.secondary", mt: 0.25 }}>
+          {loading ? <Skeleton width={120} height={20} sx={{ mt: 0.5 }} /> : `${cars.length} vehicles total`}
+        </Typography>
+      </Box>
 
       {loading ? (
         <>
           <Grid container spacing={3} sx={{ mb: 3 }}>
             {[1, 2, 3, 4].map((i) => (
               <Grid key={i} size={{ xs: 12, sm: 6, md: 3 }}>
-                <Card sx={{ bgcolor: 'background.paper' }}>
-                  <CardContent sx={{ p: 2.5 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Box sx={{ width: '100%' }}>
-                        <Skeleton width={80} height={32} sx={{ mb: 1 }} />
-                        <Skeleton width={100} height={16} sx={{ mb: 0.5 }} />
-                        <Skeleton width={120} height={14} />
-                      </Box>
-                      <Skeleton variant="rounded" width={42} height={42} sx={{ borderRadius: 2 }} />
-                    </Box>
-                  </CardContent>
+                <Card sx={{
+                  p: { xs: 2, sm: 2.5 },
+                  bgcolor: isDark ? '#0f172a' : '#ffffff',
+                  borderRadius: 3,
+                  border: '1px solid',
+                  borderColor: isDark ? '#1e293b' : '#e2e8f0'
+                }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+                    <Skeleton variant="rounded" width={36} height={36} sx={{ borderRadius: 2 }} />
+                    <Skeleton variant="rounded" width={60} height={24} sx={{ borderRadius: 1.5 }} />
+                  </Box>
+                  <Skeleton width={100} height={16} sx={{ mb: 0.5 }} />
+                  <Skeleton width={80} height={32} sx={{ mb: 0.5 }} />
+                  <Skeleton width={120} height={14} />
                 </Card>
               </Grid>
             ))}
@@ -816,7 +833,7 @@ export default function ManageInventory() {
               <Skeleton width="100%" height={40} sx={{ mb: 2 }} />
               {[1, 2, 3, 4, 5].map((i) => (
                 <Box key={i} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
-                  <Skeleton variant="rounded" width={84} height={64} sx={{ borderRadius: 2, flexShrink: 0 }} />
+                  <Skeleton variant="rounded" width={64} height={48} sx={{ borderRadius: 2, flexShrink: 0 }} />
                   <Box sx={{ flex: 1 }}>
                     <Skeleton width="60%" height={20} sx={{ mb: 0.5 }} />
                     <Skeleton width="40%" height={16} />
@@ -858,22 +875,38 @@ export default function ManageInventory() {
             ))}
           </Grid>
 
-          <Card sx={{ mb: 0 }}>
-            <Box sx={{ p: { xs: 1.5, sm: 2.5 }, borderBottom: '1px solid', borderColor: 'divider' }}>
+          <Card sx={{
+            borderRadius: 2,
+            border: '1px solid',
+            borderColor: isDark ? '#334155' : '#e2e8f0',
+            bgcolor: isDark ? '#1e293b' : '#fff',
+            overflow: 'hidden'
+          }}>
+            <Box sx={{ p: 3, pb: 0 }}>
               {/* Mobile: stacked layout */}
               <Box sx={{ display: { xs: 'flex', sm: 'none' }, flexDirection: 'column', gap: 1.5 }}>
             <TextField
               size="small"
-              placeholder="Search by name or ID..."
+              placeholder="Search vehicles..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(0); }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
+                    <SearchIcon sx={{ fontSize: 20, color: isDark ? '#64748b' : '#94a3b8' }} />
                   </InputAdornment>
                 ),
-                sx: { borderRadius: 2, bgcolor: 'background.default', '& fieldset': { border: 'none' } }
+                sx: {
+                  bgcolor: isDark ? '#0f172a' : '#fff',
+                  color: isDark ? '#e2e8f0' : '#1e293b',
+                  borderRadius: 2.5,
+                  fontSize: '0.875rem',
+                  '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
+                  '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' },
+                  '&.Mui-focused fieldset': { borderColor: '#3b82f6' },
+                  '& .MuiInputBase-input::placeholder': { color: isDark ? '#64748b' : '#94a3b8', opacity: 1 },
+                  minHeight: 42
+                }
               }}
               fullWidth
             />
@@ -881,54 +914,125 @@ export default function ManageInventory() {
               <Button
                 size="small"
                 startIcon={<FilterListIcon fontSize="small" />}
-                sx={{ flex: 1, textTransform: 'none', color: 'text.secondary', fontWeight: 500, fontSize: '0.82rem', borderRadius: 2, px: 1.5, border: '1px solid', borderColor: 'divider', '&:hover': { bgcolor: 'action.hover', borderColor: 'text.secondary' } }}
+                sx={{ flex: 1, textTransform: 'none', fontWeight: 500, fontSize: '0.8125rem', borderRadius: 2.5, border: '1px solid', borderColor: isDark ? '#334155' : '#e2e8f0', color: isDark ? '#cbd5e1' : '#475569', px: 2.5, height: 40, '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' } }}
               >
-                More Filters
+                Filter
               </Button>
               <Button
                 size="small"
                 startIcon={<FileDownloadOutlinedIcon fontSize="small" />}
-                sx={{ flex: 1, textTransform: 'none', color: 'text.secondary', fontWeight: 500, fontSize: '0.82rem', borderRadius: 2, px: 1.5, border: '1px solid', borderColor: 'divider', '&:hover': { bgcolor: 'action.hover', borderColor: 'text.secondary' } }}
+                sx={{ flex: 1, textTransform: 'none', fontWeight: 500, fontSize: '0.8125rem', borderRadius: 2.5, border: '1px solid', borderColor: isDark ? '#334155' : '#e2e8f0', color: isDark ? '#cbd5e1' : '#475569', px: 2.5, height: 40, '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' } }}
               >
                 Export
               </Button>
             </Box>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => { resetFormErrors(); setOpenAddDialog(true); }}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                fontSize: '0.8125rem',
+                borderRadius: 2.5,
+                bgcolor: '#3b82f6',
+                color: '#fff',
+                height: 40,
+                boxShadow: '0 4px 12px -2px rgba(59, 130, 246, 0.3)',
+                '&:hover': { bgcolor: '#2563eb', boxShadow: '0 6px 16px -2px rgba(59, 130, 246, 0.4)' }
+              }}
+            >
+              Add Vehicle
+            </Button>
           </Box>
 
           {/* Desktop: single row layout */}
-          <Box sx={{ display: { xs: 'none', sm: 'flex' }, justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: { sm: 1.5, md: 2 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: { sm: 1, md: 1.5 }, flex: 1, flexWrap: 'wrap' }}>
-              <TextField
-                size="small"
-                placeholder="Search by name or ID..."
-                value={search}
-                onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
-                    </InputAdornment>
-                  ),
-                  sx: { borderRadius: 2, bgcolor: 'background.default', '& fieldset': { border: 'none' } }
+          <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1.5, mb: 3, flexWrap: 'wrap' }}>
+            <TextField
+              size="small"
+              placeholder="Search vehicles..."
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: 20 }} />
+                  </InputAdornment>
+                ),
+                sx: {
+                  bgcolor: isDark ? '#0f172a' : '#fff',
+                  color: isDark ? '#e2e8f0' : '#1e293b',
+                  borderRadius: 2.5,
+                  fontSize: '0.875rem',
+                  '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
+                  '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' },
+                  '&.Mui-focused fieldset': { borderColor: '#3b82f6' },
+                  '& .MuiInputBase-input::placeholder': { color: isDark ? '#64748b' : '#94a3b8', opacity: 1 },
+                  minHeight: 42
+                }
+              }}
+              sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: { xs: '100%', sm: 220 }, flex: { sm: 1 } }}
+            />
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 1, sm: 1.5 }, justifyContent: { sm: 'flex-end' } }}>
+              <Box sx={{ display: 'flex', gap: { xs: 1, sm: 1.5 } }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<FilterListIcon sx={{ fontSize: 18 }} />}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 500,
+                    fontSize: '0.8125rem',
+                    borderRadius: 2.5,
+                    borderColor: isDark ? '#334155' : '#e2e8f0',
+                    color: isDark ? '#cbd5e1' : '#475569',
+                    px: { xs: 1.5, sm: 2.5 },
+                    height: 40,
+                    flex: { xs: 1, sm: 'none' },
+                    minWidth: 0,
+                    '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
+                  }}
+                >
+                  Filter
+                </Button>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 500,
+                    fontSize: '0.8125rem',
+                    borderRadius: 2.5,
+                    borderColor: isDark ? '#334155' : '#e2e8f0',
+                    color: isDark ? '#cbd5e1' : '#475569',
+                    px: { xs: 1.5, sm: 2.5 },
+                    height: 40,
+                    flex: { xs: 1, sm: 'none' },
+                    minWidth: 0,
+                    '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
+                  }}
+                >
+                  Export
+                </Button>
+              </Box>
+              <Button
+                variant="contained"
+                startIcon={<AddIcon />}
+                onClick={() => { resetFormErrors(); setOpenAddDialog(true); }}
+                sx={{
+                  textTransform: 'none',
+                  fontWeight: 600,
+                  fontSize: '0.8125rem',
+                  borderRadius: 2.5,
+                  bgcolor: '#3b82f6',
+                  color: '#fff',
+                  height: 40,
+                  boxShadow: '0 4px 12px -2px rgba(59, 130, 246, 0.3)',
+                  '&:hover': { bgcolor: '#2563eb', boxShadow: '0 6px 16px -2px rgba(59, 130, 246, 0.4)' }
                 }}
-                sx={{ minWidth: { sm: 300, md: 380 } }}
-              />
-            </Box>
-
-            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexShrink: 0 }}>
-              <Button
-                size="small"
-                startIcon={<FilterListIcon fontSize="small" />}
-                sx={{ textTransform: 'none', color: 'text.secondary', fontWeight: 500, fontSize: '0.82rem', borderRadius: 2, px: 1.5, border: '1px solid', borderColor: 'divider', '&:hover': { bgcolor: 'action.hover', borderColor: 'text.secondary' } }}
               >
-                More Filters
-              </Button>
-              <Button
-                size="small"
-                startIcon={<FileDownloadOutlinedIcon fontSize="small" />}
-                sx={{ textTransform: 'none', color: 'text.secondary', fontWeight: 500, fontSize: '0.82rem', borderRadius: 2, px: 1.5, border: '1px solid', borderColor: 'divider', '&:hover': { bgcolor: 'action.hover', borderColor: 'text.secondary' } }}
-              >
-                Export
+                Add Vehicle
               </Button>
             </Box>
           </Box>
@@ -937,11 +1041,11 @@ export default function ManageInventory() {
         <TableContainer sx={{ overflowX: 'auto', '&::-webkit-scrollbar': { height: 6 }, display: { xs: 'none', sm: 'block' } }}>
           <Table>
             <TableHead>
-              <TableRow>
-                <TableCell padding="checkbox" sx={{ bgcolor: isDark ? "grey.900" : "grey.100", borderBottom: '1px solid', borderColor: 'divider', pl: 2, minWidth: 120 }}>
+              <TableRow sx={{ bgcolor: isDark ? "#0f172a" : "#fafafa" }}>
+                <TableCell padding="checkbox" sx={{ borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}`, pl: 2, minWidth: 120 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Checkbox size="small" checked={allSelected} indeterminate={selected.length > 0 && !allSelected} onChange={toggleAll} />
-                    <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: '0.75rem' }}>ID</Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? "#e2e8f0" : "#374151", fontSize: '0.8125rem' }}>ID</Typography>
                   </Box>
                 </TableCell>
                 <TH>Vehicle</TH>
@@ -957,18 +1061,11 @@ export default function ManageInventory() {
           <TableBody>
             {paginated.map((item) => (
               <TableRow key={item.id}
-                selected={selected.includes(item.id)}
+                hover
                 sx={{
-                  "&:hover": {
-                    "& td": { bgcolor: isDark ? "#1a202c" : "#f8fafc" }
-                  },
-                  "&:last-child td": { borderBottom: 0 },
-                  "&.Mui-selected": {
-                    "& td": { bgcolor: "rgba(99,102,241,0.15)" }
-                  },
-                  "& td": { bgcolor: "background.paper", transition: "background-color 0.15s ease" }
+                  "&:hover": { bgcolor: isDark ? "#0f172a" : "#fafafa" }
                 }}>
-                <TableCell padding="checkbox" sx={{ pl: 2, borderBottom: "1px solid", borderColor: "divider" }}>
+                <TableCell padding="checkbox" sx={{ borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}`, pl: 2 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Checkbox size="small" checked={selected.includes(item.id)} onChange={() => toggleRow(item.id)} />
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -978,7 +1075,7 @@ export default function ManageInventory() {
                   </Box>
                 </TableCell>
 
-                <TableCell sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+                <TableCell sx={{ borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
                   <Stack direction="row" spacing={1.75} alignItems="center">
                     <Badge
                       badgeContent={item.photoCount > 0 ? item.photoCount : null}
@@ -994,72 +1091,72 @@ export default function ManageInventory() {
                       }}
                     >
                       <Avatar variant="rounded" src={item.photoCount > 0 ? item.image : undefined}
-                        sx={{ width: 84, height: 64, borderRadius: 2, bgcolor: isDark ? "grey.700" : "grey.200" }}>
-                        {item.photoCount === 0 && <ImageOutlinedIcon sx={{ fontSize: 32, color: 'text.disabled' }} />}
+                        sx={{ width: 64, height: 48, borderRadius: 2, bgcolor: isDark ? "grey.700" : "grey.200" }}>
+                        {item.photoCount === 0 && <ImageOutlinedIcon sx={{ fontSize: 24, color: 'text.disabled' }} />}
                       </Avatar>
                     </Badge>
                     <Box>
-                      <Typography sx={{ fontWeight: 600, fontSize: "0.88rem", color: "text.primary", lineHeight: 1.3 }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: "0.875rem", color: isDark ? "#e2e8f0" : "#1e293b", lineHeight: 1.3 }}>
                         {item.name}
                       </Typography>
-                      <Typography sx={{ fontSize: "0.78rem", color: "text.secondary", mt: 0.3 }}>
+                      <Typography sx={{ fontSize: "0.78rem", color: isDark ? "#cbd5e1" : "#475569", mt: 0.3 }}>
                         {item.brand}
                       </Typography>
                     </Box>
                   </Stack>
                 </TableCell>
 
-                <TableCell sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+                <TableCell sx={{ borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
                   <TitleTypeChip titleType={item.titleType} />
                 </TableCell>
 
-                <TableCell sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+                <TableCell sx={{ borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                    <SpeedIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
-                    <Typography sx={{ fontSize: "0.82rem", color: "text.primary", fontWeight: 500 }}>
+                    <SpeedIcon sx={{ fontSize: 16, color: isDark ? "#64748b" : "#94a3b8" }} />
+                    <Typography sx={{ fontSize: "0.875rem", color: isDark ? "#e2e8f0" : "#1e293b", fontWeight: 500 }}>
                       {item.mileage ? `${Number(item.mileage).toLocaleString()} mi` : '—'}
                     </Typography>
                   </Box>
                 </TableCell>
 
-                <TableCell sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+                <TableCell sx={{ borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                    <SettingsSuggestIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
-                    <Typography sx={{ fontSize: "0.82rem", color: "text.primary", fontWeight: 500 }}>
+                    <SettingsSuggestIcon sx={{ fontSize: 16, color: isDark ? "#64748b" : "#94a3b8" }} />
+                    <Typography sx={{ fontSize: "0.875rem", color: isDark ? "#e2e8f0" : "#1e293b", fontWeight: 500 }}>
                       {item.transmission || '—'}
                     </Typography>
                   </Box>
                 </TableCell>
 
-                <TableCell sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+                <TableCell sx={{ borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                    <LocalGasStationIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
-                    <Typography sx={{ fontSize: "0.82rem", color: "text.primary", fontWeight: 500 }}>
+                    <LocalGasStationIcon sx={{ fontSize: 16, color: isDark ? "#64748b" : "#94a3b8" }} />
+                    <Typography sx={{ fontSize: "0.875rem", color: isDark ? "#e2e8f0" : "#1e293b", fontWeight: 500 }}>
                       {item.fuelType || '—'}
                     </Typography>
                   </Box>
                 </TableCell>
 
-                <TableCell sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
-                  <Typography sx={{ fontSize: "0.88rem", fontWeight: 700, color: "text.primary" }}>
+                <TableCell sx={{ borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
+                  <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: isDark ? "#e2e8f0" : "#1e293b" }}>
                     ${item.price.toLocaleString()}
                   </Typography>
                 </TableCell>
 
-                <TableCell sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+                <TableCell sx={{ borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
                   <StatusChip status={item.status} />
                 </TableCell>
 
-                <TableCell align="right" sx={{ pr: 1.5, borderBottom: "1px solid", borderColor: "divider" }}>
+                <TableCell align="right" sx={{ pr: 1.5, borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
                   <RowMenu carId={item.carId} onEdit={() => handleOpenEditDialog(item)} onDelete={handleDeleteCar} />
                 </TableCell>
               </TableRow>
             ))}
             {paginated.length === 0 && (
               <TableRow>
-                <TableCell colSpan={9} sx={{ textAlign: 'center', py: 6, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <DirectionsCarIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
-                  <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem' }}>
+                <TableCell colSpan={9} sx={{ textAlign: 'center', py: 6, borderBottom: `1px solid ${isDark ? "#334155" : "#e5e7eb"}` }}>
+                  <DirectionsCarIcon sx={{ fontSize: 48, color: isDark ? '#475569' : '#94a3b8', mb: 1 }} />
+                  <Typography sx={{ color: isDark ? '#94a3b8' : '#64748b', fontSize: '0.9rem' }}>
                     {search ? 'No vehicles match your search' : 'No vehicles in inventory yet'}
                   </Typography>
                 </TableCell>
@@ -1080,8 +1177,8 @@ export default function ManageInventory() {
                   sx={{ '& .MuiBadge-badge': { fontSize: '0.6rem', height: 16, minWidth: 16, borderRadius: 4 } }}
                 >
                   <Avatar variant="rounded" src={item.photoCount > 0 ? item.image : undefined}
-                    sx={{ width: 72, height: 56, borderRadius: 2, bgcolor: isDark ? "grey.700" : "grey.200", flexShrink: 0 }}>
-                    {item.photoCount === 0 && <ImageOutlinedIcon sx={{ fontSize: 28, color: 'text.disabled' }} />}
+                    sx={{ width: 56, height: 42, borderRadius: 2, bgcolor: isDark ? "grey.700" : "grey.200", flexShrink: 0 }}>
+                    {item.photoCount === 0 && <ImageOutlinedIcon sx={{ fontSize: 20, color: 'text.disabled' }} />}
                   </Avatar>
                 </Badge>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -1147,7 +1244,18 @@ export default function ManageInventory() {
           rowsPerPage={rowsPerPage}
           onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); }}
           rowsPerPageOptions={[5, 10, 25]}
-          sx={{ borderTop: "1px solid", borderColor: "divider", bgcolor: "background.paper", "& .MuiTablePagination-toolbar": { px: 2 }, display: { xs: 'none', sm: 'block' } }}
+          labelRowsPerPage="Rows per page:"
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
+          sx={{
+            borderTop: `1px solid ${isDark ? "#334155" : "#e5e7eb"}`,
+            bgcolor: isDark ? "#1e293b" : "#fff",
+            "& .MuiTablePagination-toolbar": { px: 2 },
+            "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows": {
+              fontSize: '0.8125rem',
+              color: isDark ? '#94a3b8' : '#64748b'
+            },
+            display: { xs: 'none', sm: 'block' }
+          }}
         />
 
         {/* Mobile Pagination */}
@@ -1178,8 +1286,8 @@ export default function ManageInventory() {
         {/* Mobile Empty State */}
         {paginated.length === 0 && (
           <Box sx={{ display: { xs: 'block', sm: 'none' }, textAlign: 'center', py: 6 }}>
-            <DirectionsCarIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
-            <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem' }}>
+            <DirectionsCarIcon sx={{ fontSize: 48, color: isDark ? '#475569' : '#94a3b8', mb: 1 }} />
+            <Typography sx={{ color: isDark ? '#94a3b8' : '#64748b', fontSize: '0.9rem' }}>
               {search || stockFilter !== 'All' || statusFilter !== 'All' ? 'No vehicles match your filters' : 'No vehicles in inventory yet'}
             </Typography>
           </Box>

@@ -474,7 +474,7 @@ function Orders() {
               }}
               sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: { xs: '100%', sm: 220 }, flex: { sm: 1 } }}
             />
-            <Box sx={{ display: 'flex', gap: 1.5, flex: 1, alignItems: 'stretch', width: { xs: '100%', sm: 'auto' } }}>
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 1, sm: 1.5 }, justifyContent: { sm: 'flex-end' } }}>
               <Button
                 variant="outlined"
                 size="small"
@@ -488,8 +488,8 @@ function Orders() {
                   borderColor: isDark ? '#334155' : '#e2e8f0',
                   color: isDark ? '#cbd5e1' : '#475569',
                   px: { xs: 1.5, sm: 2.5 },
-                  height: 42,
-                  flex: 1,
+                  height: 40,
+                  flex: { xs: 1, sm: 'none' },
                   '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
                 }}
               >
@@ -507,8 +507,8 @@ function Orders() {
                   borderColor: isDark ? '#334155' : '#e2e8f0',
                   color: isDark ? '#cbd5e1' : '#475569',
                   px: { xs: 1.5, sm: 2.5 },
-                  height: 42,
-                  flex: 1,
+                  height: 40,
+                  flex: { xs: 1, sm: 'none' },
                   '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
                 }}
               >

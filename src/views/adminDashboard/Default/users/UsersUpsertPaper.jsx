@@ -259,7 +259,7 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
           Select the permission level for this user
         </Typography>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
           {ROLES.map((r) => {
             const isSelected = form.role === r.id;
             const RoleIcon = r.icon;
@@ -270,9 +270,9 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 2,
-                  p: 2,
-                  borderRadius: 2.5,
+                  gap: 1.5,
+                  p: 1.5,
+                  borderRadius: 2,
                   border: '1.5px solid',
                   borderColor: isSelected ? r.color : isDark ? '#334155' : '#e2e8f0',
                   bgcolor: isSelected
@@ -293,9 +293,9 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
               >
                 <Box
                   sx={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 2,
+                    width: 32,
+                    height: 32,
+                    borderRadius: 1.5,
                     bgcolor: isSelected ? `${r.color}18` : isDark ? '#334155' : '#e2e8f0',
                     display: 'flex',
                     alignItems: 'center',
@@ -303,19 +303,19 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
                     flexShrink: 0
                   }}
                 >
-                  <RoleIcon sx={{ fontSize: 20, color: isSelected ? r.color : isDark ? '#94a3b8' : '#64748b' }} />
+                  <RoleIcon sx={{ fontSize: 16, color: isSelected ? r.color : isDark ? '#94a3b8' : '#64748b' }} />
                 </Box>
 
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: isDark ? '#e2e8f0' : '#0f172a', lineHeight: 1.3 }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: isDark ? '#e2e8f0' : '#0f172a', lineHeight: 1.3 }}>
                     {r.label}
                   </Typography>
-                  <Typography sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.73rem', fontWeight: 500, lineHeight: 1.4, mt: 0.2 }}>
+                  <Typography sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.7rem', fontWeight: 500, lineHeight: 1.4 }}>
                     {r.desc}
                   </Typography>
                 </Box>
 
-                {isSelected && <CheckCircleIcon sx={{ fontSize: 22, color: r.color, flexShrink: 0 }} />}
+                {isSelected && <CheckCircleIcon sx={{ fontSize: 18, color: r.color, flexShrink: 0 }} />}
               </Box>
             );
           })}

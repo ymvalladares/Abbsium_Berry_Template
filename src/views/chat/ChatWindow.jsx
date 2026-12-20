@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Box, Avatar, Typography, IconButton, TextField,
   Badge, Paper, Fade,
@@ -6,22 +6,16 @@ import {
 } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import {
-  ArrowBack, SendRounded, AttachFileOutlined, Close,
-  MicOutlined, EmojiEmotionsOutlined, AddPhotoAlternateOutlined, Forum,
-  CallOutlined, VideocamOutlined, InfoOutlined,
-  SearchOutlined, KeyboardArrowDown,
-  DoneAll,
+  ArrowBack, Send, AttachFile, PhotoCamera, EmojiEmotions, Forum, Close,
+  Call, Videocam, Info,
+  KeyboardArrowDown, DoneAll,
 } from '@mui/icons-material';
 import MessageBubble from './MessageBubble';
 import EmojiPicker from './EmojiPicker';
 import { useChat } from '../../contexts/ChatContext';
 import { useNotification } from 'contexts/NotificationContext';
-import { glassCard, gradientIconBox } from './aiUi';
 
 const primaryColor = '#3b82f6';
-const primaryHover = '#2563eb';
-const primaryLight = '#dbeafe';
-const primaryLightDark = 'rgba(59,130,246,0.16)';
 const iconColor = '#475569';
 const iconColorDark = '#9CA3AF';
 
@@ -60,7 +54,6 @@ const ChatWindow = ({ isMobile }) => {
   const notify = useNotification();
 
   const iconClr = isDark ? iconColorDark : iconColor;
-  const primLight = isDark ? primaryLightDark : primaryLight;
 
   const {
     isAdmin, selectedChat, messages, isConnected,
@@ -71,9 +64,6 @@ const ChatWindow = ({ isMobile }) => {
   } = useChat();
 
   const [message, setMessage] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [searchIndex, setSearchIndex] = useState(0);
   const [replyTo, setReplyTo] = useState(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   const [emojiAnchor, setEmojiAnchor] = useState(null);
@@ -174,36 +164,6 @@ const ChatWindow = ({ isMobile }) => {
     deleteMessage(msg);
   };
 
-  const searchedIndices = useMemo(() => {
-    if (!searchTerm.trim()) return [];
-    const q = searchTerm.toLowerCase();
-    return messages.reduce((acc, msg, idx) => {
-      const text = (msg.content || msg.text || '').toLowerCase();
-      if (text.includes(q)) acc.push(idx);
-      return acc;
-    }, []);
-  }, [messages, searchTerm]);
-
-  useEffect(() => {
-    if (searchedIndices.length > 0 && searchIndex >= searchedIndices.length) {
-      setSearchIndex(0);
-    }
-  }, [searchedIndices, searchIndex]);
-
-  const scrollToSearchResult = (index) => {
-    const msgElements = messagesContainerRef.current?.querySelectorAll('[data-msg-id]');
-    const targetIdx = searchedIndices[index];
-    if (msgElements && targetIdx !== undefined && msgElements[targetIdx]) {
-      msgElements[targetIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
-
-  useEffect(() => {
-    if (searchedIndices.length > 0) {
-      scrollToSearchResult(searchIndex);
-    }
-  }, [searchIndex, searchedIndices]);
-
   const clearReply = () => setReplyTo(null);
 
   const handleEmojiSelect = (emoji) => {
@@ -253,20 +213,20 @@ const ChatWindow = ({ isMobile }) => {
   if (isLoading) {
     return (
       <Paper elevation={0} sx={{
-        ...glassCard(isDark),
         flex: 1, display: 'flex', flexDirection: 'column',
         height: '100%', borderRadius: isMobile ? 0 : '0 24px 24px 0',
         border: isMobile ? 'none' : '1px solid',
-        borderColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(59,130,246,0.16)',
+        borderColor: isDark ? '#1e293b' : '#e2e8f0',
         borderLeft: 'none',
         boxShadow: 'none',
         overflow: 'hidden',
+        bgcolor: isDark ? '#0f172a' : '#fff',
       }}>
-        <Box sx={{ px: 3, py: 2.5, display: 'flex', alignItems: 'center', gap: 2, borderBottom: '1px solid', borderColor: isDark ? '#1e293b' : '#f1f5f9' }}>
-          <Skeleton variant="circular" width={48} height={48} />
+        <Box sx={{ px: 3, py: 2, display: 'flex', alignItems: 'center', gap: 2, borderBottom: '1px solid', borderColor: isDark ? '#1e293b' : '#e2e8f0' }}>
+          <Skeleton variant="circular" width={40} height={40} />
           <Box>
-            <Skeleton width={120} height={22} sx={{ mb: 0.5 }} />
-            <Skeleton width={70} height={16} />
+            <Skeleton width={120} height={20} sx={{ mb: 0.5 }} />
+            <Skeleton width={70} height={14} />
           </Box>
         </Box>
         <Box sx={{ flex: 1, px: 2, py: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -281,15 +241,15 @@ const ChatWindow = ({ isMobile }) => {
               <Skeleton
                 variant="rounded"
                 width={i % 2 === 0 ? '55%' : '40%'}
-                height={40 + (i % 3) * 14}
-                sx={{ borderRadius: i % 3 === 0 ? '18px 18px 18px 6px' : '18px 18px 6px 18px' }}
+                height={36 + (i % 3) * 10}
+                sx={{ borderRadius: '18px' }}
               />
             </Box>
           ))}
         </Box>
-        <Box sx={{ px: 3, py: 1.5, borderTop: '1px solid', borderColor: isDark ? '#1e293b' : '#f1f5f9', display: 'flex', gap: 1, alignItems: 'center' }}>
-          <Skeleton variant="rounded" width="100%" height={52} sx={{ borderRadius: '16px' }} />
-          <Skeleton variant="rounded" width={44} height={44} sx={{ borderRadius: '12px' }} />
+        <Box sx={{ px: 3, py: 1.5, borderTop: '1px solid', borderColor: isDark ? '#1e293b' : '#e2e8f0', display: 'flex', gap: 1, alignItems: 'center' }}>
+          <Skeleton variant="rounded" width="100%" height={44} sx={{ borderRadius: '24px' }} />
+          <Skeleton variant="circular" width={40} height={40} />
         </Box>
       </Paper>
     );
@@ -299,29 +259,23 @@ const ChatWindow = ({ isMobile }) => {
   if (!selectedChat) {
     return (
       <Paper elevation={0} sx={{
-        ...glassCard(isDark),
         flex: 1, display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center',
         height: '100%', borderRadius: isMobile ? 0 : '0 24px 24px 0',
         border: isMobile ? 'none' : '1px solid',
-        borderColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(59,130,246,0.16)',
+        borderColor: isDark ? '#1e293b' : '#e2e8f0',
         borderLeft: 'none',
         boxShadow: 'none',
         px: 4,
-        position: 'relative',
-        overflow: 'hidden',
+        bgcolor: isDark ? '#0f172a' : '#fff',
       }}>
-        {/* Decorative orbs */}
-        <Box sx={{ position: 'absolute', top: '-20%', right: '-10%', width: 300, height: 300, borderRadius: '50%', bgcolor: isDark ? 'rgba(59,130,246,0.05)' : 'rgba(59,130,246,0.06)', filter: 'blur(60px)' }} />
-        <Box sx={{ position: 'absolute', bottom: '-15%', left: '-5%', width: 250, height: 250, borderRadius: '50%', bgcolor: isDark ? 'rgba(20,184,166,0.05)' : 'rgba(20,184,166,0.06)', filter: 'blur(50px)' }} />
-
-        <Box sx={{ ...gradientIconBox(88, '24px'), mb: 3, position: 'relative', zIndex: 1 }}>
-          <Forum sx={{ color: '#fff', fontSize: 40 }} />
+        <Box sx={{ bgcolor: primaryColor, width: 80, height: 80, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
+          <Forum sx={{ color: '#fff', fontSize: 36 }} />
         </Box>
-        <Typography sx={{ fontWeight: 800, color: isDark ? '#f1f5f9' : '#0f172a', fontSize: '1.3rem', mb: 1, letterSpacing: '-0.02em' }}>
+        <Typography sx={{ fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a', fontSize: '1.2rem', mb: 1 }}>
           {isAdmin ? 'Select a conversation' : 'Start a conversation'}
         </Typography>
-        <Typography variant="body2" sx={{ color: isDark ? '#64748b' : '#94a3b8', textAlign: 'center', maxWidth: 300, lineHeight: 1.7, fontSize: '0.9rem' }}>
+        <Typography sx={{ color: isDark ? '#64748b' : '#94a3b8', textAlign: 'center', maxWidth: 300, lineHeight: 1.6, fontSize: '0.9rem' }}>
           {isAdmin ? 'Choose a conversation from the sidebar to view and respond to messages' : 'Select an admin from the sidebar to get started with support'}
         </Typography>
       </Paper>
@@ -331,32 +285,32 @@ const ChatWindow = ({ isMobile }) => {
   // ===== MAIN CHAT VIEW =====
   return (
     <Paper elevation={0} sx={{
-      ...glassCard(isDark),
       flex: 1, display: 'flex', flexDirection: 'column',
       height: '100%', borderRadius: isMobile ? 0 : '0 24px 24px 0',
       overflow: 'hidden',
       border: isMobile ? 'none' : '1px solid',
-      borderColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(59,130,246,0.16)',
+      borderColor: isDark ? '#1e293b' : '#e2e8f0',
       borderLeft: 'none',
       boxShadow: 'none',
       position: 'relative',
       touchAction: 'manipulation',
+      bgcolor: isDark ? '#0f172a' : '#fff',
     }}>
       {/* ===== HEADER ===== */}
       <Box sx={{
         px: { xs: 2, sm: 3 },
-        py: { xs: 2, sm: 2.5 },
+        py: { xs: 1.5, sm: 2 },
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        bgcolor: isDark ? 'rgba(15,23,42,0.35)' : 'rgba(255,255,255,0.55)',
-        borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.12)'}`,
+        bgcolor: isDark ? '#0f172a' : '#fff',
+        borderBottom: `1px solid ${isDark ? '#1e293b' : '#e2e8f0'}`,
         minHeight: { xs: 64, sm: 72 },
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flex: 1, minWidth: 0 }}>
           {isMobile && (
             <IconButton onClick={goBackToList}
-              sx={{ color: iconClr, p: 0.75, borderRadius: '12px', '&:hover': { bgcolor: primLight, color: primaryColor } }}>
+              sx={{ color: iconClr, p: 0.75, borderRadius: '50%', '&:hover': { bgcolor: isDark ? '#1e293b' : '#f1f5f9' } }}>
               <ArrowBack sx={{ fontSize: 20 }} />
             </IconButton>
           )}
@@ -370,19 +324,16 @@ const ChatWindow = ({ isMobile }) => {
                 bgcolor: selectedChat.isOnline ? '#10b981' : isDark ? '#4B5563' : '#cbd5e1',
                 width: 10, height: 10, borderRadius: '50%',
                 border: isDark ? '2.5px solid #0f172a' : '2.5px solid #fff',
-                boxShadow: selectedChat.isOnline ? '0 0 0 2px rgba(16,185,129,0.2)' : 'none',
               },
             }}
           >
             <Avatar
               src={selectedChat.avatar}
               sx={{
-                width: 44, height: 44,
+                width: 40, height: 40,
                 bgcolor: primaryColor,
-                border: `2.5px solid ${primaryColor}`,
                 color: '#fff',
-                fontWeight: 700, fontSize: '1rem',
-                boxShadow: `0 4px 12px ${primaryColor}30`,
+                fontWeight: 600, fontSize: '0.9rem',
               }}
             >
               {(selectedChat.userName || 'U')[0]?.toUpperCase()}
@@ -390,104 +341,40 @@ const ChatWindow = ({ isMobile }) => {
           </Badge>
 
           <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a', fontSize: '0.95rem', lineHeight: 1.2 }}>
+            <Typography sx={{ fontWeight: 600, color: isDark ? '#f1f5f9' : '#0f172a', fontSize: '0.95rem', lineHeight: 1.2 }}>
               {selectedChat.userName || 'User'}
             </Typography>
             <Typography variant="caption" sx={{
               color: selectedChat.isOnline ? '#10b981' : isDark ? '#64748b' : '#94a3b8',
-              fontSize: '0.72rem', fontWeight: 600,
+              fontSize: '0.75rem', fontWeight: 400,
             }}>
-              {isOtherTyping ? (
-                <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <span>typing</span>
-                  <Box component="span" sx={{ display: 'inline-flex', gap: 0.3 }}>
-                    {[0, 1, 2].map((i) => (
-                      <Box
-                        key={i}
-                        component="span"
-                        sx={{
-                          width: 5, height: 5, borderRadius: '50%',
-                          bgcolor: '#10b981',
-                          animation: 'typingDot 1.4s ease-in-out infinite',
-                          animationDelay: `${i * 0.2}s`,
-                        }}
-                      />
-                    ))}
-                  </Box>
-                </Box>
-              ) : selectedChat.isOnline ? 'Active now' : 'Offline'}
+              {isOtherTyping ? 'typing...' : selectedChat.isOnline ? 'Active Now' : 'Offline'}
             </Typography>
           </Box>
         </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, flexShrink: 0 }}>
-          {showSearch ? (
-            <Box sx={{
-              display: 'flex', alignItems: 'center', gap: 0.5,
-              bgcolor: isDark ? '#1e293b' : '#f8fafc', borderRadius: '12px', px: 1.2, py: 0.5,
-              border: '1.5px solid', borderColor: primaryColor,
-              boxShadow: `0 0 0 3px ${primaryColor}15`,
-            }}>
-              <SearchOutlined sx={{ fontSize: 16, color: primaryColor }} />
-              <input
-                autoFocus
-                placeholder="Search messages..."
-                value={searchTerm}
-                onChange={(e) => { setSearchTerm(e.target.value); setSearchIndex(0); }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (e.shiftKey) {
-                      setSearchIndex((prev) => (prev > 0 ? prev - 1 : searchedIndices.length - 1));
-                    } else {
-                      setSearchIndex((prev) => (prev < searchedIndices.length - 1 ? prev + 1 : 0));
-                    }
-                  }
-                }}
-                style={{
-                  border: 'none', outline: 'none', background: 'transparent',
-                  fontSize: '0.82rem', width: 130, color: isDark ? '#f1f5f9' : '#0f172a',
-                  fontWeight: 500,
-                }}
-              />
-              {searchTerm && (
-                <Typography variant="caption" sx={{ color: primaryColor, fontSize: '0.65rem', whiteSpace: 'nowrap', fontWeight: 700 }}>
-                  {searchedIndices.length > 0 ? `${searchIndex + 1}/${searchedIndices.length}` : '0/0'}
-                </Typography>
-              )}
-              <IconButton size="small" onClick={() => { setShowSearch(false); setSearchTerm(''); }}
-                sx={{ color: iconClr, p: 0.4, borderRadius: '8px', '&:hover': { bgcolor: primLight, color: primaryColor } }}>
-                <Close sx={{ fontSize: 16 }} />
-              </IconButton>
-            </Box>
-          ) : (
-            <>
-              <Tooltip title="Search">
-                <IconButton size="small" onClick={() => setShowSearch(true)}
-                  sx={{ color: iconClr, p: 0.75, borderRadius: '12px', '&:hover': { bgcolor: primLight, color: primaryColor } }}>
-                  <SearchOutlined sx={{ fontSize: 20 }} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Audio call">
-                <IconButton size="small"
-                  sx={{ color: iconClr, p: 0.75, borderRadius: '12px', '&:hover': { bgcolor: primLight, color: primaryColor } }}>
-                  <CallOutlined sx={{ fontSize: 20 }} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Video call">
-                <IconButton size="small"
-                  sx={{ color: iconClr, p: 0.75, borderRadius: '12px', '&:hover': { bgcolor: primLight, color: primaryColor } }}>
-                  <VideocamOutlined sx={{ fontSize: 20 }} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Info">
-                <IconButton size="small"
-                  sx={{ color: iconClr, p: 0.75, borderRadius: '12px', '&:hover': { bgcolor: primLight, color: primaryColor } }}>
-                  <InfoOutlined sx={{ fontSize: 20 }} />
-                </IconButton>
-              </Tooltip>
-            </>
-          )}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+          <Tooltip title="Audio call">
+            <IconButton
+              sx={{ color: '#3b82f6', p: 0.5, '&:hover': { bgcolor: 'rgba(59,130,246,0.08)' } }}
+            >
+              <Call sx={{ fontSize: 20 }} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Video call">
+            <IconButton
+              sx={{ color: '#3b82f6', p: 0.5, '&:hover': { bgcolor: 'rgba(59,130,246,0.08)' } }}
+            >
+              <Videocam sx={{ fontSize: 20 }} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Info">
+            <IconButton
+              sx={{ color: '#3b82f6', p: 0.5, '&:hover': { bgcolor: 'rgba(59,130,246,0.08)' } }}
+            >
+              <Info sx={{ fontSize: 20 }} />
+            </IconButton>
+          </Tooltip>
         </Box>
       </Box>
 
@@ -496,8 +383,8 @@ const ChatWindow = ({ isMobile }) => {
         ref={messagesContainerRef}
         onScroll={handleScroll}
         sx={{
-          flex: 1, overflowY: 'auto', px: { xs: 1.5, sm: 2.5 }, py: 1.5,
-          bgcolor: isDark ? 'rgba(15,23,42,0.4)' : 'rgba(241,245,249,0.55)',
+          flex: 1, overflowY: 'auto', px: { xs: 1.5, sm: 3 }, py: 2,
+          bgcolor: isDark ? '#0f172a' : '#fff',
           position: 'relative',
           '&::-webkit-scrollbar': { width: '6px' },
           '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
@@ -510,7 +397,7 @@ const ChatWindow = ({ isMobile }) => {
             alignItems: 'center', justifyContent: 'center',
             py: 8, px: 3,
           }}>
-            <Box sx={{ ...gradientIconBox(64, '20px'), mb: 2.5 }}>
+            <Box sx={{ bgcolor: primaryColor, width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
               <Forum sx={{ color: '#fff', fontSize: 28 }} />
             </Box>
             <Typography sx={{ color: isDark ? '#f1f5f9' : '#0f172a', fontWeight: 700, fontSize: '1rem', mb: 0.5 }}>
@@ -535,16 +422,9 @@ const ChatWindow = ({ isMobile }) => {
                     <Box sx={{ flex: 1, height: '1px', bgcolor: isDark ? '#1e293b' : '#e2e8f0' }} />
                     <Typography variant="caption" sx={{
                       color: isDark ? '#64748b' : '#94a3b8',
-                      fontWeight: 700,
-                      fontSize: '0.7rem',
+                      fontWeight: 500,
+                      fontSize: '0.75rem',
                       whiteSpace: 'nowrap',
-                      letterSpacing: '0.03em',
-                      textTransform: 'uppercase',
-                      bgcolor: isDark ? '#0f172a' : '#fafbfc',
-                      px: 1.5,
-                      py: 0.4,
-                      borderRadius: '8px',
-                      border: `1px solid ${isDark ? '#1e293b' : '#e2e8f0'}`,
                     }}>
                       {formatDateLabel(msg.sentAt || msg.timestamp)}
                     </Typography>
@@ -557,7 +437,6 @@ const ChatWindow = ({ isMobile }) => {
                   onReply={handleReplyMessage}
                   onDelete={handleDeleteMessage}
                   onToggleReaction={toggleReaction}
-                  isHighlighted={searchedIndices.includes(idx) && searchedIndices[searchIndex] === idx}
                 />
               </Box>
             ))}
@@ -584,10 +463,9 @@ const ChatWindow = ({ isMobile }) => {
                   <DoneAll sx={{ fontSize: 13, color: '#10b981' }} />
                   <Typography variant="caption" sx={{
                     color: '#10b981',
-                    fontWeight: 700,
-                    fontSize: '0.68rem',
+                    fontWeight: 600,
+                    fontSize: '0.72rem',
                     whiteSpace: 'nowrap',
-                    letterSpacing: '0.02em',
                   }}>
                     All read · {readReceiptInfo.lastReadTime}
                   </Typography>
@@ -602,10 +480,10 @@ const ChatWindow = ({ isMobile }) => {
 
       {/* ===== INPUT AREA ===== */}
       <Box sx={{
-        px: { xs: 2, sm: 3 },
-        py: { xs: 1.25, sm: 1.5 },
-        bgcolor: isDark ? 'rgba(15,23,42,0.35)' : 'rgba(255,255,255,0.6)',
-        borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.12)'}`,
+        px: { xs: 1.5, sm: 3 },
+        py: { xs: 1, sm: 1.5 },
+        bgcolor: isDark ? '#0f172a' : '#fff',
+        borderTop: `1px solid ${isDark ? '#1e293b' : '#e2e8f0'}`,
       }}>
         {replyTo && (
           <Box sx={{
@@ -618,7 +496,7 @@ const ChatWindow = ({ isMobile }) => {
             borderLeftWidth: '3px',
           }}>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography variant="caption" sx={{ color: primaryColor, fontWeight: 700, fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <Typography variant="caption" sx={{ color: primaryColor, fontWeight: 600, fontSize: '0.7rem' }}>
                 Replying to {replyTo.senderName || 'User'}
               </Typography>
               <Typography variant="body2" sx={{
@@ -628,84 +506,62 @@ const ChatWindow = ({ isMobile }) => {
                 {(replyTo.content || replyTo.text || '').substring(0, 80)}
               </Typography>
             </Box>
-            <IconButton size="small" onClick={clearReply} sx={{ color: 'text.secondary', p: 0.5, borderRadius: '8px', '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)' } }}>
+            <IconButton size="small" onClick={clearReply} sx={{ color: 'text.secondary', p: 0.5, borderRadius: '50%', '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)' } }}>
               <Close sx={{ fontSize: 16 }} />
             </IconButton>
           </Box>
         )}
 
+        {/* DESKTOP: icons on left, input in center, emoji+send on right */}
         <Box sx={{
-          display: 'flex',
-          alignItems: 'flex-end',
-          gap: { xs: 0.75, sm: 1 },
+          display: { xs: 'none', sm: 'flex' },
+          alignItems: 'center',
+          gap: 0.75,
         }}>
-          {/* Attachment buttons - desktop only */}
+          {/* Left icons - bold and prominent */}
           <Box sx={{
             display: 'flex',
             alignItems: 'center',
             gap: 0.25,
-            pb: { xs: 0.5, sm: 0.75 },
-            display: { xs: 'none', sm: 'flex' },
+            flexShrink: 0,
           }}>
             <Tooltip title="Attach file">
-              <IconButton size="small" sx={{
-                color: isDark ? '#64748b' : '#94a3b8',
-                width: 40, height: 40,
-                borderRadius: '12px',
-                transition: 'all 0.2s',
-                '&:hover': { bgcolor: primLight, color: primaryColor },
+              <IconButton sx={{
+                color: '#3b82f6',
+                p: 0.5,
+                '&:hover': { bgcolor: 'rgba(59,130,246,0.08)' },
               }}>
-                <AttachFileOutlined sx={{ fontSize: 20 }} />
+                <AttachFile sx={{ fontSize: 22 }} />
               </IconButton>
             </Tooltip>
             <Tooltip title="Send photo">
-              <IconButton size="small" sx={{
-                color: isDark ? '#64748b' : '#94a3b8',
-                width: 40, height: 40,
-                borderRadius: '12px',
-                transition: 'all 0.2s',
-                '&:hover': { bgcolor: primLight, color: primaryColor },
+              <IconButton sx={{
+                color: '#3b82f6',
+                p: 0.5,
+                '&:hover': { bgcolor: 'rgba(59,130,246,0.08)' },
               }}>
-                <AddPhotoAlternateOutlined sx={{ fontSize: 20 }} />
+                <PhotoCamera sx={{ fontSize: 22 }} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Stickers">
+              <IconButton onClick={(e) => setEmojiAnchor(e.currentTarget)} sx={{
+                color: '#3b82f6',
+                p: 0.5,
+                '&:hover': { bgcolor: 'rgba(59,130,246,0.08)' },
+              }}>
+                <EmojiEmotions sx={{ fontSize: 22 }} />
               </IconButton>
             </Tooltip>
           </Box>
 
-          {/* Input container */}
+          {/* Input field */}
           <Box sx={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'flex-end',
-            gap: 0.5,
-            bgcolor: isDark ? '#1e293b' : '#f8fafc',
-            borderRadius: '18px',
-            border: `1.5px solid ${isDark ? '#334155' : '#e2e8f0'}`,
-            px: { xs: 1, sm: 1.5 },
-            py: { xs: 0.5, sm: 0.75 },
-            transition: 'all 0.2s',
-            '&:focus-within': {
-              borderColor: primaryColor,
-              boxShadow: `0 0 0 3px ${primaryColor}15`,
-              bgcolor: isDark ? '#1e293b' : '#ffffff',
-            },
+            flex: '1 1 0',
+            minWidth: 0,
           }}>
-            {/* Emoji button */}
-            <IconButton onClick={(e) => setEmojiAnchor(e.currentTarget)} size="small" sx={{
-              color: isDark ? '#64748b' : '#94a3b8',
-              p: 0.5,
-              flexShrink: 0,
-              borderRadius: '10px',
-              '&:hover': { bgcolor: primLight, color: primaryColor },
-            }}>
-              <EmojiEmotionsOutlined sx={{ fontSize: 22 }} />
-            </IconButton>
-
-            {/* Text input */}
             <TextField
               fullWidth
-              multiline
-              maxRows={4}
-              placeholder="Type a message..."
+              placeholder="Type your message..."
               value={message}
               onChange={handleMessageChange}
               onKeyDown={handleKeyPress}
@@ -714,63 +570,104 @@ const ChatWindow = ({ isMobile }) => {
               sx={{
                 '& .MuiOutlinedInput-root': {
                   bgcolor: 'transparent',
-                  fontSize: '0.9rem',
-                  '& fieldset': { border: 'none' },
-                  '&:hover fieldset': { border: 'none' },
-                  '&.Mui-focused fieldset': { border: 'none' },
-                  py: 0.25,
-                  px: 0.5,
+                  fontSize: '0.875rem',
+                  borderRadius: '24px',
+                  border: `1px solid ${isDark ? '#334155' : '#E2E2E2'}`,
+                  '& fieldset': { display: 'none' },
+                  '&:hover': { borderColor: '#3b82f6' },
+                  '&.Mui-focused': { borderColor: '#3b82f6' },
+                  '&:disabled': { opacity: 0.6 },
                 },
                 '& .MuiInputBase-input': {
                   color: isDark ? '#f1f5f9' : '#0f172a',
-                  lineHeight: 1.5,
-                  fontWeight: 400,
-                  '&::placeholder': { color: isDark ? '#475569' : '#94a3b8', fontWeight: 400 },
+                  py: '8px',
+                  px: '14px',
+                  '&::placeholder': { color: isDark ? '#475569' : '#94a3b8', opacity: 1 },
                 },
               }}
             />
           </Box>
 
-          {/* Send button */}
-          <Box sx={{ pb: { xs: 0, sm: 0 }, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            {/* Mic button - desktop only, hidden when text entered */}
-            {!message.trim() && (
-              <IconButton size="small" sx={{
-                color: isDark ? '#64748b' : '#94a3b8',
-                width: 40, height: 40,
-                borderRadius: '12px',
-                transition: 'all 0.2s',
-                display: { xs: 'none', sm: 'flex' },
-                '&:hover': { bgcolor: primLight, color: primaryColor },
-              }}>
-                <MicOutlined sx={{ fontSize: 20 }} />
-              </IconButton>
-            )}
-
+          {/* Right: send button only */}
+          <Box sx={{
+            flexShrink: 0,
+          }}>
             <IconButton
               onClick={handleSend}
               disabled={!isConnected || !message.trim()}
-              size="small"
               sx={{
-                background: message.trim() ? `linear-gradient(135deg, ${primaryColor} 0%, ${primaryHover} 100%)` : (isDark ? '#1e293b' : '#f1f5f9'),
-                color: message.trim() ? '#fff' : (isDark ? '#475569' : '#cbd5e1'),
-                width: 44, height: 44,
-                borderRadius: '14px',
-                transition: 'all 0.25s ease',
-                '&:hover': message.trim() ? {
-                  transform: 'translateY(-1px)',
-                  boxShadow: `0 6px 20px ${primaryColor}40`,
-                } : { bgcolor: isDark ? '#334155' : '#e2e8f0' },
+                bgcolor: message.trim() ? '#3b82f6' : 'transparent',
+                color: message.trim() ? '#fff' : '#C0C0C0',
+                p: 0.5,
+                transition: 'all 0.2s ease',
+                '&:hover': message.trim() ? { bgcolor: '#2563eb' } : {},
                 '&:disabled': {
-                  background: isDark ? '#1e293b !important' : '#f1f5f9 !important',
-                  color: isDark ? '#475569 !important' : '#cbd5e1 !important',
+                  bgcolor: 'transparent',
+                  color: '#C0C0C0',
                 },
-                flexShrink: 0,
               }}
             >
-              <SendRounded sx={{ fontSize: 18 }} />
+              <Send sx={{ fontSize: 22 }} />
             </IconButton>
           </Box>
+        </Box>
+
+        {/* MOBILE: compact layout */}
+        <Box sx={{
+          display: { xs: 'flex', sm: 'none' },
+          alignItems: 'center',
+          gap: 0.5,
+        }}>
+          <IconButton sx={{
+            color: '#3b82f6',
+            p: 0.5,
+            '&:hover': { bgcolor: 'rgba(59,130,246,0.08)' },
+          }}>
+            <AttachFile sx={{ fontSize: 20 }} />
+          </IconButton>
+
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <TextField
+              fullWidth
+              placeholder="Type your message..."
+              value={message}
+              onChange={handleMessageChange}
+              onKeyDown={handleKeyPress}
+              disabled={!isConnected}
+              inputRef={inputRef}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  bgcolor: 'transparent',
+                  fontSize: '0.875rem',
+                  borderRadius: '24px',
+                  border: `1px solid ${isDark ? '#334155' : '#E2E2E2'}`,
+                  '& fieldset': { display: 'none' },
+                  '&:hover': { borderColor: '#3b82f6' },
+                  '&.Mui-focused': { borderColor: '#3b82f6' },
+                  '&:disabled': { opacity: 0.6 },
+                },
+                '& .MuiInputBase-input': {
+                  color: isDark ? '#f1f5f9' : '#0f172a',
+                  py: '8px',
+                  px: '12px',
+                  '&::placeholder': { color: isDark ? '#475569' : '#94a3b8', opacity: 1 },
+                },
+              }}
+            />
+          </Box>
+
+          <IconButton
+            onClick={handleSend}
+            disabled={!isConnected || !message.trim()}
+            sx={{
+              bgcolor: message.trim() ? '#3b82f6' : 'transparent',
+              color: message.trim() ? '#fff' : '#C0C0C0',
+              p: 0.5,
+              '&:disabled': { bgcolor: 'transparent', color: '#C0C0C0' },
+            }}
+          >
+            <Send sx={{ fontSize: 20 }} />
+          </IconButton>
         </Box>
       </Box>
 
@@ -781,16 +678,15 @@ const ChatWindow = ({ isMobile }) => {
           size="small"
           sx={{
             position: 'absolute',
-            bottom: { xs: 90, sm: 100 },
-            right: { xs: 16, sm: 32 },
+            bottom: { xs: 80, sm: 90 },
+            right: { xs: 16, sm: 24 },
             bgcolor: isDark ? '#1e293b' : '#fff',
             border: '1px solid', borderColor: isDark ? '#374151' : '#e2e8f0',
-            boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
             width: 36, height: 36,
-            borderRadius: '10px',
-            '&:hover': { bgcolor: primLight, color: primaryColor, boxShadow: `0 4px 16px ${primaryColor}20` },
+            borderRadius: '50%',
+            '&:hover': { bgcolor: isDark ? '#334155' : '#f1f5f9' },
             zIndex: 10,
-            transition: 'all 0.2s ease',
           }}
         >
           <KeyboardArrowDown sx={{ fontSize: 20 }} />
@@ -798,13 +694,6 @@ const ChatWindow = ({ isMobile }) => {
       </Fade>
 
       <EmojiPicker anchorEl={emojiAnchor} onClose={() => setEmojiAnchor(null)} onEmojiSelect={handleEmojiSelect} />
-
-      <style>{`
-        @keyframes typingDot {
-          0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
-          40% { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
     </Paper>
   );
 };

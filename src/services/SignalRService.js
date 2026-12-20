@@ -15,12 +15,12 @@ class SignalRService {
 
   async start(token, baseURL = import.meta.env.VITE_API_URL) {
     if (this.isInitializing) {
-      console.warn('⚠️ SignalR is already initializing');
+      console.warn('SignalR is already initializing');
       return;
     }
 
     if (this.connection && this.isConnected) {
-      console.warn('✅ SignalR already connected');
+      console.warn('SignalR already connected');
       return;
     }
 
@@ -50,13 +50,11 @@ class SignalRService {
         .build();
 
       this.connection.onreconnecting((error) => {
-        console.log('🔄 Reconnecting...', error);
         this.isConnected = false;
         this.emit('connectionChanged', false);
       });
 
       this.connection.onreconnected((connectionId) => {
-        console.log('✅ Reconnected:', connectionId);
         this.isConnected = true;
         this.emit('connectionChanged', true);
 
@@ -65,7 +63,6 @@ class SignalRService {
       });
 
       this.connection.onclose((error) => {
-        console.log('❌ Connection closed:', error);
         this.isConnected = false;
         this.isInitializing = false;
         this.emit('connectionChanged', false);
@@ -74,12 +71,11 @@ class SignalRService {
       this.registerServerEvents();
 
       await this.connection.start();
-      console.log('✅ Connected to SignalR Hub');
       this.isConnected = true;
       this.isInitializing = false;
       this.emit('connectionChanged', true);
     } catch (error) {
-      console.error('❌ SignalR Connection Error:', error);
+      console.error('SignalR Connection Error:', error);
       this.isConnected = false;
       this.isInitializing = false;
       this.connection = null;
@@ -92,74 +88,63 @@ class SignalRService {
 
     // Usuario: Confirmación de mensaje enviado
     this.connection.on('messageSent', (message) => {
-      console.log('🔔 SignalR EVENT RECEIVED: messageSent', message);
       this.emit('messageSent', message);
     });
 
     // Usuario: Nuevo mensaje de admin
     this.connection.on('newAdminMessage', (message) => {
-      console.log('🔔 SignalR EVENT RECEIVED: newAdminMessage', message);
       this.emit('newAdminMessage', message);
       this.playNotificationSound();
     });
 
     // Admin: Nuevo mensaje de usuario
     this.connection.on('newUserMessage', (message) => {
-      console.log('🔔 SignalR EVENT RECEIVED: newUserMessage', message);
       this.emit('newUserMessage', message);
       this.playNotificationSound();
     });
 
     // Admin: Confirmación de respuesta
     this.connection.on('adminReplySent', (message) => {
-      console.log('🔔 SignalR EVENT RECEIVED: adminReplySent', message);
       this.emit('adminReplySent', message);
     });
 
     // Mensajes marcados como leídos
     this.connection.on('messagesMarkedAsRead', (conversationId) => {
-      console.log('✅ Messages marked as read:', conversationId);
       this.emit('messagesMarkedAsRead', conversationId);
     });
 
     // ⭐ NUEVO: Mensajes vistos por el usuario (read receipts)
     this.connection.on('messagesReadByUser', (data) => {
-      console.log('👁️ Messages read by user:', data);
       this.emit('messagesReadByUser', data);
     });
 
     // ⭐ NUEVO: Indicador de escritura (typing)
     this.connection.on('userTyping', (data) => {
-      console.log('⌨️ User typing:', data);
       this.emit('userTyping', data);
     });
 
     // ⭐ NUEVO: Reacciones a mensajes
     this.connection.on('messageReactionAdded', (data) => {
-      console.log('😀 Message reaction added:', data);
       this.emit('messageReactionAdded', data);
     });
 
     this.connection.on('messageReactionRemoved', (data) => {
-      console.log('❌ Message reaction removed:', data);
       this.emit('messageReactionRemoved', data);
     });
 
     // ⭐ NUEVO: Escuchar cambios de estado online/offline
     this.connection.on('userStatusChanged', (data) => {
-      console.log('👤 User status changed:', data);
       this.emit('userStatusChanged', data);
     });
 
     // ⭐ NUEVO: Lista de usuarios online
     this.connection.on('onlineUsersList', (userIds) => {
-      console.log('📋 Online users:', userIds);
       this.emit('onlineUsersList', userIds);
     });
 
     // Errores del servidor
     this.connection.on('Error', (error) => {
-      console.error('❌ SignalR Error:', JSON.stringify(error, null, 2));
+      console.error('SignalR Error:', error);
       this.emit('error', error);
     });
   }
@@ -205,7 +190,7 @@ class SignalRService {
   // ⭐ NUEVO: Solicitar lista de usuarios online
   async requestOnlineUsers() {
     if (!this.isConnected || !this.connection) {
-      console.warn('⚠️ Cannot request online users: not connected');
+      console.warn('Cannot request online users: not connected');
       return;
     }
 

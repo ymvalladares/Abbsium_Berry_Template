@@ -31,16 +31,18 @@ const ChatListItem = ({ chat, isSelected, onClick }) => {
         display: 'flex',
         alignItems: 'center',
         gap: 1,
-        px: 1.25,
-        py: 0.8,
+        px: 1.5,
+        py: 1,
         mx: 0.25,
-        my: 0.5,
-        borderRadius: 2.5,
+        my: 0.25,
+        mt: 0.5,
+        borderRadius: 2,
         cursor: 'pointer',
         bgcolor: isSelected ? primLight : 'transparent',
         border: 'none',
         transition: 'all 0.15s ease',
         position: 'relative',
+        overflow: 'hidden',
         '&:hover': {
           bgcolor: isSelected ? primLight : isDark ? '#1e293b' : '#f8fafc',
         },
@@ -56,9 +58,8 @@ const ChatListItem = ({ chat, isSelected, onClick }) => {
           sx={{
             '& .MuiBadge-badge': {
               bgcolor: isOnline ? '#10b981' : 'transparent',
-              width: 10, height: 10, borderRadius: '50%',
-              border: isOnline ? (isDark ? '2px solid #1e293b' : '2px solid #fff') : 'none',
-              ...(isSelected && { borderColor: primLight }),
+              width: 8, height: 8, borderRadius: '50%',
+              border: isOnline ? (isDark ? '2px solid #0f172a' : '2px solid #fff') : 'none',
             },
           }}
         >
@@ -67,9 +68,8 @@ const ChatListItem = ({ chat, isSelected, onClick }) => {
             alt={chat.userName || chat.name}
             sx={{
               width: 40, height: 40,
-              bgcolor: isSelected ? primaryColor : (isDark ? '#1e293b' : '#fff'),
-              border: `2px solid ${primaryColor}`,
-              color: isSelected ? '#fff' : primaryColor,
+              bgcolor: primaryColor,
+              color: '#fff',
               fontSize: '0.9rem', fontWeight: 600,
             }}
           >
@@ -79,24 +79,24 @@ const ChatListItem = ({ chat, isSelected, onClick }) => {
       </Box>
 
       {/* Content */}
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        {/* Top row: name */}
+      <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
         <Typography sx={{
-          fontWeight: isSelected ? 700 : 600,
-          color: isSelected ? primaryColor : isDark ? '#f1f5f9' : '#0f172a',
-          fontSize: '0.82rem',
+          fontWeight: 600,
+          color: isDark ? '#f1f5f9' : '#0f172a',
+          fontSize: '0.875rem',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           mb: 0.15,
+          maxWidth: '100%',
         }}>
           {chat.userName || chat.name}
         </Typography>
 
-        {/* Bottom row: last message */}
         <Typography variant="caption" sx={{
-          color: unreadCount > 0 ? (isDark ? '#D1D5DB' : '#475569') : (isDark ? '#6B7280' : '#94a3b8'),
-          fontSize: '0.72rem',
-          fontWeight: unreadCount > 0 ? 500 : 400,
+          color: isDark ? '#64748b' : '#94a3b8',
+          fontSize: '0.75rem',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+          display: 'block',
+          maxWidth: '100%',
         }}>
           {chat.lastMessage || 'Start a conversation'}
         </Typography>
@@ -106,17 +106,19 @@ const ChatListItem = ({ chat, isSelected, onClick }) => {
       <Box sx={{
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
+        alignItems: 'flex-end',
         justifyContent: 'center',
         gap: '4px',
         flexShrink: 0,
         minWidth: 28,
+        ml: 0.5,
       }}>
         <Typography variant="caption" sx={{
-          color: unreadCount > 0 ? primaryColor : (isDark ? '#64748b' : '#94a3b8'),
-          fontSize: '0.62rem',
-          fontWeight: 600,
+          color: isDark ? '#64748b' : '#94a3b8',
+          fontSize: '0.7rem',
+          fontWeight: 400,
           lineHeight: 1,
+          whiteSpace: 'nowrap',
         }}>
           {formatTime(chat.lastMessageAt || chat.timestamp)}
         </Typography>

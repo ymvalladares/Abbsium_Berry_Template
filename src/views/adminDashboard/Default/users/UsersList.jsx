@@ -432,46 +432,50 @@ function UsersList() {
                 }}
                 sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: { xs: '100%', sm: 220 }, flex: { sm: 1 } }}
               />
-              <Box sx={{ display: 'flex', gap: 1.5, flex: 1, alignItems: 'stretch', width: { xs: '100%', sm: 'auto' } }}>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={() => setShowFilters(!showFilters)}
-                  startIcon={<FilterListIcon sx={{ fontSize: 18 }} />}
-                  sx={{
-                    textTransform: 'none',
-                    fontWeight: 500,
-                    fontSize: '0.8125rem',
-                    borderRadius: 2.5,
-                    borderColor: isDark ? '#334155' : '#e2e8f0',
-                    color: isDark ? '#cbd5e1' : '#475569',
-                    px: { xs: 1.5, sm: 2.5 },
-                    height: 42,
-                    flex: 1,
-                    '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
-                  }}
-                >
-                  Filter
-                </Button>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<DownloadIcon sx={{ fontSize: 18 }} />}
-                  sx={{
-                    textTransform: 'none',
-                    fontWeight: 500,
-                    fontSize: '0.8125rem',
-                    borderRadius: 2.5,
-                    borderColor: isDark ? '#334155' : '#e2e8f0',
-                    color: isDark ? '#cbd5e1' : '#475569',
-                    px: { xs: 1.5, sm: 2.5 },
-                    height: 42,
-                    flex: 1,
-                    '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
-                  }}
-                >
-                  Export
-                </Button>
+              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 1, sm: 1.5 }, justifyContent: { sm: 'flex-end' } }}>
+                <Box sx={{ display: 'flex', gap: { xs: 1, sm: 1.5 } }}>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={() => setShowFilters(!showFilters)}
+                    startIcon={<FilterListIcon sx={{ fontSize: 18 }} />}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 500,
+                      fontSize: '0.8125rem',
+                      borderRadius: 2.5,
+                      borderColor: isDark ? '#334155' : '#e2e8f0',
+                      color: isDark ? '#cbd5e1' : '#475569',
+                      px: { xs: 1.5, sm: 2.5 },
+                      height: 40,
+                      flex: { xs: 1, sm: 'none' },
+                      minWidth: 0,
+                      '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
+                    }}
+                  >
+                    Filter
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<DownloadIcon sx={{ fontSize: 18 }} />}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 500,
+                      fontSize: '0.8125rem',
+                      borderRadius: 2.5,
+                      borderColor: isDark ? '#334155' : '#e2e8f0',
+                      color: isDark ? '#cbd5e1' : '#475569',
+                      px: { xs: 1.5, sm: 2.5 },
+                      height: 40,
+                      flex: { xs: 1, sm: 'none' },
+                      minWidth: 0,
+                      '&:hover': { borderColor: isDark ? '#475569' : '#cbd5e1', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }
+                    }}
+                  >
+                    Export
+                  </Button>
+                </Box>
                 <Button
                   variant="contained"
                   onClick={() => { setEditUser(null); setOpenUpsert(true); }}
@@ -484,8 +488,7 @@ function UsersList() {
                     bgcolor: '#3b82f6',
                     color: '#fff',
                     px: { xs: 1.5, sm: 2.5 },
-                    height: 42,
-                    flex: 1,
+                    height: 40,
                     boxShadow: '0 4px 12px -2px rgba(59, 130, 246, 0.3)',
                     '&:hover': { bgcolor: '#2563eb', boxShadow: '0 6px 16px -2px rgba(59, 130, 246, 0.4)' }
                   }}
