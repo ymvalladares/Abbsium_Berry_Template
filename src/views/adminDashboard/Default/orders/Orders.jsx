@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, Fragment } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Box,
   Typography,
@@ -33,7 +33,6 @@ import SearchIcon from '@mui/icons-material/Search';
 import CloseIcon from '@mui/icons-material/Close';
 import DownloadIcon from '@mui/icons-material/Download';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import KeyIcon from '@mui/icons-material/Key';
@@ -43,6 +42,14 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import CreditCardIcon from '@mui/icons-material/CreditCard';
+import PersonIcon from '@mui/icons-material/Person';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import InfoIcon from '@mui/icons-material/Info';
+import LinkIcon from '@mui/icons-material/Link';
 import { useColorScheme } from '@mui/material/styles';
 
 import api from '../../../../services/AxiosService';
@@ -89,13 +96,13 @@ function Orders() {
   const [orderToDelete, setOrderToDelete] = useState(null);
   const [openReset, setOpenReset] = useState(false);
   const [orderToReset, setOrderToReset] = useState(null);
+  const [openDetails, setOpenDetails] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [copiedField, setCopiedField] = useState(null);
 
   // Action menu
   const [anchorEl, setAnchorEl] = useState(null);
   const [menuOrder, setMenuOrder] = useState(null);
-
-  // Expanded rows
-  const [expandedRows, setExpandedRows] = useState([]);
 
   // Show/hide filters
   const [showFilters, setShowFilters] = useState(false);
@@ -191,10 +198,21 @@ function Orders() {
     setMenuOrder(null);
   };
 
-  const toggleExpand = (orderId) => {
-    setExpandedRows((prev) =>
-      prev.includes(orderId) ? prev.filter((id) => id !== orderId) : [...prev, orderId]
-    );
+  const handleOpenDetails = (order) => {
+    setSelectedOrder(order);
+    setOpenDetails(true);
+  };
+
+  const handleCloseDetails = () => {
+    setOpenDetails(false);
+    setSelectedOrder(null);
+    setCopiedField(null);
+  };
+
+  const handleCopy = (text, field) => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 2000);
   };
 
   const allSelected = paginatedOrders.length > 0 && paginatedOrders.every((o) => selectedOrders.includes(o.id));
@@ -680,111 +698,83 @@ function Orders() {
                   ))
                 : paginatedOrders.map((order) => {
                     const statusStyle = STATUS_COLORS[order.status] || STATUS_COLORS.Pending;
-                    const isExpanded = expandedRows.includes(order.id);
                     const customerName = order.user_data?.userName || order.userId || '—';
                     const customerEmail = order.user_data?.email || order.stripeCustomerEmail || '—';
 
                     return (
-                      <Fragment key={order.id}>
-                        <TableRow hover sx={{ '&:hover': { bgcolor: isDark ? '#0f172a' : '#fafafa' } }}>
-                          <TableCell padding="checkbox" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
-                            <Checkbox
-                              checked={selectedOrders.includes(order.id)}
-                              onChange={() => handleSelectOrder(order.id)}
-                              size="small"
-                            />
-                          </TableCell>
-                          <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', fontWeight: 500, color: isDark ? '#e2e8f0' : '#1e293b' }}>
-                            {order.id?.slice(0, 8) || '—'}
-                          </TableCell>
-                          <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                              <Avatar
-                                sx={{
-                                  width: 32,
-                                  height: 32,
-                                  bgcolor: isDark ? '#334155' : '#f1f5f9',
-                                  color: isDark ? '#93c5fd' : '#475569',
-                                  fontWeight: 600,
-                                  fontSize: '0.75rem'
-                                }}
-                              >
-                                {customerName.charAt(0)}
-                              </Avatar>
-                              <Box>
-                                <Typography sx={{ fontWeight: 500, fontSize: '0.875rem', color: isDark ? '#e2e8f0' : '#1e293b' }}>{customerName}</Typography>
-                                <Typography variant="caption" sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>{customerEmail}</Typography>
-                              </Box>
-                            </Box>
-                          </TableCell>
-                          <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
-                            <Chip
-                              label={order.status || 'Pending'}
-                              size="small"
+                      <TableRow 
+                        key={order.id} 
+                        hover 
+                        sx={{ '&:hover': { bgcolor: isDark ? '#0f172a' : '#fafafa' }, cursor: 'pointer' }}
+                        onClick={() => handleOpenDetails(order)}
+                      >
+                        <TableCell padding="checkbox" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <Checkbox
+                            checked={selectedOrders.includes(order.id)}
+                            onChange={(e) => {
+                              e.stopPropagation();
+                              handleSelectOrder(order.id);
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                            size="small"
+                          />
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', fontWeight: 500, color: isDark ? '#e2e8f0' : '#1e293b' }}>
+                          {order.id?.slice(0, 8) || '—'}
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <Avatar
                               sx={{
+                                width: 32,
+                                height: 32,
+                                bgcolor: isDark ? '#334155' : '#f1f5f9',
+                                color: isDark ? '#93c5fd' : '#475569',
                                 fontWeight: 600,
-                                fontSize: '0.75rem',
-                                height: 26,
-                                borderRadius: 1.5,
-                                bgcolor: statusStyle.bg,
-                                color: statusStyle.color,
-                                border: `1px solid ${statusStyle.border}`
+                                fontSize: '0.75rem'
                               }}
-                            />
-                          </TableCell>
-                          <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', color: isDark ? '#cbd5e1' : '#475569' }}>
-                            {formatDate(order.createdAt)}
-                          </TableCell>
-                          <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.875rem', fontWeight: 600, color: isDark ? '#e2e8f0' : '#1e293b' }}>
-                            {formatCurrency(order.amount)}
-                          </TableCell>
-                          <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', maxWidth: 200, color: isDark ? '#cbd5e1' : '#475569' }}>
-                            {order.user_data?.address || '—'}
-                          </TableCell>
-                          <TableCell align="right" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
-                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
-                              <IconButton size="small" onClick={() => toggleExpand(order.id)} sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>
-                                <ExpandMoreIcon
-                                  fontSize="small"
-                                  sx={{
-                                    transform: isExpanded ? 'rotate(180deg)' : 'none',
-                                    transition: 'transform 0.2s'
-                                  }}
-                                />
-                              </IconButton>
-                              <IconButton size="small" onClick={(e) => handleOpenAction(e, order)} sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>
-                                <MoreVertIcon fontSize="small" />
-                              </IconButton>
+                            >
+                              {customerName.charAt(0)}
+                            </Avatar>
+                            <Box>
+                              <Typography sx={{ fontWeight: 500, fontSize: '0.875rem', color: isDark ? '#e2e8f0' : '#1e293b' }}>{customerName}</Typography>
+                              <Typography variant="caption" sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>{customerEmail}</Typography>
                             </Box>
-                          </TableCell>
-                        </TableRow>
-                        {isExpanded && (
-                          <TableRow sx={{ bgcolor: isDark ? '#0f172a' : '#fafafa' }}>
-                            <TableCell colSpan={8} sx={{ px: 4, py: 2 }}>
-                              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 2 }}>
-                                <Box>
-                                  <Typography variant="caption" sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>Order ID</Typography>
-                                  <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: isDark ? '#e2e8f0' : '#1e293b' }}>{order.id}</Typography>
-                                </Box>
-                                <Box>
-                                  <Typography variant="caption" sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>Service Type</Typography>
-                                  <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: isDark ? '#e2e8f0' : '#1e293b' }}>{order.serviceType || '—'}</Typography>
-                                </Box>
-                                <Box>
-                                  <Typography variant="caption" sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>Plan Mode</Typography>
-                                  <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: isDark ? '#e2e8f0' : '#1e293b' }}>{order.planMode || '—'}</Typography>
-                                </Box>
-                                <Box>
-                                  <Typography variant="caption" sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>Subscription ID</Typography>
-                                  <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, fontFamily: 'monospace', color: isDark ? '#e2e8f0' : '#1e293b' }}>
-                                    {order.subscriptionId || '—'}
-                                  </Typography>
-                                </Box>
-                              </Box>
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </Fragment>
+                          </Box>
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <Chip
+                            label={order.status || 'Pending'}
+                            size="small"
+                            sx={{
+                              fontWeight: 600,
+                              fontSize: '0.75rem',
+                              height: 26,
+                              borderRadius: 1.5,
+                              bgcolor: statusStyle.bg,
+                              color: statusStyle.color,
+                              border: `1px solid ${statusStyle.border}`
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', color: isDark ? '#cbd5e1' : '#475569' }}>
+                          {formatDate(order.createdAt)}
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.875rem', fontWeight: 600, color: isDark ? '#e2e8f0' : '#1e293b' }}>
+                          {formatCurrency(order.amount)}
+                        </TableCell>
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', maxWidth: 200, color: isDark ? '#cbd5e1' : '#475569' }}>
+                          {order.user_data?.address || '—'}
+                        </TableCell>
+                        <TableCell align="right" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                          <IconButton size="small" onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenAction(e, order);
+                          }} sx={{ color: isDark ? '#94a3b8' : '#64748b' }}>
+                            <MoreVertIcon fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
             </TableBody>
@@ -840,6 +830,587 @@ function Orders() {
           <ListItemText sx={{ color: '#ef4444' }}>Delete</ListItemText>
         </MuiMenuItem>
       </Menu>
+
+      {/* Order Details Dialog */}
+      <Dialog
+        open={openDetails}
+        onClose={handleCloseDetails}
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: { xs: 0, sm: 4 },
+            bgcolor: '#ffffff',
+            maxWidth: { xs: '100%', sm: '94%', md: '860px' },
+            maxHeight: { xs: '100%', sm: '90vh' },
+            overflow: 'auto',
+            boxShadow: isDark
+              ? '0 25px 60px rgba(0,0,0,0.5)'
+              : '0 25px 60px rgba(0,0,0,0.12)'
+          }
+        }}
+      >
+        <DialogContent sx={{ px: { xs: 2, sm: 2.5 }, py: 0, '&:last-child': { pb: 0 } }}>
+          <Box sx={{ pb: { xs: 2, sm: 2.5 } }}>
+            {/* Success Banner */}
+            <Box sx={{
+              px: { xs: 2, sm: 2.5 },
+              py: { xs: 2, sm: 2.5 },
+              background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #bfdbfe 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              position: 'relative',
+              overflow: 'hidden',
+              borderRadius: 3,
+              border: '1px solid #e5e7eb',
+              mb: 2.5
+            }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2 } }}>
+                <Box sx={{
+                  width: { xs: 44, sm: 52 },
+                  height: { xs: 44, sm: 52 },
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #22c55e, #16a34a)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  boxShadow: '0 4px 12px rgba(34,197,94,0.3)'
+                }}>
+                  <CheckCircleIcon sx={{ fontSize: { xs: 24, sm: 30 }, color: '#fff' }} />
+                </Box>
+                <Box>
+                  <Typography sx={{
+                    fontSize: { xs: '1.125rem', sm: '1.375rem' },
+                    fontWeight: 800,
+                    color: '#166534',
+                    lineHeight: 1.2,
+                    letterSpacing: '-0.02em'
+                  }}>
+                    Payment Successful!
+                  </Typography>
+                  <Typography sx={{
+                    fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+                    color: '#15803d',
+                    mt: 0.25,
+                    fontWeight: 400
+                  }}>
+                    Your payment has been processed successfully through Stripe.
+                  </Typography>
+                </Box>
+              </Box>
+              <Typography sx={{
+                fontSize: { xs: '1rem', sm: '1.25rem' },
+                fontWeight: 800,
+                color: 'rgba(30,64,175,0.6)',
+                letterSpacing: '-0.03em',
+                display: { xs: 'none', sm: 'block' },
+                flexShrink: 0
+              }}>
+                stripe
+              </Typography>
+            </Box>
+
+            {selectedOrder && (
+              <Grid container spacing={2.5}>
+              {/* Left Column */}
+              <Grid size={{ xs: 12, md: 7 }}>
+                {/* Order Information Card */}
+                <Box sx={{
+                  p: { xs: 2, sm: 2 },
+                  borderRadius: 3,
+                  border: `1px solid ${isDark ? '#d1d5db' : '#e5e7eb'}`,
+                  bgcolor: isDark ? '#ffffff' : '#ffffff',
+                  mb: 2.5,
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                    <Box sx={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #60a5fa, #3b82f6)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 2px 8px rgba(59,130,246,0.25)'
+                    }}>
+                      <ReceiptLongIcon sx={{ fontSize: 17, color: '#fff' }} />
+                    </Box>
+                    <Typography sx={{
+                      fontSize: '1rem',
+                      fontWeight: 800,
+                      color: '#1e3a5f',
+                      letterSpacing: '-0.02em'
+                    }}>
+                      Order Information
+                    </Typography>
+                  </Box>
+
+                  {/* Info Rows */}
+                  {[
+                    { label: 'Order ID', value: selectedOrder.id, mono: true, copyable: true, copyKey: 'orderId' },
+                    { label: 'Transaction ID', value: selectedOrder.stripeChargeId || selectedOrder.paymentIntentId, mono: true, copyable: true, copyKey: 'transactionId' }
+                  ].map((item, idx) => (
+                    <Box key={idx} sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      py: 1.25,
+                      borderTop: idx > 0 ? `1px solid #f1f5f9` : 'none'
+                    }}>
+                      <Typography sx={{
+                        fontSize: '0.8125rem',
+                        color: '#6b7280',
+                        fontWeight: 500,
+                        width: 130,
+                        flexShrink: 0
+                      }}>
+                        {item.label}
+                      </Typography>
+                      <Typography sx={{
+                        fontSize: '0.8125rem',
+                        fontWeight: 600,
+                        fontFamily: item.mono ? "'JetBrains Mono', 'Fira Code', monospace" : 'inherit',
+                        color: '#1e293b',
+                        flex: 1,
+                        textAlign: 'left',
+                        mr: 1,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {item.value || '—'}
+                      </Typography>
+                      {item.copyable && (
+                        <IconButton
+                          size="small"
+                          onClick={() => handleCopy(item.value, item.copyKey)}
+                          sx={{
+                            color: copiedField === item.copyKey ? '#22c55e' : '#9ca3af',
+                            p: 0.5,
+                            borderRadius: 1.5,
+                            transition: 'all 0.2s',
+                            '&:hover': { bgcolor: '#f1f5f9' }
+                          }}
+                        >
+                          {copiedField === item.copyKey ? (
+                            <CheckCircleIcon sx={{ fontSize: 16 }} />
+                          ) : (
+                            <ContentCopyIcon sx={{ fontSize: 15 }} />
+                          )}
+                        </IconButton>
+                      )}
+                    </Box>
+                  ))}
+
+                  <Box sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    py: 1.25,
+                    borderTop: '1px solid #f1f5f9'
+                  }}>
+                    <Typography sx={{
+                      fontSize: '0.8125rem',
+                      color: '#6b7280',
+                      fontWeight: 500,
+                      width: 130,
+                      flexShrink: 0
+                    }}>
+                      Payment Date
+                    </Typography>
+                    <CalendarMonthIcon sx={{ fontSize: 16, color: '#9ca3af', mr: 0.75 }} />
+                    <Typography sx={{
+                      fontSize: '0.8125rem',
+                      fontWeight: 500,
+                      color: '#1e293b'
+                    }}>
+                      {formatDate(selectedOrder.createdAt)}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    py: 1.25,
+                    borderTop: '1px solid #f1f5f9'
+                  }}>
+                    <Typography sx={{
+                      fontSize: '0.8125rem',
+                      color: '#6b7280',
+                      fontWeight: 500,
+                      width: 130,
+                      flexShrink: 0
+                    }}>
+                      Payment Method
+                    </Typography>
+                    <CreditCardIcon sx={{ fontSize: 16, color: '#9ca3af', mr: 0.75 }} />
+                    <Typography sx={{
+                      fontSize: '0.8125rem',
+                      fontWeight: 500,
+                      color: '#1e293b'
+                    }}>
+                      {selectedOrder.paymentMethod || '—'}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    py: 1.25,
+                    borderTop: '1px solid #f1f5f9'
+                  }}>
+                    <Typography sx={{
+                      fontSize: '0.8125rem',
+                      color: '#6b7280',
+                      fontWeight: 500,
+                      width: 130,
+                      flexShrink: 0
+                    }}>
+                      Status
+                    </Typography>
+                    <Chip
+                      label={selectedOrder.status || 'Pending'}
+                      size="small"
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: '0.75rem',
+                        height: 28,
+                        borderRadius: 1.5,
+                        bgcolor: 'rgba(34,197,94,0.12)',
+                        color: '#16a34a',
+                        border: '1px solid rgba(34,197,94,0.2)'
+                      }}
+                    />
+                  </Box>
+                </Box>
+
+                {/* Customer Information Card */}
+                <Box sx={{
+                  p: { xs: 2, sm: 2 },
+                  borderRadius: 3,
+                  border: `1px solid ${isDark ? '#d1d5db' : '#e5e7eb'}`,
+                  bgcolor: '#ffffff',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                    <Box sx={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #93c5fd, #60a5fa)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 2px 8px rgba(96,165,250,0.25)'
+                    }}>
+                      <PersonIcon sx={{ fontSize: 17, color: '#fff' }} />
+                    </Box>
+                    <Typography sx={{
+                      fontSize: '1rem',
+                      fontWeight: 800,
+                      color: '#1e3a5f',
+                      letterSpacing: '-0.02em'
+                    }}>
+                      Customer Information
+                    </Typography>
+                  </Box>
+
+                  {[
+                    { label: 'Name', value: selectedOrder.user_data?.userName || selectedOrder.userId || '—' },
+                    { label: 'Email', value: selectedOrder.user_data?.email || selectedOrder.stripeCustomerEmail || '—' },
+                    { label: 'Account', value: selectedOrder.userId || '—', mono: true }
+                  ].map((item, idx) => (
+                    <Box key={idx} sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      py: 1.25,
+                      borderTop: idx > 0 ? '1px solid #f1f5f9' : 'none'
+                    }}>
+                      <Typography sx={{
+                        fontSize: '0.8125rem',
+                        color: '#6b7280',
+                        fontWeight: 500,
+                        width: 130,
+                        flexShrink: 0
+                      }}>
+                        {item.label}
+                      </Typography>
+                      <Typography sx={{
+                        fontSize: '0.8125rem',
+                        fontWeight: item.mono ? 600 : 500,
+                        fontFamily: item.mono ? "'JetBrains Mono', 'Fira Code', monospace" : 'inherit',
+                        color: '#1e293b'
+                      }}>
+                        {item.value}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              </Grid>
+
+              {/* Right Column */}
+              <Grid size={{ xs: 12, md: 5 }}>
+                {/* Plan Summary Card */}
+                <Box sx={{
+                  p: { xs: 2, sm: 2 },
+                  borderRadius: 3,
+                  border: `1px solid ${isDark ? '#d1d5db' : '#e5e7eb'}`,
+                  bgcolor: '#ffffff',
+                  mb: 2.5,
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
+                    <Box sx={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #93c5fd, #60a5fa)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 2px 8px rgba(96,165,250,0.25)'
+                    }}>
+                      <WorkspacePremiumIcon sx={{ fontSize: 17, color: '#fff' }} />
+                    </Box>
+                    <Typography sx={{
+                      fontSize: '1rem',
+                      fontWeight: 800,
+                      color: '#1e3a5f',
+                      letterSpacing: '-0.02em'
+                    }}>
+                      Plan Summary
+                    </Typography>
+                  </Box>
+
+                  <Typography sx={{
+                    fontSize: '1.0625rem',
+                    fontWeight: 800,
+                    color: '#1e3a5f',
+                    mb: 0.25,
+                    letterSpacing: '-0.02em'
+                  }}>
+                    {selectedOrder.planMode || 'Professional Plan'}
+                  </Typography>
+                  <Typography sx={{
+                    fontSize: '0.75rem',
+                    color: '#6b7280',
+                    mb: 1.5,
+                    lineHeight: 1.4,
+                    fontWeight: 400
+                  }}>
+                    Unlock more features and grow your presence across social platforms.
+                  </Typography>
+
+                  <Box sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    py: 1.25,
+                    borderTop: '1px solid #f1f5f9',
+                    borderBottom: '1px solid #f1f5f9',
+                    mb: 1.25
+                  }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <CalendarMonthIcon sx={{ fontSize: 14, color: '#9ca3af' }} />
+                      <Typography sx={{ fontSize: '0.75rem', color: '#6b7280', fontWeight: 500 }}>Billing Cycle</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <CalendarMonthIcon sx={{ fontSize: 14, color: '#9ca3af' }} />
+                      <Typography sx={{
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        color: '#1e293b'
+                      }}>
+                        {selectedOrder.billingCycle || 'Monthly'}
+                      </Typography>
+                    </Box>
+                  </Box>
+
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                    <Typography sx={{ fontSize: '0.75rem', color: '#6b7280', fontWeight: 500 }}>Subtotal</Typography>
+                    <Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: '#1e293b' }}>
+                      ${((selectedOrder.amount || 0) * 0.92).toFixed(2)}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+                    <Typography sx={{ fontSize: '0.75rem', color: '#6b7280', fontWeight: 500 }}>Sales Tax</Typography>
+                    <Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: '#1e293b' }}>
+                      ${((selectedOrder.amount || 0) * 0.08).toFixed(2)}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{
+                    py: 1.25,
+                    px: 1.5,
+                    borderRadius: 2,
+                    background: 'linear-gradient(135deg, rgba(59,130,246,0.08), rgba(59,130,246,0.04))',
+                    border: '1px solid rgba(59,130,246,0.15)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}>
+                    <Typography sx={{
+                      fontSize: '0.9375rem',
+                      fontWeight: 800,
+                      color: '#2563eb',
+                      letterSpacing: '-0.01em'
+                    }}>
+                      Total Paid
+                    </Typography>
+                    <Typography sx={{
+                      fontSize: '1.25rem',
+                      fontWeight: 800,
+                      color: '#2563eb',
+                      letterSpacing: '-0.02em'
+                    }}>
+                      {formatCurrency(selectedOrder.amount)}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                {/* Additional Details Card */}
+                <Box sx={{
+                  p: { xs: 2, sm: 2 },
+                  borderRadius: 3,
+                  border: `1px solid ${isDark ? '#d1d5db' : '#e5e7eb'}`,
+                  bgcolor: '#ffffff',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
+                    <Box sx={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #60a5fa, #3b82f6)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 2px 8px rgba(59,130,246,0.25)'
+                    }}>
+                      <InfoIcon sx={{ fontSize: 17, color: '#fff' }} />
+                    </Box>
+                    <Typography sx={{
+                      fontSize: '1rem',
+                      fontWeight: 800,
+                      color: '#1e3a5f',
+                      letterSpacing: '-0.02em'
+                    }}>
+                      Additional Details
+                    </Typography>
+                  </Box>
+
+                  {[
+                    { label: 'Stripe Payment Intent', value: selectedOrder.paymentIntentId, copyKey: 'pi' },
+                    { label: 'Stripe Charge', value: selectedOrder.stripeChargeId, copyKey: 'sc' }
+                  ].map((item, idx) => (
+                    <Box key={idx} sx={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      py: 0.75,
+                      borderTop: idx > 0 ? '1px solid #f1f5f9' : 'none',
+                      gap: 1.5
+                    }}>
+                      <Typography sx={{
+                        fontSize: '0.75rem',
+                        color: '#6b7280',
+                        fontWeight: 500,
+                        width: 130,
+                        flexShrink: 0,
+                        pt: 0.25
+                      }}>
+                        {item.label}
+                      </Typography>
+                      <Typography sx={{
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                        color: '#1e293b',
+                        flex: 1,
+                        wordBreak: 'break-all',
+                        textAlign: 'right'
+                      }}>
+                        {item.value || '—'}
+                      </Typography>
+                    </Box>
+                  ))}
+
+                  <Box sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    py: 0.75,
+                    borderTop: '1px solid #f1f5f9',
+                    gap: 1.5
+                  }}>
+                    <Typography sx={{
+                      fontSize: '0.75rem',
+                      color: '#6b7280',
+                      fontWeight: 500,
+                      width: 130,
+                      flexShrink: 0
+                    }}>
+                      Receipt URL
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <LinkIcon sx={{ fontSize: 14, color: '#3b82f6' }} />
+                      <Typography
+                        sx={{
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          color: '#3b82f6',
+                          cursor: 'pointer',
+                          '&:hover': { textDecoration: 'underline' }
+                        }}
+                        onClick={() => selectedOrder.receiptUrl && window.open(selectedOrder.receiptUrl, '_blank')}
+                      >
+                        {selectedOrder.receiptUrl ? 'View Receipt' : '—'}
+                      </Typography>
+                    </Box>
+                  </Box>
+                </Box>
+              </Grid>
+            </Grid>
+          )}
+        </Box>
+        </DialogContent>
+
+        {/* Footer */}
+        <Box sx={{
+          px: { xs: 2, sm: 2.5 },
+          py: { xs: 2, sm: 2.5 },
+          display: 'flex',
+          justifyContent: 'flex-end',
+          borderTop: `1px solid ${isDark ? '#d1d5db' : '#e5e7eb'}`,
+          bgcolor: '#f8fafc',
+          borderRadius: { xs: 0, sm: '0 0 1rem 1rem' }
+        }}>
+          <Button
+            onClick={handleCloseDetails}
+            variant="contained"
+            endIcon={<CloseIcon />}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.875rem',
+              borderRadius: 2.5,
+              px: 3.5,
+              py: 1.2,
+              bgcolor: '#1d4ed8',
+              color: '#fff',
+              boxShadow: '0 4px 12px rgba(29,78,216,0.3)',
+              '&:hover': {
+                bgcolor: '#1e40af',
+                boxShadow: '0 6px 16px rgba(29,78,216,0.4)'
+              }
+            }}
+          >
+            Close
+          </Button>
+        </Box>
+      </Dialog>
 
       {/* Delete Dialog */}
       <Dialog open={openDelete} onClose={() => setOpenDelete(false)} maxWidth="xs" fullWidth>

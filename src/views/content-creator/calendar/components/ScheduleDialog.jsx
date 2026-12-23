@@ -160,10 +160,10 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
       bgcolor: isDark ? 'rgba(15,23,42,0.4)' : 'rgba(255,255,255,0.6)',
       backdropFilter: 'blur(12px)',
       transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-      '& fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.12)', borderWidth: '1.5px' },
-      '&:hover fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(59,130,246,0.3)' },
-      '&.Mui-focused fieldset': { borderColor: '#3b82f6', borderWidth: '2px' },
-      '&.Mui-focused': { boxShadow: '0 0 0 4px rgba(59,130,246,0.1)' }
+      '& fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(30,66,180,0.12)', borderWidth: '1.5px' },
+      '&:hover fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(30,66,180,0.3)' },
+      '&.Mui-focused fieldset': { borderColor: '#1E42B4', borderWidth: '2px' },
+      '&.Mui-focused': { boxShadow: '0 0 0 4px rgba(30,66,180,0.1)' }
     },
     '& .MuiInputLabel-root': { fontSize: '0.9rem', fontWeight: 600, color: isDark ? '#94a3b8' : '#64748b' },
     '& .MuiInputBase-input': { fontSize: '0.9rem', py: 1.75, color: isDark ? '#e2e8f0' : '#1e293b' }
@@ -185,10 +185,10 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
           flexDirection: 'column',
           overflow: 'hidden',
           bgcolor: isDark ? '#0f172a' : '#ffffff',
-          border: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(59,130,246,0.1)'}`,
+          border: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(30,66,180,0.1)'}`,
           boxShadow: isDark
             ? '0 40px 80px -20px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.03) inset'
-            : '0 40px 80px -20px rgba(30,58,138,0.2), 0 0 0 1px rgba(59,130,246,0.05) inset'
+            : '0 40px 80px -20px rgba(30,58,138,0.2), 0 0 0 1px rgba(30,66,180,0.05) inset'
         }
       }}
     >
@@ -200,9 +200,9 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
           alignItems: 'center',
           justifyContent: 'space-between',
           background: isDark
-            ? 'linear-gradient(180deg, rgba(59,130,246,0.06) 0%, transparent 100%)'
-            : 'linear-gradient(180deg, rgba(59,130,246,0.03) 0%, transparent 100%)',
-          borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.04)' : 'rgba(59,130,246,0.06)'}`
+            ? 'linear-gradient(180deg, rgba(30,66,180,0.06) 0%, transparent 100%)'
+            : 'linear-gradient(180deg, rgba(30,66,180,0.03) 0%, transparent 100%)',
+          borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.04)' : 'rgba(30,66,180,0.06)'}`
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -211,11 +211,11 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
               width: 44,
               height: 44,
               borderRadius: '14px',
-              background: 'linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)',
+              background: 'linear-gradient(135deg, #1E42B4 0%, #163590 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 8px 24px -6px rgba(59,130,246,0.4)'
+              boxShadow: '0 8px 24px -6px rgba(30,66,180,0.4)'
             }}
           >
             <Schedule sx={{ fontSize: 22, color: '#fff' }} />
@@ -280,14 +280,14 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
             overflow: 'hidden',
             p: { xs: 3, sm: 4 },
             '&:hover': {
-              borderColor: selectedFile ? '#10b981' : '#3b82f6',
+              borderColor: selectedFile ? '#10b981' : '#1E42B4',
               bgcolor: selectedFile
                 ? isDark
                   ? 'rgba(16,185,129,0.06)'
                   : 'rgba(16,185,129,0.03)'
                 : isDark
-                  ? 'rgba(59,130,246,0.04)'
-                  : 'rgba(59,130,246,0.03)',
+                  ? 'rgba(30,66,180,0.04)'
+                  : 'rgba(30,66,180,0.03)',
               transform: 'translateY(-2px)',
               boxShadow: '0 8px 32px -8px rgba(0,0,0,0.1)'
             }
@@ -341,7 +341,7 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
                   width: 56,
                   height: 56,
                   borderRadius: '16px',
-                  bgcolor: isDark ? 'rgba(59,130,246,0.06)' : 'rgba(59,130,246,0.04)',
+                  bgcolor: isDark ? 'rgba(30,66,180,0.06)' : 'rgba(30,66,180,0.04)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -404,23 +404,23 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
                         borderRadius: '14px',
                         cursor: 'pointer',
                         border: '1.5px solid',
-                        borderColor: isSelected ? '#3b82f6' : isDark ? 'rgba(255,255,255,0.06)' : 'rgba(100,116,139,0.1)',
-                        bgcolor: isSelected ? (isDark ? 'rgba(59,130,246,0.12)' : 'rgba(59,130,246,0.06)') : 'transparent',
+                        borderColor: isSelected ? '#1E42B4' : isDark ? 'rgba(255,255,255,0.06)' : 'rgba(100,116,139,0.1)',
+                        bgcolor: isSelected ? (isDark ? 'rgba(30,66,180,0.12)' : 'rgba(30,66,180,0.06)') : 'transparent',
                         transition: 'all 0.25s',
                         position: 'relative',
                         '&:hover': {
-                          borderColor: isSelected ? '#3b82f6' : isDark ? 'rgba(255,255,255,0.12)' : 'rgba(59,130,246,0.2)',
+                          borderColor: isSelected ? '#1E42B4' : isDark ? 'rgba(255,255,255,0.12)' : 'rgba(30,66,180,0.2)',
                           bgcolor: isSelected
                             ? isDark
-                              ? 'rgba(59,130,246,0.15)'
-                              : 'rgba(59,130,246,0.08)'
+                              ? 'rgba(30,66,180,0.15)'
+                              : 'rgba(30,66,180,0.08)'
                             : isDark
                               ? 'rgba(255,255,255,0.03)'
-                              : 'rgba(59,130,246,0.03)'
+                              : 'rgba(30,66,180,0.03)'
                         }
                       }}
                     >
-                      <p.icon size={22} style={{ color: isSelected ? '#3b82f6' : isDark ? '#64748b' : '#94a3b8' }} />
+                      <p.icon size={22} style={{ color: isSelected ? '#1E42B4' : isDark ? '#64748b' : '#94a3b8' }} />
                       {isSelected && (
                         <Box
                           sx={{
@@ -430,11 +430,11 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
                             width: 14,
                             height: 14,
                             borderRadius: '50%',
-                            bgcolor: '#3b82f6',
+                            bgcolor: '#1E42B4',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            boxShadow: '0 2px 6px rgba(59,130,246,0.4)'
+                            boxShadow: '0 2px 6px rgba(30,66,180,0.4)'
                           }}
                         >
                           <CheckCircleOutline sx={{ fontSize: 9, color: '#fff' }} />
@@ -493,10 +493,10 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
                       bgcolor: isDark ? 'rgba(15,23,42,0.4)' : 'rgba(255,255,255,0.6)',
                       backdropFilter: 'blur(12px)',
                       transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                      '& fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(59,130,246,0.12)', borderWidth: '1.5px' },
-                      '&:hover fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(59,130,246,0.3)' },
-                      '&.Mui-focused fieldset': { borderColor: '#3b82f6', borderWidth: '2px' },
-                      '&.Mui-focused': { boxShadow: '0 0 0 4px rgba(59,130,246,0.1)' }
+                      '& fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(30,66,180,0.12)', borderWidth: '1.5px' },
+                      '&:hover fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(30,66,180,0.3)' },
+                      '&.Mui-focused fieldset': { borderColor: '#1E42B4', borderWidth: '2px' },
+                      '&.Mui-focused': { boxShadow: '0 0 0 4px rgba(30,66,180,0.1)' }
                     },
                     '& .MuiInputLabel-root': { fontSize: '0.9rem', fontWeight: 600, color: isDark ? '#94a3b8' : '#64748b' },
                     '& .MuiInputBase-input': { fontSize: '0.9rem', py: 1.75, color: isDark ? '#e2e8f0' : '#1e293b' }
@@ -509,18 +509,18 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
                       textTransform: 'none',
                       fontWeight: 600,
                       '&.MuiButton-contained': {
-                        background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-                        boxShadow: '0 4px 14px -3px rgba(59,130,246,0.4)',
-                        '&:hover': { boxShadow: '0 6px 20px -3px rgba(59,130,246,0.5)' }
+                        background: 'linear-gradient(135deg, #1E42B4 0%, #163590 100%)',
+                        boxShadow: '0 4px 14px -3px rgba(30,66,180,0.4)',
+                        '&:hover': { boxShadow: '0 6px 20px -3px rgba(30,66,180,0.5)' }
                       }
                     },
                     '& .MuiPickersDay-root.Mui-selected': {
-                      bgcolor: '#3b82f6',
+                      bgcolor: '#1E42B4',
                       color: '#fff',
-                      '&:hover': { bgcolor: '#2563eb' }
+                      '&:hover': { bgcolor: '#163590' }
                     },
-                    '& .MuiClockPointer-root': { bgcolor: '#3b82f6' },
-                    '& .MuiClockPointer-thumb': { borderColor: '#3b82f6', bgcolor: '#fff' }
+                    '& .MuiClockPointer-root': { bgcolor: '#1E42B4' },
+                    '& .MuiClockPointer-thumb': { borderColor: '#1E42B4', bgcolor: '#fff' }
                   }
                 }
               }}
@@ -530,8 +530,8 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
           </LocalizationProvider>
           {selectedDateTime && (
             <Box sx={{ mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <AccessTimeOutlined sx={{ fontSize: 16, color: '#3b82f6' }} />
-              <Typography sx={{ fontSize: '0.8rem', color: '#3b82f6', fontWeight: 600 }}>
+              <AccessTimeOutlined sx={{ fontSize: 16, color: '#1E42B4' }} />
+              <Typography sx={{ fontSize: '0.8rem', color: '#1E42B4', fontWeight: 600 }}>
                 {dayjs(selectedDateTime).format('dddd, MMMM D, YYYY [at] h:mm A')}
               </Typography>
             </Box>
@@ -544,13 +544,13 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
             sx={{
               p: 2.5,
               borderRadius: '18px',
-              bgcolor: isDark ? 'rgba(59,130,246,0.06)' : 'rgba(59,130,246,0.03)',
+              bgcolor: isDark ? 'rgba(30,66,180,0.06)' : 'rgba(30,66,180,0.03)',
               border: '1px solid',
-              borderColor: isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.08)'
+              borderColor: isDark ? 'rgba(30,66,180,0.1)' : 'rgba(30,66,180,0.08)'
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
-              <CircularProgress size={18} sx={{ color: '#3b82f6' }} />
+              <CircularProgress size={18} sx={{ color: '#1E42B4' }} />
               <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#e2e8f0' : '#475569' }}>
                 Uploading {uploadProgress}%
               </Typography>
@@ -561,10 +561,10 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
               sx={{
                 height: 6,
                 borderRadius: '10px',
-                bgcolor: isDark ? 'rgba(59,130,246,0.08)' : 'rgba(59,130,246,0.06)',
+                bgcolor: isDark ? 'rgba(30,66,180,0.08)' : 'rgba(30,66,180,0.06)',
                 '& .MuiLinearProgress-bar': {
                   borderRadius: '10px',
-                  background: 'linear-gradient(90deg, #60a5fa, #3b82f6)'
+                  background: 'linear-gradient(90deg, #3B5FDE, #1E42B4)'
                 }
               }}
             />
@@ -580,7 +580,7 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
           justifyContent: 'space-between',
           alignItems: 'center',
           gap: 2,
-          borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.04)' : 'rgba(59,130,246,0.06)'}`,
+          borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.04)' : 'rgba(30,66,180,0.06)'}`,
           bgcolor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(248,250,252,0.5)'
         }}
       >
@@ -611,11 +611,11 @@ export default function ScheduleDialog({ open, onClose, onSave }) {
             py: 1.1,
             fontWeight: 700,
             fontSize: '0.9rem',
-            background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-            boxShadow: '0 8px 24px -6px rgba(59,130,246,0.4)',
+            background: 'linear-gradient(135deg, #1E42B4 0%, #163590 100%)',
+            boxShadow: '0 8px 24px -6px rgba(30,66,180,0.4)',
             '&:hover': {
-              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-              boxShadow: '0 12px 32px -6px rgba(59,130,246,0.5)',
+              background: 'linear-gradient(135deg, #163590 0%, #0F2870 100%)',
+              boxShadow: '0 12px 32px -6px rgba(30,66,180,0.5)',
               transform: 'translateY(-1px)'
             },
             '&:disabled': {

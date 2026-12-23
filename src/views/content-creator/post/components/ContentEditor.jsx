@@ -81,15 +81,15 @@ export default function ContentEditor({
                 p: 1.5,
                 borderRadius: 2.5,
                 border: '2px solid',
-                borderColor: a ? '#3b82f6' : 'divider',
-                bgcolor: a ? alpha('#3b82f6', 0.06) : isDark ? '#1e293b' : 'white',
+                borderColor: a ? '#1E42B4' : 'divider',
+                bgcolor: a ? alpha('#1E42B4', 0.06) : isDark ? '#1e293b' : 'white',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
-                '&:hover': { borderColor: a ? '#3b82f6' : alpha('#3b82f6', 0.2) }
+                '&:hover': { borderColor: a ? '#1E42B4' : alpha('#1E42B4', 0.2) }
               }}
             >
-              <Icon size={20} style={{ color: a ? '#3b82f6' : isDark ? '#64748b' : '#999' }} />
-              <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', color: a ? '#3b82f6' : 'text.secondary' }}>{t.label}</Typography>
+              <Icon size={20} style={{ color: a ? '#1E42B4' : isDark ? '#64748b' : '#999' }} />
+              <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', color: a ? '#1E42B4' : 'text.secondary' }}>{t.label}</Typography>
             </Box>
           );
         })}
@@ -102,8 +102,8 @@ export default function ContentEditor({
             sx={{
               borderRadius: 2.5,
               border: '2px dashed',
-              borderColor: isDragActive ? '#3b82f6' : fileError ? '#f44336' : 'divider',
-              bgcolor: isDragActive ? alpha('#3b82f6', 0.08) : fileError ? alpha('#f44336', 0.06) : isDark ? '#1e293b' : 'white',
+              borderColor: isDragActive ? '#1E42B4' : fileError ? '#f44336' : 'divider',
+              bgcolor: isDragActive ? alpha('#1E42B4', 0.08) : fileError ? alpha('#f44336', 0.06) : isDark ? '#1e293b' : 'white',
               cursor: 'pointer',
               p: 3,
               textAlign: 'center',

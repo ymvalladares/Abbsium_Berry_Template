@@ -11,11 +11,11 @@ export default function EventPill({ event, onClick, compact }) {
   const Icon = event.platformIcon || IconPhoto;
 
   const bgColor = isScheduled
-    ? (isDark ? alpha('#3b82f6', 0.15) : alpha('#3b82f6', 0.08))
+    ? (isDark ? alpha('#1E42B4', 0.15) : alpha('#1E42B4', 0.08))
     : (isDark ? alpha(platformColor, 0.12) : alpha(platformColor, 0.06));
 
   const textColor = isScheduled
-    ? (isDark ? '#93c5fd' : '#3b82f6')
+    ? (isDark ? '#3B5FDE' : '#1E42B4')
     : (isDark ? platformColor : platformColor);
 
   return (
@@ -95,7 +95,7 @@ export default function EventPill({ event, onClick, compact }) {
             width: 5,
             height: 5,
             borderRadius: '50%',
-            bgcolor: '#3b82f6',
+            bgcolor: '#1E42B4',
             flexShrink: 0,
             animation: 'pulse 2s infinite',
           }} />

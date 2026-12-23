@@ -108,7 +108,7 @@ export default function MiniCalendar({ year, month, onSelectDay, events, today }
                 borderRadius: '6px',
                 transition: 'all 0.15s ease',
                 '&:hover': d ? {
-                  bgcolor: isDark ? alpha('#3b82f6', 0.15) : alpha('#3b82f6', 0.08),
+                  bgcolor: isDark ? alpha('#1E42B4', 0.15) : alpha('#1E42B4', 0.08),
                 } : {},
               }}
             >
@@ -149,7 +149,7 @@ export default function MiniCalendar({ year, month, onSelectDay, events, today }
                             width: 4,
                             height: 4,
                             borderRadius: '50%',
-                            bgcolor: ev.isHistory ? platformColor : '#3b82f6',
+                            bgcolor: ev.isHistory ? platformColor : '#1E42B4',
                           }} />
                         );
                       })}

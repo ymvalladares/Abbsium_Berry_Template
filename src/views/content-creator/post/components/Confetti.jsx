@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Box } from '@mui/material';
 
-const CONFETTI_COLORS = ['#3b82f6', '#E4405F', '#1877F2', '#FF9800', '#4CAF50', '#FF0000', '#2563eb', '#FCAF45'];
+const CONFETTI_COLORS = ['#1E42B4', '#E4405F', '#1877F2', '#FF9800', '#4CAF50', '#FF0000', '#163590', '#FCAF45'];
 
 const CONFETTI_STYLES = `
   @keyframes confettiFall {

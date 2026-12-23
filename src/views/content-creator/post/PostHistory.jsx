@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Box, Typography, Stack, Chip, IconButton, Tooltip, Skeleton, Divider } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { alpha, useColorScheme } from '@mui/material/styles';
 import {
   IconBrandFacebook,
   IconBrandInstagram,
@@ -73,7 +73,7 @@ const getDateGroupLabel = (dateString) => {
   return date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
 };
 
-const PostCard = ({ item }) => {
+const PostCard = ({ item, isDark }) => {
   const PlatformIcon = PLATFORM_ICONS[item.platform] || IconExternalLink;
   const platformColor = PLATFORM_COLORS[item.platform] || '#999';
 
@@ -82,7 +82,7 @@ const PostCard = ({ item }) => {
       sx={{
         p: 1.5,
         borderRadius: 2,
-        bgcolor: 'white',
+        bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'white',
         border: '1px solid',
         borderColor: 'divider',
         transition: 'all 0.15s ease',
@@ -150,7 +150,7 @@ const PostCard = ({ item }) => {
   );
 };
 
-const ScheduledCard = ({ item, onCancel }) => {
+const ScheduledCard = ({ item, onCancel, isDark }) => {
   const platforms = JSON.parse(item.platforms || '[]');
   const scheduledDate = new Date(item.scheduledFor);
   const isPast = scheduledDate < new Date();
@@ -160,7 +160,7 @@ const ScheduledCard = ({ item, onCancel }) => {
       sx={{
         p: 1.5,
         borderRadius: 2,
-        bgcolor: 'white',
+        bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'white',
         border: '1px solid',
         borderColor: isPast ? alpha('#FF9800', 0.3) : 'divider',
         transition: 'all 0.15s ease',
@@ -232,6 +232,8 @@ const ScheduledCard = ({ item, onCancel }) => {
 };
 
 export default function PostHistory() {
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === 'dark';
   const [history, setHistory] = useState([]);
   const [scheduled, setScheduled] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -305,7 +307,7 @@ export default function PostHistory() {
     return (
       <Box sx={{ py: 3, display: 'flex', justifyContent: 'center' }}>
         <Box sx={{ width: '100%' }}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
             {Array.from({ length: 12 }).map((_, i) => (
               <Skeleton key={i} variant="rounded" height={80} sx={{ borderRadius: 2 }} />
             ))}
@@ -316,14 +318,14 @@ export default function PostHistory() {
   }
 
   return (
-    <Box sx={{ py: 3 }}>
+    <Box sx={{ py: 3, overflowX: 'hidden' }}>
         {/* Header */}
-        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
-            <IconCalendarEvent size={22} style={{ color: '#5E35B1' }} />
-            <Box>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.25rem', lineHeight: 1.2 }}>Publish History</Typography>
-              <Typography sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2, gap: 1, flexWrap: 'wrap' }}>
+          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ minWidth: 0 }}>
+            <IconCalendarEvent size={22} style={{ color: '#5E35B1', flexShrink: 0 }} />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.25rem' }, lineHeight: 1.2 }}>Publish History</Typography>
+              <Typography sx={{ color: 'text.secondary', fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>
                 {total} total · {successCount} published · {failCount} failed
               </Typography>
             </Box>
@@ -375,7 +377,7 @@ export default function PostHistory() {
 
         {tab === 'scheduled' ? (
           scheduled.length === 0 ? (
-            <Box sx={{ p: 5, borderRadius: 3, border: '1px solid', borderColor: 'divider', textAlign: 'center', bgcolor: 'white' }}>
+            <Box sx={{ p: 5, borderRadius: 3, border: '1px solid', borderColor: 'divider', textAlign: 'center', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'white' }}>
               <Box sx={{ width: 56, height: 56, borderRadius: '50%', bgcolor: alpha('#5E35B1', 0.06), display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 1.5 }}>
                 <IconClock size={24} style={{ color: '#5E35B1' }} />
               </Box>
@@ -383,14 +385,14 @@ export default function PostHistory() {
               <Typography sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>Posts you schedule will appear here</Typography>
             </Box>
           ) : (
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.25 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.25 }}>
               {scheduled.map((item) => (
-                <ScheduledCard key={item.id} item={item} onCancel={handleCancelScheduled} />
+                <ScheduledCard key={item.id} item={item} onCancel={handleCancelScheduled} isDark={isDark} />
               ))}
             </Box>
           )
         ) : history.length === 0 ? (
-          <Box sx={{ p: 5, borderRadius: 3, border: '1px solid', borderColor: 'divider', textAlign: 'center', bgcolor: 'white' }}>
+          <Box sx={{ p: 5, borderRadius: 3, border: '1px solid', borderColor: 'divider', textAlign: 'center', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'white' }}>
             <Box sx={{ width: 56, height: 56, borderRadius: '50%', bgcolor: alpha('#5E35B1', 0.06), display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 1.5 }}>
               <IconExternalLink size={24} style={{ color: '#5E35B1' }} />
             </Box>
@@ -417,12 +419,12 @@ export default function PostHistory() {
                 <Box
                   sx={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
                     gap: 1.25
                   }}
                 >
                   {group.items.map((item) => (
-                    <PostCard key={item.id} item={item} />
+                    <PostCard key={item.id} item={item} isDark={isDark} />
                   ))}
                 </Box>
               </Box>
@@ -442,26 +444,26 @@ export default function PostHistory() {
                     const pageNum = i;
                     const isActive = pageNum === page;
                     return (
-                      <Box
-                        key={i}
-                        onClick={() => setPage(pageNum)}
-                        sx={{
-                          width: 28,
-                          height: 28,
-                          borderRadius: 1.5,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '0.7rem',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          bgcolor: isActive ? '#5E35B1' : 'white',
-                          color: isActive ? 'white' : 'text.secondary',
-                          border: '1px solid',
-                          borderColor: isActive ? '#5E35B1' : 'divider',
-                          transition: 'all 0.15s ease'
-                        }}
-                      >
+                        <Box
+                          key={i}
+                          onClick={() => setPage(pageNum)}
+                          sx={{
+                            width: 28,
+                            height: 28,
+                            borderRadius: 1.5,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '0.7rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            bgcolor: isActive ? '#5E35B1' : (isDark ? 'rgba(255,255,255,0.04)' : 'white'),
+                            color: isActive ? 'white' : 'text.secondary',
+                            border: '1px solid',
+                            borderColor: isActive ? '#5E35B1' : 'divider',
+                            transition: 'all 0.15s ease'
+                          }}
+                        >
                         {pageNum + 1}
                       </Box>
                     );

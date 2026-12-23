@@ -1,10 +1,10 @@
 import { Box } from '@mui/material';
 
-export const ACCENT = '#3b82f6';
-export const ACCENT_SOFT = '#60a5fa';
+export const ACCENT = '#1E42B4';
+export const ACCENT_SOFT = '#3B5FDE';
 export const ACCENT_CYAN = '#14b8a6';
 
-export const GRADIENT_MAIN = 'linear-gradient(135deg, #60a5fa 0%, #2563eb 50%, #14b8a6 100%)';
+export const GRADIENT_MAIN = 'linear-gradient(135deg, #3B5FDE 0%, #163590 50%, #14b8a6 100%)';
 export const GRADIENT_WARM = 'linear-gradient(135deg, #fbbf24 0%, #f97316 100%)';
 export const GRADIENT_DANGER = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
 
@@ -18,7 +18,7 @@ export const gradientText = {
   WebkitTextFillColor: 'transparent'
 };
 
-export const glowShadow = (rgb = '59,130,246', opacity = 0.5, size = 16) =>
+export const glowShadow = (rgb = '30,66,180', opacity = 0.5, size = 16) =>
   `0 ${Math.round(size / 2)}px ${size}px -6px rgba(${rgb},${opacity})`;
 
 export const glassCard = (isDark) => ({
@@ -53,13 +53,13 @@ export const glassInput = (isDark) => ({
     transition: 'all 0.25s',
     '& fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(59,130,246,0.18)' },
     '&:hover fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.22)' : 'rgba(59,130,246,0.4)' },
-    '&.Mui-focused fieldset': { borderColor: '#3b82f6', borderWidth: '1.5px' },
+    '&.Mui-focused fieldset': { borderColor: '#1E42B4', borderWidth: '1.5px' },
     '&.Mui-focused': { boxShadow: '0 0 0 4px rgba(59,130,246,0.14)' }
   },
   '& .MuiInputLabel-root': { fontSize: '13px', fontWeight: 600, color: isDark ? '#94a3b8' : '#64748b' }
 });
 
-export const gradientButton = (gradient = GRADIENT_MAIN, glowRgb = '59,130,246') => ({
+export const gradientButton = (gradient = GRADIENT_MAIN, glowRgb = '30,66,180') => ({
   backgroundImage: gradient,
   color: '#fff',
   borderRadius: '12px',
@@ -76,7 +76,7 @@ export const gradientButton = (gradient = GRADIENT_MAIN, glowRgb = '59,130,246')
   '&:active': { transform: 'translateY(0)' }
 });
 
-export const gradientIconBox = (size = 48, radius = '14px', gradient = GRADIENT_MAIN, glowRgb = '59,130,246') => ({
+export const gradientIconBox = (size = 48, radius = '14px', gradient = GRADIENT_MAIN, glowRgb = '30,66,180') => ({
   width: size,
   height: size,
   minWidth: size,
@@ -97,9 +97,9 @@ export const gradientIconBox = (size = 48, radius = '14px', gradient = GRADIENT_
 });
 
 const auroraBlobs = (isDark) => [
-  { color: `rgba(59,130,246,${isDark ? 0.34 : 0.22})`, size: 440, top: '-140px', left: '14%' },
+  { color: `rgba(30,66,180,${isDark ? 0.34 : 0.22})`, size: 440, top: '-140px', left: '14%' },
   { color: `rgba(20,184,166,${isDark ? 0.24 : 0.15})`, size: 400, top: '18%', left: '48%' },
-  { color: `rgba(59,130,246,${isDark ? 0.2 : 0.12})`, size: 360, top: '44%', left: '28%' }
+  { color: `rgba(30,66,180,${isDark ? 0.2 : 0.12})`, size: 360, top: '44%', left: '28%' }
 ];
 
 export const AuroraLayer = ({ isDark }) => (

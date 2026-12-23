@@ -11,7 +11,7 @@ export default function PreviewCard({ title, platforms }) {
       <Box sx={{ height: 3, background: GRADIENT_MAIN }} />
       <Box sx={{ p: '10px 14px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, mb: 0.8 }}>
-          <AutoAwesome sx={{ fontSize: 12, color: '#3b82f6' }} />
+          <AutoAwesome sx={{ fontSize: 12, color: '#1E42B4' }} />
           <Typography sx={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'text.secondary' }}>Preview</Typography>
         </Box>
         {title && <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, mb: 0.8 }}>{title}</Typography>}

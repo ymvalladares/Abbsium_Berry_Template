@@ -188,7 +188,7 @@ export default function Calendar() {
       time: data.time,
       platforms: data.platforms,
       platformIcon: plat?.icon || IconSend,
-      platformColor: plat?.color || '#3b82f6',
+      platformColor: plat?.color || '#1E42B4',
       contentType: data.contentType || 'video',
       isShort: data.isShort || false,
       isScheduled: true,
@@ -276,7 +276,7 @@ export default function Calendar() {
             boxShadow: '0 4px 14px rgba(59,130,246,0.35)',
             alignSelf: { xs: 'flex-end', sm: 'auto' },
             '&:hover': {
-              background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
+              background: 'linear-gradient(135deg, #1E42B4, #163590)',
               boxShadow: '0 6px 20px rgba(59,130,246,0.45)',
             },
           }}
@@ -356,9 +356,9 @@ export default function Calendar() {
                   borderColor: isDark ? alpha('#fff', 0.15) : alpha('#000', 0.12),
                   color: 'text.primary',
                   '&:hover': {
-                    borderColor: '#3b82f6',
-                    color: isDark ? '#93c5fd' : '#3b82f6',
-                    bgcolor: isDark ? alpha('#3b82f6', 0.1) : alpha('#3b82f6', 0.04),
+                    borderColor: '#1E42B4',
+                    color: isDark ? '#3B5FDE' : '#1E42B4',
+                    bgcolor: isDark ? alpha('#1E42B4', 0.1) : alpha('#1E42B4', 0.04),
                   },
                 }}
               >
@@ -438,7 +438,7 @@ export default function Calendar() {
             {cells.map(({ day, other }, idx) => (
               <Box key={idx} sx={{
                 border: '1px solid',
-                borderColor: isDark ? alpha('#fff', 0.06) : alpha('#3b82f6', 0.14),
+                borderColor: isDark ? alpha('#fff', 0.06) : alpha('#1E42B4', 0.14),
                 borderRadius: { xs: 1.5, sm: 3 },
                 overflow: 'hidden',
               }}>
@@ -486,17 +486,17 @@ export default function Calendar() {
               {detailEvent?.platformIcon && (
                 <Box sx={{
                   width: 44, height: 44, borderRadius: '12px',
-                  bgcolor: alpha(detailEvent.platformColor || '#3b82f6', isDark ? 0.2 : 0.1),
+                  bgcolor: alpha(detailEvent.platformColor || '#1E42B4', isDark ? 0.2 : 0.1),
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <detailEvent.platformIcon size={22} style={{ color: detailEvent.platformColor || '#3b82f6' }} />
+                  <detailEvent.platformIcon size={22} style={{ color: detailEvent.platformColor || '#1E42B4' }} />
                 </Box>
               )}
               <Box>
                 <Typography sx={{
                   fontWeight: 700,
                   fontSize: '0.85rem',
-                  color: detailEvent?.platformColor || '#3b82f6',
+                  color: detailEvent?.platformColor || '#1E42B4',
                 }}>
                   {detailEvent?.title}
                 </Typography>
@@ -519,14 +519,14 @@ export default function Calendar() {
                 mb: 2,
                 ...(isDark
                   ? {
-                    bgcolor: detailEvent.contentType === 'reel' ? alpha('#E4405F', 0.15) : alpha('#3b82f6', 0.15),
-                    borderColor: detailEvent.contentType === 'reel' ? '#E4405F' : '#3b82f6',
-                    color: detailEvent.contentType === 'reel' ? '#f06292' : '#93c5fd',
+                    bgcolor: detailEvent.contentType === 'reel' ? alpha('#E4405F', 0.15) : alpha('#1E42B4', 0.15),
+                    borderColor: detailEvent.contentType === 'reel' ? '#E4405F' : '#1E42B4',
+                    color: detailEvent.contentType === 'reel' ? '#f06292' : '#3B5FDE',
                     fontWeight: 600,
                   }
                   : {
-                    bgcolor: detailEvent.contentType === 'reel' ? alpha('#E4405F', 0.1) : alpha('#3b82f6', 0.08),
-                    color: detailEvent.contentType === 'reel' ? '#E4405F' : '#3b82f6',
+                    bgcolor: detailEvent.contentType === 'reel' ? alpha('#E4405F', 0.1) : alpha('#1E42B4', 0.08),
+                    color: detailEvent.contentType === 'reel' ? '#E4405F' : '#1E42B4',
                   })
               }}
             />
@@ -644,7 +644,7 @@ export default function Calendar() {
                     cursor: 'pointer',
                     transition: 'all 0.15s',
                     '&:hover': {
-                      borderColor: ev.isScheduled ? '#FF9800' : (ev.platformColor || '#3b82f6'),
+                      borderColor: ev.isScheduled ? '#FF9800' : (ev.platformColor || '#1E42B4'),
                       bgcolor: isDark ? alpha('#fff', 0.06) : '#dbeafe',
                     }
                   }}
@@ -652,13 +652,13 @@ export default function Calendar() {
                   <Stack direction="row" alignItems="center" spacing={1.5}>
                     <Box sx={{
                       width: 42, height: 42, borderRadius: 2, flexShrink: 0,
-                      bgcolor: ev.isScheduled ? alpha('#FF9800', 0.1) : alpha(ev.platformColor || '#3b82f6', 0.1),
+                      bgcolor: ev.isScheduled ? alpha('#FF9800', 0.1) : alpha(ev.platformColor || '#1E42B4', 0.1),
                       display: 'flex', alignItems: 'center', justifyContent: 'center'
                     }}>
                       {ev.isScheduled ? (
                         <AccessTime size={22} style={{ color: '#FF9800' }} />
                       ) : (
-                        <PlatIcon size={22} style={{ color: ev.platformColor || '#3b82f6' }} />
+                        <PlatIcon size={22} style={{ color: ev.platformColor || '#1E42B4' }} />
                       )}
                     </Box>
                     <Box sx={{ flex: 1, minWidth: 0 }}>

@@ -49,7 +49,7 @@ export default function PlatformSelector({
         <Button
           size="small"
           onClick={onSelectAll}
-          sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', color: '#3b82f6', px: 1 }}
+          sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', color: '#1E42B4', px: 1 }}
         >
           Select all
         </Button>
@@ -151,7 +151,7 @@ export default function PlatformSelector({
           }}
         >
           <Box sx={{ px: 2.5, py: 1.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1 }}>
-            <IconSend size={16} style={{ color: '#3b82f6' }} />
+            <IconSend size={16} style={{ color: '#1E42B4' }} />
             <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>
               {platforms.length} {platforms.length === 1 ? 'platform' : 'platforms'} selected
             </Typography>
@@ -214,7 +214,7 @@ export default function PlatformSelector({
 
       {loadingPages && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
-          <CircularProgress size={20} sx={{ color: '#3b82f6' }} />
+          <CircularProgress size={20} sx={{ color: '#1E42B4' }} />
         </Box>
       )}
     </Stack>

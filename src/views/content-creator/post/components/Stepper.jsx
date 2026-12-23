@@ -34,7 +34,7 @@ export default function Stepper({ step }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  bgcolor: isActive ? '#3b82f6' : isCompleted ? '#4CAF50' : isDark ? '#374151' : '#e5e7eb',
+                  bgcolor: isActive ? '#1E42B4' : isCompleted ? '#4CAF50' : isDark ? '#374151' : '#e5e7eb',
                   color: '#fff',
                   fontSize: '0.7rem',
                   fontWeight: 700,
@@ -49,7 +49,8 @@ export default function Stepper({ step }) {
                   fontWeight: isActive ? 700 : 500,
                   fontSize: '0.75rem',
                   color: isActive ? 'text.primary' : isCompleted ? 'text.primary' : 'text.secondary',
-                  whiteSpace: 'nowrap'
+                  whiteSpace: 'nowrap',
+                  display: { xs: 'none', sm: 'block' }
                 }}
               >
                 {label}

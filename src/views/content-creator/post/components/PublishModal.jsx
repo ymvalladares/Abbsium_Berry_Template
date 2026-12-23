@@ -122,12 +122,12 @@ export default function PublishModal({
             <Box sx={{ mb: 2.5, position: 'relative', width: 88, height: 88, mx: 'auto' }}>
               <Box sx={{
                 position: 'absolute', inset: 0, borderRadius: '50%',
-                border: '3px solid', borderColor: alpha('#3b82f6', 0.15),
+                border: '3px solid', borderColor: alpha('#1E42B4', 0.15),
                 animation: 'pulse 2s ease-in-out infinite'
               }} />
               <Box sx={{
                 position: 'absolute', inset: 8, borderRadius: '50%',
-                border: '3px solid', borderColor: alpha('#3b82f6', 0.25),
+                border: '3px solid', borderColor: alpha('#1E42B4', 0.25),
                 animation: 'pulse 2s ease-in-out infinite 0.3s'
               }} />
               <Box sx={{
@@ -159,7 +159,7 @@ export default function PublishModal({
 
           <Typography sx={{
             fontWeight: 800, fontSize: { xs: '1.3rem', sm: '1.5rem' }, mb: 0.5,
-            color: posting ? '#3b82f6'
+            color: posting ? '#1E42B4'
               : showSuccess ? '#4CAF50'
               : '#FF9800'
           }}>
@@ -177,7 +177,7 @@ export default function PublishModal({
             <Box sx={{ mb: 3, px: { xs: 1, sm: 2 } }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>Progress</Typography>
-                <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: '#3b82f6' }}>
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: '#1E42B4' }}>
                   {completedPlatforms}/{totalPlatforms}
                 </Typography>
               </Box>
@@ -208,7 +208,7 @@ export default function PublishModal({
                       borderRadius: 3,
                       bgcolor: ok ? alpha('#4CAF50', 0.06) : err ? alpha('#f44336', 0.06) : isDark ? 'rgba(255,255,255,0.04)' : 'rgba(59,130,246,0.04)',
                       border: '1px solid',
-                      borderColor: ok ? alpha('#4CAF50', 0.2) : err ? alpha('#f44336', 0.2) : alpha('#3b82f6', 0.12),
+                      borderColor: ok ? alpha('#4CAF50', 0.2) : err ? alpha('#f44336', 0.2) : alpha('#1E42B4', 0.12),
                       transition: 'all 0.3s ease',
                       animation: ok ? 'slideIn 0.4s ease' : 'none'
                     }}
@@ -273,9 +273,9 @@ export default function PublishModal({
 
                       <Box sx={{
                         px: 1, py: 0.5, borderRadius: 2,
-                        bgcolor: ok ? alpha('#4CAF50', 0.12) : err ? alpha('#f44336', 0.12) : alpha('#3b82f6', 0.1),
+                        bgcolor: ok ? alpha('#4CAF50', 0.12) : err ? alpha('#f44336', 0.12) : alpha('#1E42B4', 0.1),
                         fontSize: '0.65rem', fontWeight: 700,
-                        color: ok ? '#4CAF50' : err ? '#f44336' : '#3b82f6',
+                        color: ok ? '#4CAF50' : err ? '#f44336' : '#1E42B4',
                         flexShrink: 0
                       }}>
                         {ok ? 'Done' : err ? 'Error' : '...'}

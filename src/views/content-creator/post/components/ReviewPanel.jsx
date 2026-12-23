@@ -144,13 +144,13 @@ export default function ReviewPanel({
                       width: 64,
                       height: 64,
                       borderRadius: '16px',
-                      bgcolor: alpha('#3b82f6', 0.12),
+                      bgcolor: alpha('#1E42B4', 0.12),
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center'
                     }}
                   >
-                    <IconVideo size={32} style={{ color: '#3b82f6' }} />
+                    <IconVideo size={32} style={{ color: '#1E42B4' }} />
                   </Box>
                   <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', px: 3, textAlign: 'center', fontWeight: 500 }}>
                     {file.name}
@@ -227,13 +227,13 @@ export default function ReviewPanel({
                   width: 20,
                   height: 20,
                   borderRadius: '6px',
-                  bgcolor: alpha('#3b82f6', 0.1),
+                  bgcolor: alpha('#1E42B4', 0.1),
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}
               >
-                <IconSend size={13} style={{ color: '#3b82f6' }} />
+                <IconSend size={13} style={{ color: '#1E42B4' }} />
               </Box>
               <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 600 }}>Share</Typography>
             </Box>
@@ -267,12 +267,12 @@ export default function ReviewPanel({
                   px: 1.5,
                   py: 0.6,
                   borderRadius: '12px',
-                  bgcolor: alpha('#3b82f6', 0.1),
-                  color: '#3b82f6',
+                  bgcolor: alpha('#1E42B4', 0.1),
+                  color: '#1E42B4',
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   border: '1px solid',
-                  borderColor: alpha('#3b82f6', 0.2)
+                  borderColor: alpha('#1E42B4', 0.2)
                 }}
               >
                 {platforms.length} selected
@@ -367,9 +367,9 @@ export default function ReviewPanel({
                   gap: 1.75,
                   p: 1.75,
                   borderRadius: '16px',
-                  bgcolor: alpha('#3b82f6', 0.06),
+                  bgcolor: alpha('#1E42B4', 0.06),
                   border: '1.5px solid',
-                  borderColor: alpha('#3b82f6', 0.15)
+                  borderColor: alpha('#1E42B4', 0.15)
                 }}
               >
                 {(() => {
@@ -382,14 +382,14 @@ export default function ReviewPanel({
                           width: 44,
                           height: 44,
                           borderRadius: '12px',
-                          bgcolor: alpha('#3b82f6', 0.12),
+                          bgcolor: alpha('#1E42B4', 0.12),
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           boxShadow: glowShadow('59,130,246', 0.15, 10)
                         }}
                       >
-                        <TIcon size={22} style={{ color: '#3b82f6' }} />
+                        <TIcon size={22} style={{ color: '#1E42B4' }} />
                       </Box>
                       <Box>
                         <Typography sx={{ fontWeight: 800, fontSize: '0.95rem' }}>{t.label}</Typography>
@@ -466,15 +466,15 @@ export default function ReviewPanel({
                       fontWeight: 700,
                       fontSize: '0.8rem',
                       borderRadius: '14px',
-                      bgcolor: scheduleType === 'scheduled' ? '#3b82f6' : 'transparent',
+                      bgcolor: scheduleType === 'scheduled' ? '#1E42B4' : 'transparent',
                       color: scheduleType === 'scheduled' ? '#fff' : 'text.primary',
                       borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(59,130,246,0.2)',
                       py: 1.25,
                       boxShadow: scheduleType === 'scheduled' ? glowShadow('59,130,246', 0.4, 14) : 'none',
                       transition: 'all 0.25s',
                       '&:hover': {
-                        bgcolor: scheduleType === 'scheduled' ? '#2563eb' : alpha('#3b82f6', 0.06),
-                        borderColor: '#3b82f6',
+                        bgcolor: scheduleType === 'scheduled' ? '#163590' : alpha('#1E42B4', 0.06),
+                        borderColor: '#1E42B4',
                         boxShadow: scheduleType === 'scheduled' ? glowShadow('59,130,246', 0.5, 16) : 'none',
                         transform: 'translateY(-1px)'
                       }
@@ -509,7 +509,7 @@ export default function ReviewPanel({
                           transition: 'all 0.25s',
                           '& fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(59,130,246,0.18)' },
                           '&:hover fieldset': { borderColor: isDark ? 'rgba(255,255,255,0.22)' : 'rgba(59,130,246,0.4)' },
-                          '&.Mui-focused fieldset': { borderColor: '#3b82f6', borderWidth: '1.5px' },
+                          '&.Mui-focused fieldset': { borderColor: '#1E42B4', borderWidth: '1.5px' },
                           '&.Mui-focused': { boxShadow: '0 0 0 4px rgba(59,130,246,0.14)' }
                         },
                         '& .MuiInputBase-input': {
@@ -533,13 +533,13 @@ export default function ReviewPanel({
                           gap: 1.25,
                           p: 1.5,
                           borderRadius: '14px',
-                          bgcolor: alpha('#3b82f6', 0.08),
+                          bgcolor: alpha('#1E42B4', 0.08),
                           border: '1.5px solid',
-                          borderColor: alpha('#3b82f6', 0.2)
+                          borderColor: alpha('#1E42B4', 0.2)
                         }}
                       >
-                        <IconCalendar size={20} style={{ color: '#3b82f6' }} />
-                        <Typography sx={{ fontSize: '0.8rem', color: '#3b82f6', fontWeight: 700 }}>
+                        <IconCalendar size={20} style={{ color: '#1E42B4' }} />
+                        <Typography sx={{ fontSize: '0.8rem', color: '#1E42B4', fontWeight: 700 }}>
                           {new Date(`${scheduledDate}T${scheduledTime}`).toLocaleString(undefined, {
                             weekday: 'short',
                             month: 'short',
@@ -606,18 +606,18 @@ export default function ReviewPanel({
             >
               Content Stats
             </Typography>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(3, 1fr)' }, gap: 1.75 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(3, 1fr)' }, gap: { xs: 1, sm: 1.75 } }}>
               <Box
                 sx={{
                   p: 2,
                   borderRadius: '16px',
                   bgcolor: isDark ? 'rgba(59,130,246,0.08)' : 'rgba(59,130,246,0.04)',
                   border: '1px solid',
-                  borderColor: alpha('#3b82f6', 0.1),
+                  borderColor: alpha('#1E42B4', 0.1),
                   textAlign: 'center'
                 }}
               >
-                <Typography sx={{ fontWeight: 800, fontSize: '1.75rem', color: '#3b82f6', lineHeight: 1 }}>{title?.length || 0}</Typography>
+                <Typography sx={{ fontWeight: 800, fontSize: '1.75rem', color: '#1E42B4', lineHeight: 1 }}>{title?.length || 0}</Typography>
                 <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', mt: 0.75, fontWeight: 600 }}>Title chars</Typography>
               </Box>
               <Box
@@ -626,11 +626,11 @@ export default function ReviewPanel({
                   borderRadius: '16px',
                   bgcolor: isDark ? 'rgba(59,130,246,0.08)' : 'rgba(59,130,246,0.04)',
                   border: '1px solid',
-                  borderColor: alpha('#3b82f6', 0.1),
+                  borderColor: alpha('#1E42B4', 0.1),
                   textAlign: 'center'
                 }}
               >
-                <Typography sx={{ fontWeight: 800, fontSize: '1.75rem', color: '#3b82f6', lineHeight: 1 }}>
+                <Typography sx={{ fontWeight: 800, fontSize: '1.75rem', color: '#1E42B4', lineHeight: 1 }}>
                   {description?.length || 0}
                 </Typography>
                 <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', mt: 0.75, fontWeight: 600 }}>Caption chars</Typography>
@@ -641,11 +641,11 @@ export default function ReviewPanel({
                   borderRadius: '16px',
                   bgcolor: isDark ? 'rgba(59,130,246,0.08)' : 'rgba(59,130,246,0.04)',
                   border: '1px solid',
-                  borderColor: alpha('#3b82f6', 0.1),
+                  borderColor: alpha('#1E42B4', 0.1),
                   textAlign: 'center'
                 }}
               >
-                <Typography sx={{ fontWeight: 800, fontSize: '1.75rem', color: '#3b82f6', lineHeight: 1 }}>
+                <Typography sx={{ fontWeight: 800, fontSize: '1.75rem', color: '#1E42B4', lineHeight: 1 }}>
                   {(description?.match(/#/g) || []).length}
                 </Typography>
                 <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', mt: 0.75, fontWeight: 600 }}>Hashtags</Typography>
