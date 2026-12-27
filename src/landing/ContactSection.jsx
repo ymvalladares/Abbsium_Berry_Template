@@ -57,18 +57,18 @@ const inputStyles = {
     backdropFilter: 'blur(10px)',
     transition: 'all 0.3s ease',
     '& fieldset': { borderColor: 'rgba(0,0,0,0.06)', borderWidth: '1.5px' },
-    '&:hover fieldset': { borderColor: 'rgba(99,102,241,0.3)' },
+    '&:hover fieldset': { borderColor: 'rgba(37,99,235,0.3)' },
     '&.Mui-focused': {
       backgroundColor: '#fff',
-      boxShadow: '0 4px 20px rgba(99,102,241,0.1)',
-      '& fieldset': { borderColor: '#6366f1', borderWidth: '2px' }
+      boxShadow: '0 4px 20px rgba(37,99,235,0.1)',
+      '& fieldset': { borderColor: '#2563eb', borderWidth: '2px' }
     }
   },
   '& .MuiInputLabel-root': {
     fontSize: '0.85rem',
     fontWeight: 600,
     color: '#64748b',
-    '&.Mui-focused': { color: '#6366f1' }
+    '&.Mui-focused': { color: '#2563eb' }
   }
 };
 
@@ -123,7 +123,7 @@ const ContactSection = () => {
           sx={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: 'radial-gradient(rgba(99,102,241,0.08) 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(rgba(37,99,235,0.08) 1px, transparent 1px)',
             backgroundSize: '32px 32px',
             opacity: 0.5
           }}
@@ -146,7 +146,7 @@ const ContactSection = () => {
                 fontFamily: "'Nunito', sans-serif",
                 fontWeight: 700,
                 fontSize: '0.75rem',
-                color: '#6366f1',
+                color: '#2563eb',
                 letterSpacing: '0.15em',
                 textTransform: 'uppercase',
                 mb: 1.5
@@ -171,7 +171,7 @@ const ContactSection = () => {
               <Box
                 component="span"
                 sx={{
-                  background: 'linear-gradient(135deg, #6366f1, #a855f7)',
+                  background: 'linear-gradient(135deg, #2563eb, #60a5fa)',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent'
                 }}
@@ -227,7 +227,7 @@ const ContactSection = () => {
                           width: 44,
                           height: 44,
                           borderRadius: '12px',
-                          bgcolor: 'rgba(99,102,241,0.1)',
+                          bgcolor: 'rgba(37,99,235,0.1)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -235,8 +235,8 @@ const ContactSection = () => {
                           position: 'relative'
                         }}
                       >
-                        <Box sx={{ position: 'absolute', inset: 0, borderRadius: '12px', bgcolor: 'rgba(99,102,241,0.2)', animation: 'pulse-ring 2s infinite' }} />
-                        <EmailIcon sx={{ color: '#6366f1', fontSize: '1.2rem', position: 'relative', zIndex: 1 }} />
+                        <Box sx={{ position: 'absolute', inset: 0, borderRadius: '12px', bgcolor: 'rgba(37,99,235,0.2)', animation: 'pulse-ring 2s infinite' }} />
+                        <EmailIcon sx={{ color: '#2563eb', fontSize: '1.2rem', position: 'relative', zIndex: 1 }} />
                       </Box>
                       <Box>
                         <Typography sx={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', mb: 0.5 }}>
@@ -245,7 +245,7 @@ const ContactSection = () => {
                         <Typography
                           component="a"
                           href="mailto:yordan.j.martinez@gmail.com"
-                          sx={{ fontWeight: 700, color: '#0f172a', textDecoration: 'none', fontSize: '0.95rem', '&:hover': { color: '#6366f1' } }}
+                          sx={{ fontWeight: 700, color: '#0f172a', textDecoration: 'none', fontSize: '0.95rem', '&:hover': { color: '#2563eb' } }}
                         >
                           yordan.j.martinez@gmail.com
                         </Typography>
@@ -258,14 +258,14 @@ const ContactSection = () => {
                           width: 44,
                           height: 44,
                           borderRadius: '12px',
-                          bgcolor: 'rgba(99,102,241,0.1)',
+                          bgcolor: 'rgba(37,99,235,0.1)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           flexShrink: 0
                         }}
                       >
-                        <LocationOnIcon sx={{ color: '#6366f1', fontSize: '1.2rem' }} />
+                        <LocationOnIcon sx={{ color: '#2563eb', fontSize: '1.2rem' }} />
                       </Box>
                       <Box>
                         <Typography sx={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', mb: 0.5 }}>
@@ -283,14 +283,14 @@ const ContactSection = () => {
                           width: 44,
                           height: 44,
                           borderRadius: '12px',
-                          bgcolor: 'rgba(99,102,241,0.1)',
+                          bgcolor: 'rgba(37,99,235,0.1)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           flexShrink: 0
                         }}
                       >
-                        <CalendarTodayIcon sx={{ color: '#6366f1', fontSize: '1.2rem' }} />
+                        <CalendarTodayIcon sx={{ color: '#2563eb', fontSize: '1.2rem' }} />
                       </Box>
                       <Box>
                         <Typography sx={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', mb: 0.5 }}>
@@ -299,7 +299,7 @@ const ContactSection = () => {
                         <Typography
                           component="a"
                           href="#"
-                          sx={{ fontWeight: 700, color: '#6366f1', textDecoration: 'none', fontSize: '0.95rem', '&:hover': { textDecoration: 'underline' } }}
+                          sx={{ fontWeight: 700, color: '#2563eb', textDecoration: 'none', fontSize: '0.95rem', '&:hover': { textDecoration: 'underline' } }}
                         >
                           Book a free call →
                         </Typography>
@@ -340,8 +340,8 @@ const ContactSection = () => {
                     mt: 4,
                     p: 3,
                     borderRadius: '16px',
-                    bgcolor: 'rgba(99,102,241,0.06)',
-                    border: '1px solid rgba(99,102,241,0.1)',
+                    bgcolor: 'rgba(37,99,235,0.06)',
+                    border: '1px solid rgba(37,99,235,0.1)',
                     display: 'flex',
                     justifyContent: 'space-between'
                   }}
@@ -358,7 +358,7 @@ const ContactSection = () => {
                     <Typography sx={{ fontSize: '0.65rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                       Satisfaction
                     </Typography>
-                    <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', color: '#6366f1', letterSpacing: '-0.02em' }}>
+                    <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', color: '#2563eb', letterSpacing: '-0.02em' }}>
                       98%
                     </Typography>
                   </Box>
@@ -441,13 +441,13 @@ const ContactSection = () => {
                         fontWeight: 800,
                         fontSize: '0.9rem',
                         textTransform: 'none',
-                        bgcolor: '#6366f1',
+                        bgcolor: '#2563eb',
                         color: '#fff',
                         animation: 'slideUp 0.5s ease-out 0.3s both',
                         '&:hover': {
-                          bgcolor: '#4f46e5',
+                          bgcolor: '#1d4ed8',
                           transform: 'translateY(-2px)',
-                          boxShadow: '0 8px 25px rgba(99,102,241,0.3)'
+                          boxShadow: '0 8px 25px rgba(37,99,235,0.3)'
                         },
                         transition: 'all 0.3s ease'
                       }}
@@ -595,7 +595,7 @@ const ContactSection = () => {
 
                       {/* Character count */}
                       <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                        <Typography sx={{ fontSize: '0.75rem', color: activeField === 'message' ? '#6366f1' : '#94a3b8', fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: '0.75rem', color: activeField === 'message' ? '#2563eb' : '#94a3b8', fontWeight: 600 }}>
                           {formik.values.message.length} / 500
                         </Typography>
                       </Box>
@@ -612,15 +612,15 @@ const ContactSection = () => {
                           fontWeight: 800,
                           fontSize: '0.95rem',
                           textTransform: 'none',
-                          bgcolor: '#6366f1',
+                          bgcolor: '#2563eb',
                           color: '#fff',
                           '&:hover': {
-                            bgcolor: '#4f46e5',
+                            bgcolor: '#1d4ed8',
                             transform: 'translateY(-2px)',
-                            boxShadow: '0 8px 25px rgba(99,102,241,0.3)'
+                            boxShadow: '0 8px 25px rgba(37,99,235,0.3)'
                           },
                           '&:disabled': {
-                            bgcolor: 'rgba(99,102,241,0.3)',
+                            bgcolor: 'rgba(37,99,235,0.3)',
                             color: 'rgba(255,255,255,0.3)'
                           },
                           transition: 'all 0.3s ease'

@@ -35,7 +35,7 @@ export default function HeroSection() {
         sx={{
           width: '100%',
           minHeight: '100vh',
-          background: 'linear-gradient(135deg, #a855f7 0%, #7c3aed 35%, #6d28d9 60%, #4c1d95 100%)',
+          background: 'linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 35%, #93C5FD 60%, #60A5FA 100%)',
           position: 'relative',
           overflow: 'hidden'
         }}
@@ -223,7 +223,7 @@ export default function HeroSection() {
               >
                 <Button
                   sx={{
-                    background: 'linear-gradient(135deg, #f97316, #ef4444)',
+                    background: 'linear-gradient(135deg, #1e40af, #3b82f6)',
                     color: 'white',
                     fontFamily: "'Nunito', sans-serif",
                     fontWeight: 700,
@@ -232,11 +232,11 @@ export default function HeroSection() {
                     px: 3,
                     py: 1.2,
                     borderRadius: '50px',
-                    boxShadow: '0 6px 20px rgba(249,115,22,0.45)',
+                    boxShadow: '0 6px 20px rgba(30,64,175,0.45)',
                     '&:hover': {
-                      background: 'linear-gradient(135deg, #ef4444, #f97316)',
+                      background: 'linear-gradient(135deg, #1d4ed8, #60a5fa)',
                       transform: 'translateY(-2px)',
-                      boxShadow: '0 10px 28px rgba(249,115,22,0.55)'
+                      boxShadow: '0 10px 28px rgba(30,64,175,0.55)'
                     },
                     transition: 'all 0.25s ease'
                   }}
@@ -245,8 +245,8 @@ export default function HeroSection() {
                 </Button>
                 <Button
                   sx={{
-                    background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
-                    color: 'white',
+                    background: 'rgba(255, 255, 255, 0.9)',
+                    color: '#1e40af',
                     fontFamily: "'Nunito', sans-serif",
                     fontWeight: 700,
                     fontSize: '0.88rem',
@@ -254,11 +254,13 @@ export default function HeroSection() {
                     px: 3,
                     py: 1.2,
                     borderRadius: '50px',
-                    boxShadow: '0 6px 20px rgba(6,182,212,0.4)',
+                    boxShadow: '0 6px 20px rgba(255,255,255,0.3)',
+                    border: '2px solid rgba(30,64,175,0.3)',
                     '&:hover': {
-                      background: 'linear-gradient(135deg, #0891b2, #06b6d4)',
+                      background: 'rgba(255, 255, 255, 1)',
+                      borderColor: '#1e40af',
                       transform: 'translateY(-2px)',
-                      boxShadow: '0 10px 28px rgba(6,182,212,0.5)'
+                      boxShadow: '0 10px 28px rgba(255,255,255,0.4)'
                     },
                     transition: 'all 0.25s ease'
                   }}

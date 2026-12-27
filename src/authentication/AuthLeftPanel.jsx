@@ -30,7 +30,7 @@ const AuthLeftPanel = () => {
             width: 350,
             height: 350,
             borderRadius: '50%',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
+            border: '1px solid rgba(255, 255, 255, 0.5)',
             animation: 'rotate 20s linear infinite',
             '@keyframes rotate': {
               '0%': { transform: 'rotate(0deg)' },
@@ -45,7 +45,7 @@ const AuthLeftPanel = () => {
             width: 300,
             height: 300,
             borderRadius: '50%',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid rgba(255, 255, 255, 0.4)',
             animation: 'rotateReverse 25s linear infinite',
             '@keyframes rotateReverse': {
               '0%': { transform: 'rotate(360deg)' },
@@ -60,7 +60,7 @@ const AuthLeftPanel = () => {
             width: 250,
             height: 250,
             borderRadius: '50%',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            border: '1px solid rgba(255, 255, 255, 0.45)',
             animation: 'rotate 30s linear infinite',
             '@keyframes rotate': {
               '0%': { transform: 'rotate(0deg)' },
@@ -74,15 +74,15 @@ const AuthLeftPanel = () => {
             width: 220,
             height: 220,
             borderRadius: '50%',
-            background: 'rgba(255, 255, 255, 0.15)',
+            background: 'rgba(255, 255, 255, 0.4)',
             backdropFilter: 'blur(20px)',
-            border: '2px solid rgba(255, 255, 255, 0.25)',
+            border: '2px solid rgba(255, 255, 255, 0.7)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             animation: 'pulse 3s ease-in-out infinite',
             '@keyframes pulse': {
-              '0%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,255,255,0.4)' },
+              '0%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,255,255,0.6)' },
               '50%': { transform: 'scale(1.05)', boxShadow: '0 0 0 25px rgba(255,255,255,0)' }
             }
           }}
@@ -92,7 +92,7 @@ const AuthLeftPanel = () => {
               width: '85%',
               height: '85%',
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 100%)',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.15) 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
@@ -115,8 +115,8 @@ const AuthLeftPanel = () => {
               width: `${dot.size}px`,
               height: `${dot.size}px`,
               borderRadius: '50%',
-              background: 'rgba(255, 255, 255, 0.6)',
-              boxShadow: '0 0 10px rgba(255, 255, 255, 0.4)',
+              background: 'rgba(255, 255, 255, 0.9)',
+              boxShadow: '0 0 10px rgba(255, 255, 255, 0.6)',
               animation: `orbit${index} ${20 + index * 5}s linear infinite`,
               animationDelay: `${dot.delay}s`,
               [`@keyframes orbit${index}`]: {
@@ -147,9 +147,9 @@ const AuthLeftPanel = () => {
             width: `${bubble.size}px`,
             height: `${bubble.size}px`,
             borderRadius: '50%',
-            background: 'rgba(255, 255, 255, 0.08)',
+            background: 'rgba(255, 255, 255, 0.3)',
             backdropFilter: 'blur(10px)',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
+            border: '1px solid rgba(255, 255, 255, 0.55)',
             animation: `float${index} 6s ease-in-out infinite`,
             animationDelay: `${bubble.delay}s`,
             top: bubble.top,

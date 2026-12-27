@@ -32,7 +32,7 @@ const Authentication = () => {
       sx={{
         minHeight: '100vh',
         width: '100%',
-        background: 'linear-gradient(135deg, #a855f7 0%, #7c3aed 35%, #6d28d9 60%, #4c1d95 100%)',
+          background: 'linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 35%, #93C5FD 60%, #60A5FA 100%)',
         position: 'relative',
         overflow: 'hidden',
         display: 'flex',
@@ -44,8 +44,8 @@ const Authentication = () => {
           width: '100%',
           height: '100%',
           backgroundImage: `
-            linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)
+            linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)
           `,
           backgroundSize: '50px 50px',
           animation: 'gridMove 20s linear infinite',
@@ -79,9 +79,9 @@ const Authentication = () => {
             width: `${bubble.size}px`,
             height: `${bubble.size}px`,
             borderRadius: '50%',
-            background: 'rgba(255, 255, 255, 0.1)',
+            background: 'rgba(255, 255, 255, 0.25)',
             backdropFilter: 'blur(10px)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
+            border: '1px solid rgba(255, 255, 255, 0.5)',
             animation: `float${index} 6s ease-in-out infinite`,
             animationDelay: `${bubble.delay}s`,
             display: 'block',

@@ -183,7 +183,7 @@ const VerificationCode = ({ email, onResendCode }) => {
 
           <Typography sx={{ color: '#94a3b8', fontSize: '14px', fontWeight: 400, textAlign: 'center', lineHeight: 1.6, mb: 1.5 }}>
             We've sent a 6-digit verification code to{' '}
-            <Box component="span" sx={{ color: '#7c3aed', fontWeight: 600 }}>
+            <Box component="span" sx={{ color: '#2563EB', fontWeight: 600 }}>
               {email}
             </Box>
             . Please enter it below to continue.
@@ -208,7 +208,7 @@ const VerificationCode = ({ email, onResendCode }) => {
                 width: 32,
                 height: 32,
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%)',
+                background: 'linear-gradient(135deg, #93C5FD 0%, #2563EB 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -218,7 +218,7 @@ const VerificationCode = ({ email, onResendCode }) => {
             >
               <Key sx={{ fontSize: 18, color: 'white' }} />
             </Box>
-            <Typography sx={{ fontSize: '13px', color: '#6d28d9', fontWeight: 600, letterSpacing: '0.2px' }}>
+            <Typography sx={{ fontSize: '13px', color: '#1E40AF', fontWeight: 600, letterSpacing: '0.2px' }}>
               Code expires in 10 minutes
             </Typography>
           </Box>
@@ -227,7 +227,7 @@ const VerificationCode = ({ email, onResendCode }) => {
         <Divider sx={{ my: 2.5 }}>
           <Chip
             label="ENTER CODE"
-            sx={{ color: '#7c3aed', backgroundColor: '#fff', px: 2, fontSize: '12px', fontWeight: 600, border: '1.5px solid #7c3aed', borderRadius: '20px' }}
+            sx={{ color: '#2563EB', backgroundColor: '#fff', px: 2, fontSize: '12px', fontWeight: 600, border: '1.5px solid #2563EB', borderRadius: '20px' }}
           />
         </Divider>
 
@@ -270,13 +270,13 @@ const VerificationCode = ({ email, onResendCode }) => {
                 fontWeight: 700,
                 textAlign: 'center',
                 border: '2px solid',
-                borderColor: error ? '#d32f2f' : digit ? '#7c3aed' : '#e2e8f0',
+                borderColor: error ? '#d32f2f' : digit ? '#2563EB' : '#e2e8f0',
                 borderRadius: '12px',
                 outline: 'none',
                 transition: 'all 0.2s ease',
                 backgroundColor: loading ? '#f8fafc' : '#fff',
                 color: '#1e293b',
-                '&:focus': { borderColor: '#7c3aed', boxShadow: '0 0 0 3px rgba(124, 58, 237, 0.1)' },
+                '&:focus': { borderColor: '#2563EB', boxShadow: '0 0 0 3px rgba(37, 99, 235, 0.1)' },
                 '&:disabled': { cursor: 'not-allowed', opacity: 0.6 }
               }}
             />
@@ -294,13 +294,13 @@ const VerificationCode = ({ email, onResendCode }) => {
             fontSize: '15px',
             fontWeight: 600,
             textTransform: 'none',
-            backgroundColor: '#7c3aed',
+                backgroundColor: '#2563EB',
             borderRadius: '12px',
             boxShadow: '0 4px 14px rgba(124, 58, 237, 0.35)',
             position: 'relative',
             transition: 'all 0.3s ease',
-            '&:hover': { backgroundColor: '#6d28d9', boxShadow: '0 6px 18px rgba(124, 58, 237, 0.45)', transform: 'translateY(-1px)' },
-            '&.Mui-disabled': { backgroundColor: '#7c3aed', color: '#fff', opacity: 0.7 }
+            '&:hover': { backgroundColor: '#1E40AF', boxShadow: '0 6px 18px rgba(37, 99, 235, 0.45)', transform: 'translateY(-1px)' },
+            '&.Mui-disabled': { backgroundColor: '#2563EB', color: '#fff', opacity: 0.7 }
           }}
         >
           <Box sx={{ visibility: loading ? 'hidden' : 'visible' }}>Confirm</Box>
@@ -323,13 +323,13 @@ const VerificationCode = ({ email, onResendCode }) => {
               disabled={resendLoading}
               sx={{
                 fontSize: '14px',
-                color: '#7c3aed',
+                color: '#2563EB',
                 fontWeight: 600,
                 textTransform: 'none',
                 padding: 0,
                 minWidth: 'auto',
                 transition: 'all 0.2s ease',
-                '&:hover': { backgroundColor: 'transparent', color: '#6d28d9', textDecoration: 'underline' },
+                '&:hover': { backgroundColor: 'transparent', color: '#1E40AF', textDecoration: 'underline' },
                 '&.Mui-disabled': { color: '#94a3b8' }
               }}
             >

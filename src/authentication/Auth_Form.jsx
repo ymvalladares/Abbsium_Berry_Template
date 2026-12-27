@@ -217,7 +217,7 @@ const Auth_Form = ({ onSuccess }) => {
         colorSchemes: {
           light: {
             palette: {
-              primary: { main: '#7c3aed' },
+              primary: { main: '#2563EB' },
               background: { default: '#ffffff', paper: '#ffffff' },
               text: { primary: '#1e293b', secondary: '#64748b' }
             }
@@ -255,9 +255,9 @@ const Auth_Form = ({ onSuccess }) => {
               width: 56,
               height: 56,
               borderRadius: '50%',
-              background: 'rgba(255, 255, 255, 0.2)',
+              background: 'rgba(255, 255, 255, 0.4)',
               backdropFilter: 'blur(10px)',
-              border: '2px solid rgba(255, 255, 255, 0.3)',
+              border: '2px solid rgba(255, 255, 255, 0.7)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -344,7 +344,7 @@ const Auth_Form = ({ onSuccess }) => {
               <Divider sx={{ my: 2 }}>
                 <Chip
                   label="OR"
-                  sx={{ color: '#7c3aed', backgroundColor: '#fff', px: 2, fontSize: '12px', fontWeight: 600, border: '1.5px solid #7c3aed', borderRadius: '20px' }}
+                  sx={{ color: '#2563EB', backgroundColor: '#fff', px: 2, fontSize: '12px', fontWeight: 600, border: '1.5px solid #2563EB', borderRadius: '20px' }}
                 />
               </Divider>
 
@@ -424,13 +424,13 @@ const Auth_Form = ({ onSuccess }) => {
                         fontSize: '15px',
                         fontWeight: 600,
                         textTransform: 'none',
-                        backgroundColor: '#7c3aed',
+                        backgroundColor: '#2563EB',
                         borderRadius: '12px',
-                        boxShadow: '0 4px 14px rgba(124,58,237,0.35)',
+                        boxShadow: '0 4px 14px rgba(37,99,235,0.35)',
                         position: 'relative',
                         transition: 'all 0.3s ease',
-                        '&:hover': { backgroundColor: '#6d28d9', boxShadow: '0 6px 18px rgba(124,58,237,0.45)', transform: 'translateY(-1px)' },
-                        '&.Mui-disabled': { backgroundColor: '#7c3aed', color: '#fff', opacity: 0.7 }
+                        '&:hover': { backgroundColor: '#1E40AF', boxShadow: '0 6px 18px rgba(37,99,235,0.45)', transform: 'translateY(-1px)' },
+                        '&.Mui-disabled': { backgroundColor: '#2563EB', color: '#fff', opacity: 0.7 }
                       }}
                     >
                       <Box sx={{ visibility: isLoading ? 'hidden' : 'visible' }}>{ui.submit}</Box>
@@ -478,13 +478,13 @@ const Auth_Form = ({ onSuccess }) => {
                       fontSize: '15px',
                       fontWeight: 600,
                       textTransform: 'none',
-                      backgroundColor: '#7c3aed',
+                      backgroundColor: '#2563EB',
                       borderRadius: '12px',
-                      boxShadow: '0 4px 14px rgba(124,58,237,0.35)',
+                      boxShadow: '0 4px 14px rgba(37,99,235,0.35)',
                       position: 'relative',
                       transition: 'all 0.3s ease',
-                      '&:hover': { backgroundColor: '#6d28d9', boxShadow: '0 6px 18px rgba(124,58,237,0.45)', transform: 'translateY(-1px)' },
-                      '&.Mui-disabled': { backgroundColor: '#7c3aed', color: '#fff', opacity: 0.7 }
+                      '&:hover': { backgroundColor: '#1E40AF', boxShadow: '0 6px 18px rgba(37,99,235,0.45)', transform: 'translateY(-1px)' },
+                      '&.Mui-disabled': { backgroundColor: '#2563EB', color: '#fff', opacity: 0.7 }
                     }}
                   >
                     <Box sx={{ visibility: isLoading ? 'hidden' : 'visible' }}>{ui.submit}</Box>
@@ -503,7 +503,7 @@ const Auth_Form = ({ onSuccess }) => {
             <Box display="flex" justifyContent="space-between" alignItems="center" width="100%" sx={{ mb: 1.5 }}>
               <Typography sx={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500 }}>Forgot password?</Typography>
               <Typography
-                sx={{ color: '#7c3aed', fontWeight: 600, cursor: 'pointer', fontSize: '13px', transition: 'all 0.2s ease', '&:hover': { color: '#6d28d9', textDecoration: 'underline' } }}
+                sx={{ color: '#2563EB', fontWeight: 600, cursor: 'pointer', fontSize: '13px', transition: 'all 0.2s ease', '&:hover': { color: '#1E40AF', textDecoration: 'underline' } }}
                 onClick={() => switchMode('forgetPassword')}
               >
                 Reset Password
@@ -514,7 +514,7 @@ const Auth_Form = ({ onSuccess }) => {
           {userAction !== 'login' && (
             <Box display="flex" justifyContent="center" alignItems="center" width="100%" sx={{ mt: 1.5, pb: { xs: 4, sm: 0 } }}>
               <Typography
-                sx={{ color: '#7c3aed', fontWeight: 600, cursor: 'pointer', fontSize: '13px', transition: 'all 0.2s ease', '&:hover': { color: '#6d28d9', textDecoration: 'underline' } }}
+                sx={{ color: '#2563EB', fontWeight: 600, cursor: 'pointer', fontSize: '13px', transition: 'all 0.2s ease', '&:hover': { color: '#1E40AF', textDecoration: 'underline' } }}
                 onClick={() => switchMode('login')}
               >
                 Back to Sign In
@@ -528,7 +528,7 @@ const Auth_Form = ({ onSuccess }) => {
               <Box sx={{ textAlign: 'center', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1, pb: { xs: 4, sm: 0 } }}>
                 <Typography sx={{ fontSize: '14px', color: '#94a3b8', fontWeight: 500 }}>{ui.altText}</Typography>
                 <Typography
-                  sx={{ fontSize: '14px', color: '#7c3aed', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s ease', '&:hover': { color: '#6d28d9', textDecoration: 'underline' } }}
+                  sx={{ fontSize: '14px', color: '#2563EB', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s ease', '&:hover': { color: '#1E40AF', textDecoration: 'underline' } }}
                   onClick={() => switchMode(ui.altMode)}
                 >
                   {ui.altAction}
@@ -557,11 +557,11 @@ const Auth_Form = ({ onSuccess }) => {
           }}
         >
           <Shield sx={{ fontSize: 15 }} />
-          <Typography sx={{ fontSize: 12, fontWeight: 500 }}>Protected by Abbsium</Typography>
+          <Typography sx={{ fontSize: 12, fontWeight: 700 }}>Protected by Abbsium</Typography>
           <Box component="span" sx={{ width: 3, height: 3, borderRadius: '50%', background: 'rgba(255,255,255,0.5)' }} />
-          <Typography sx={{ fontSize: 12, cursor: 'pointer', transition: 'color 0.2s ease', '&:hover': { color: '#ffffff' } }}>Terms</Typography>
+          <Typography sx={{ fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: 'color 0.2s ease', '&:hover': { color: '#ffffff' } }}>Terms</Typography>
           <Box component="span" sx={{ width: 3, height: 3, borderRadius: '50%', background: 'rgba(255,255,255,0.5)' }} />
-          <Typography sx={{ fontSize: 12, cursor: 'pointer', transition: 'color 0.2s ease', '&:hover': { color: '#ffffff' } }}>Privacy</Typography>
+          <Typography sx={{ fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: 'color 0.2s ease', '&:hover': { color: '#ffffff' } }}>Privacy</Typography>
         </Box>
       </Box>
     </ThemeProvider>

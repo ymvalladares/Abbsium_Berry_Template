@@ -69,13 +69,13 @@ const Navbar = () => {
           mt: scrolled ? { xs: '16px', sm: '24px' } : 0,
           width: scrolled ? { xs: '94%', sm: '88%', md: '68%' } : '100%',
           height: 62,
-          backgroundColor: scrolled ? 'rgba(8, 6, 20, 0.85)' : 'transparent',
-          backdropFilter: scrolled ? 'blur(24px) saturate(180%)' : 'none',
-          WebkitBackdropFilter: scrolled ? 'blur(24px) saturate(180%)' : 'none',
-          border: scrolled ? '1px solid rgba(6, 182, 212, 0.12)' : '1px solid transparent',
+          backgroundColor: scrolled ? 'rgba(255, 255, 255, 0.72)' : 'transparent',
+          backdropFilter: scrolled ? 'blur(20px) saturate(180%)' : 'none',
+          WebkitBackdropFilter: scrolled ? 'blur(20px) saturate(180%)' : 'none',
+          border: scrolled ? '1px solid rgba(255, 255, 255, 0.9)' : '1px solid transparent',
           borderRadius: scrolled ? '22px' : '0px',
           maxWidth: scrolled ? 1140 : 'none',
-          boxShadow: scrolled ? '0 8px 32px rgba(6, 182, 212, 0.08), 0 0 80px rgba(139, 92, 246, 0.04)' : 'none',
+          boxShadow: scrolled ? '0 8px 32px rgba(30, 64, 175, 0.12), 0 2px 8px rgba(30, 64, 175, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8)' : 'none',
           transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
           zIndex: 2000,
           display: 'flex',
@@ -119,7 +119,7 @@ const Navbar = () => {
               >
                 <Bolt sx={{ color: '#fff', fontSize: '1.1rem' }} />
               </Box>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.2rem', color: 'white' }}>Abbsium</Typography>
+              <Typography sx={{ fontWeight: 800, fontSize: '1.2rem', color: scrolled ? '#1e3a8a' : '#fff' }}>Abbsium</Typography>
             </Stack>
 
             {!isMobile && !isPolicyPage && (
@@ -128,7 +128,21 @@ const Navbar = () => {
                   <Button
                     key={item.label}
                     onClick={() => scrollTo(item.id)}
-                    sx={{ color: '#fff', textTransform: 'none', borderRadius: '8px', '&:hover': { background: 'rgba(255,255,255,0.05)' } }}
+                    sx={{
+                      color: scrolled ? '#1e3a8a' : '#fff',
+                      textTransform: 'none',
+                      borderRadius: '10px',
+                      fontWeight: 700,
+                      fontSize: '0.95rem',
+                      px: 2.5,
+                      py: 1,
+                      transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                      '&:hover': {
+                        background: scrolled ? 'rgba(37, 99, 235, 0.12)' : 'rgba(255,255,255,0.15)',
+                        transform: 'translateY(-2px)',
+                        boxShadow: scrolled ? '0 4px 12px rgba(37, 99, 235, 0.15)' : '0 4px 12px rgba(255,255,255,0.1)'
+                      }
+                    }}
                   >
                     {item.label}
                   </Button>
@@ -152,15 +166,22 @@ const Navbar = () => {
                   variant="outlined"
                   onClick={() => navigate('/authenticate')}
                   sx={{
-                    borderRadius: '10px',
+                    borderRadius: '12px',
                     textTransform: 'none',
-                    fontWeight: 600,
-                    borderColor: 'rgba(6, 182, 212, 0.5)',
-                    color: 'rgba(255, 255, 255, 0.9)',
-                    px: 2,
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    px: 2.5,
+                    py: 1,
+                    borderWidth: '2px',
+                    borderColor: scrolled ? '#1e3a8a' : 'rgba(255, 255, 255, 0.9)',
+                    color: scrolled ? '#1e3a8a' : '#fff',
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                     '&:hover': {
-                      borderColor: '#06b6d4',
-                      background: 'rgba(6, 182, 212, 0.1)'
+                      borderWidth: '2px',
+                      borderColor: scrolled ? '#2563eb' : '#fff',
+                      background: scrolled ? 'rgba(37, 99, 235, 0.08)' : 'rgba(255, 255, 255, 0.15)',
+                      transform: 'translateY(-2px)',
+                      boxShadow: scrolled ? '0 6px 20px rgba(37, 99, 235, 0.2)' : '0 6px 20px rgba(255, 255, 255, 0.15)'
                     }
                   }}
                 >
@@ -169,7 +190,38 @@ const Navbar = () => {
                 <Button
                   variant="contained"
                   onClick={() => navigate('/authenticate')}
-                  sx={{ borderRadius: '12px', textTransform: 'none', background: 'linear-gradient(135deg, #06b6d4, #3b82f6)', fontWeight: 600, boxShadow: '0 4px 16px rgba(6, 182, 212, 0.3)' }}
+                  sx={{
+                    borderRadius: '12px',
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    px: 2.5,
+                    py: 1,
+                    background: 'linear-gradient(135deg, #1e40af, #3b82f6, #60a5fa)',
+                    backgroundSize: '200% 200%',
+                    boxShadow: '0 4px 14px rgba(59, 130, 246, 0.4), inset 0 1px 0 rgba(255,255,255,0.2)',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: '-100%',
+                      width: '100%',
+                      height: '100%',
+                      background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+                      transition: 'left 0.5s ease'
+                    },
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #1d4ed8, #2563eb, #3b82f6)',
+                      backgroundSize: '200% 200%',
+                      transform: 'translateY(-2px)',
+                      boxShadow: '0 8px 24px rgba(59, 130, 246, 0.5), inset 0 1px 0 rgba(255,255,255,0.25)'
+                    },
+                    '&:hover::before': {
+                      left: '100%'
+                    }
+                  }}
                 >
                   Get Started
                 </Button>
@@ -177,7 +229,7 @@ const Navbar = () => {
             )}
 
             {isMobile && (
-              <IconButton onClick={() => setMobileOpen(!mobileOpen)} sx={{ color: '#fff' }}>
+              <IconButton onClick={() => setMobileOpen(!mobileOpen)} sx={{ color: scrolled ? '#1e3a8a' : '#fff' }}>
                 {mobileOpen ? <Close /> : <Menu />}
               </IconButton>
             )}
@@ -193,17 +245,18 @@ const Navbar = () => {
             top: 62,
             left: '4%',
             width: '92%',
-            background: 'linear-gradient(180deg, rgba(8, 6, 20, 0.98) 0%, rgba(6, 4, 16, 0.98) 100%)',
+            background: 'rgba(255, 255, 255, 0.85)',
+            backdropFilter: 'blur(24px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(24px) saturate(180%)',
             borderRadius: '20px',
-            border: '1px solid rgba(6, 182, 212, 0.12)',
+            border: '1px solid rgba(255, 255, 255, 0.9)',
             transform: mobileOpen ? 'scale(1) translateY(0)' : 'scale(0.95) translateY(-10px)',
             opacity: mobileOpen ? 1 : 0,
             pointerEvents: mobileOpen ? 'auto' : 'none',
             transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
             p: 1.5,
             zIndex: 1999,
-            boxShadow: mobileOpen ? '0 20px 60px rgba(6, 182, 212, 0.15), 0 0 0 1px rgba(6, 182, 212, 0.08)' : 'none',
-            backdropFilter: 'blur(20px)'
+            boxShadow: mobileOpen ? '0 20px 60px rgba(30, 64, 175, 0.15), 0 2px 8px rgba(30, 64, 175, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8)' : 'none'
           }}
         >
           {/* Glow effect */}
@@ -215,7 +268,7 @@ const Navbar = () => {
               transform: 'translateX(-50%)',
               width: '60%',
               height: '1px',
-              background: 'linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.6), transparent)',
+              background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent)',
               opacity: mobileOpen ? 1 : 0,
               transition: 'opacity 0.5s ease 0.2s'
             }}
@@ -230,7 +283,7 @@ const Navbar = () => {
                   startIcon={item.icon}
                   endIcon={<ArrowForward sx={{ fontSize: '0.9rem', opacity: 0.4 }} />}
                   sx={{
-                    color: 'rgba(255, 255, 255, 0.85)',
+                    color: 'rgba(30, 58, 138, 0.85)',
                     textTransform: 'none',
                     borderRadius: '12px',
                     justifyContent: 'space-between',
@@ -243,11 +296,11 @@ const Navbar = () => {
                     opacity: mobileOpen ? 1 : 0,
                     transitionDelay: mobileOpen ? `${index * 0.06}s` : '0s',
                     '&:hover': {
-                      background: 'rgba(6, 182, 212, 0.12)',
-                      color: '#fff',
+                      background: 'rgba(255, 255, 255, 0.4)',
+                      color: '#1e3a8a',
                       '& .MuiSvgIcon-root': { opacity: 1 }
                     },
-                    '& .MuiButton-startIcon': { mr: 1.5, color: 'rgba(6, 182, 212, 0.8)' }
+                    '& .MuiButton-startIcon': { mr: 1.5, color: 'rgba(30, 58, 138, 0.6)' }
                   }}
                 >
                   {item.label}
@@ -260,7 +313,7 @@ const Navbar = () => {
                 startIcon={<Home />}
                 endIcon={<ArrowForward sx={{ fontSize: '0.9rem', opacity: 0.4 }} />}
                 sx={{
-                  color: 'rgba(255, 255, 255, 0.85)',
+                  color: 'rgba(30, 58, 138, 0.85)',
                   textTransform: 'none',
                   borderRadius: '12px',
                   justifyContent: 'space-between',
@@ -268,8 +321,8 @@ const Navbar = () => {
                   px: 1.5,
                   fontSize: '0.95rem',
                   fontWeight: 500,
-                  '&:hover': { background: 'rgba(6, 182, 212, 0.12)', color: '#fff' },
-                  '& .MuiButton-startIcon': { mr: 1.5, color: 'rgba(6, 182, 212, 0.8)' }
+                  '&:hover': { background: 'rgba(255, 255, 255, 0.4)', color: '#1e3a8a' },
+                  '& .MuiButton-startIcon': { mr: 1.5, color: 'rgba(30, 58, 138, 0.6)' }
                 }}
               >
                 Home
@@ -277,7 +330,7 @@ const Navbar = () => {
             )}
 
             {/* Divider */}
-            <Box sx={{ height: '1px', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)', my: 0.5 }} />
+            <Box sx={{ height: '1px', background: 'linear-gradient(90deg, transparent, rgba(30,58,138,0.12), transparent)', my: 0.5 }} />
 
             <Stack direction="row" spacing={1} sx={{ mt: 0.5 }}>
               <Button
@@ -287,18 +340,21 @@ const Navbar = () => {
                 sx={{
                   borderRadius: '14px',
                   textTransform: 'none',
-                  fontWeight: 600,
-                  py: 1.2,
+                  fontWeight: 700,
                   fontSize: '0.95rem',
-                  borderColor: 'rgba(6, 182, 212, 0.4)',
-                  color: 'rgba(255, 255, 255, 0.9)',
+                  py: 1.4,
+                  borderWidth: '2px',
+                  borderColor: '#1e3a8a',
+                  color: '#1e3a8a',
                   transform: mobileOpen ? 'translateY(0)' : 'translateY(-8px)',
                   opacity: mobileOpen ? 1 : 0,
                   transition: 'all 0.3s ease',
                   transitionDelay: mobileOpen ? '0.3s' : '0s',
                   '&:hover': {
-                    borderColor: '#06b6d4',
-                    background: 'rgba(6, 182, 212, 0.1)'
+                    borderWidth: '2px',
+                    borderColor: '#2563eb',
+                    background: 'rgba(37, 99, 235, 0.08)',
+                    transform: 'translateY(-1px)'
                   }
                 }}
               >
@@ -312,19 +368,21 @@ const Navbar = () => {
                 sx={{
                   borderRadius: '14px',
                   textTransform: 'none',
-                  fontWeight: 600,
-                  py: 1.2,
+                  fontWeight: 700,
                   fontSize: '0.95rem',
-                  background: 'linear-gradient(135deg, #06b6d4, #3b82f6)',
-                  boxShadow: '0 4px 20px rgba(6, 182, 212, 0.35)',
+                  py: 1.4,
+                  background: 'linear-gradient(135deg, #1e40af, #3b82f6, #60a5fa)',
+                  backgroundSize: '200% 200%',
+                  boxShadow: '0 4px 20px rgba(59, 130, 246, 0.4), inset 0 1px 0 rgba(255,255,255,0.2)',
                   transform: mobileOpen ? 'translateY(0)' : 'translateY(-8px)',
                   opacity: mobileOpen ? 1 : 0,
                   transition: 'all 0.3s ease',
                   transitionDelay: mobileOpen ? '0.25s' : '0s',
                   '&:hover': {
-                    background: 'linear-gradient(135deg, #0891b2, #2563eb)',
-                    boxShadow: '0 6px 28px rgba(6, 182, 212, 0.45)',
-                    transform: 'translateY(-1px)'
+                    background: 'linear-gradient(135deg, #1d4ed8, #2563eb, #3b82f6)',
+                    backgroundSize: '200% 200%',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 8px 28px rgba(59, 130, 246, 0.5), inset 0 1px 0 rgba(255,255,255,0.25)'
                   }
                 }}
               >

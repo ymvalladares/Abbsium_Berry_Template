@@ -26,10 +26,10 @@ const fadeUp = keyframes`
 const FeatureCard = styled(Box)(({ bordercolor }) => ({
   flexShrink: 0,
   width: 300,
-  background: 'rgba(255,255,255,0.85)',
+  background: 'rgba(255,255,255,0.95)',
   backdropFilter: 'blur(20px)',
   borderRadius: '24px',
-  border: '1px solid rgba(218,220,224,0.5)',
+  border: '1.5px solid rgba(219,234,254,0.8)',
   padding: '32px 28px',
   position: 'relative',
   overflow: 'hidden',
@@ -40,14 +40,21 @@ const FeatureCard = styled(Box)(({ bordercolor }) => ({
   flexDirection: 'column',
   alignItems: 'center',
   textAlign: 'center',
+  boxShadow: '0 4px 20px rgba(37,99,235,0.06)',
+  '@media (min-width: 1200px)': {
+    width: 280,
+    '&:hover': {
+      zIndex: 10
+    }
+  },
   '&:hover': {
-    transform: 'translateY(-8px)',
+    transform: 'translateY(-10px)',
     borderColor: bordercolor,
-    boxShadow: `0 24px 48px -12px rgba(0,0,0,0.09), 0 12px 28px -12px ${bordercolor}33`,
+    boxShadow: `0 24px 48px -12px rgba(37,99,235,0.15), 0 12px 28px -12px ${bordercolor}40`,
     '& .icon-box': {
       backgroundColor: bordercolor,
       color: '#fff',
-      transform: 'scale(1.06)'
+      transform: 'scale(1.08)'
     },
     '& .icon-box svg': {
       transform: 'scale(1.1)'
@@ -59,8 +66,8 @@ const FeatureCard = styled(Box)(({ bordercolor }) => ({
 }));
 
 const IconBox = styled(Box)(({ iconbg }) => ({
-  width: 56,
-  height: 56,
+  width: 60,
+  height: 60,
   borderRadius: '18px',
   display: 'flex',
   alignItems: 'center',
@@ -83,8 +90,8 @@ const features = [
     title: 'Smart Automation',
     desc: 'Trigger intelligent workflows based on real events. Let the system handle the routine so your team focuses on what matters.',
     icon: IconBolt,
-    color: '#6366f1',
-    bg: '#ede9fe',
+    color: '#2563eb',
+    bg: '#dbeafe',
     tags: ['Triggers', 'Flows']
   },
   {
@@ -92,8 +99,8 @@ const features = [
     title: 'Real-time Analytics',
     desc: "Live dashboards, cohort analysis, and anomaly detection. See what's happening the moment it happens — no SQL required.",
     icon: IconChartLine,
-    color: '#7c3aed',
-    bg: '#ede9fe',
+    color: '#1d4ed8',
+    bg: '#bfdbfe',
     tags: ['Dashboards', 'Cohorts']
   },
   {
@@ -101,8 +108,8 @@ const features = [
     title: 'Secure Infrastructure',
     desc: 'SOC 2 Type II certified. End-to-end encryption at rest and in transit. Your data never leaves your defined boundaries.',
     icon: IconShieldLock,
-    color: '#8b5cf6',
-    bg: '#ede9fe',
+    color: '#1e40af',
+    bg: '#dbeafe',
     tags: ['SOC 2', 'E2E']
   },
   {
@@ -110,8 +117,8 @@ const features = [
     title: 'Easy Integration',
     desc: 'Connect in minutes, not months. 200+ native connectors plus a REST API and webhooks for everything else.',
     icon: IconPlugConnected,
-    color: '#6d28d9',
-    bg: '#ede9fe',
+    color: '#3b82f6',
+    bg: '#bfdbfe',
     tags: ['REST API', '200+ Apps']
   },
   {
@@ -119,8 +126,8 @@ const features = [
     title: 'Custom Workflows',
     desc: 'Build processes that fit your team. Visual editor, version history, and branch-based testing before you ship.',
     icon: IconGitMerge,
-    color: '#5b21b6',
-    bg: '#ede9fe',
+    color: '#60a5fa',
+    bg: '#dbeafe',
     tags: ['Visual', 'Version Control']
   },
   {
@@ -128,8 +135,8 @@ const features = [
     title: '24/7 Support',
     desc: 'Engineers on call around the clock. Median first response under 4 minutes. Dedicated Slack channel for Pro teams.',
     icon: IconHeadset,
-    color: '#4c1d95',
-    bg: '#ede9fe',
+    color: '#1e3a8a',
+    bg: '#bfdbfe',
     tags: ['< 4 min', 'Slack']
   },
   {
@@ -146,8 +153,8 @@ const features = [
     title: 'AI Powered',
     desc: 'Machine learning models that adapt to your data. Predictive insights, smart recommendations, and automated decisions.',
     icon: IconBrain,
-    color: '#8b5cf6',
-    bg: '#ede9fe',
+    color: '#2563eb',
+    bg: '#dbeafe',
     tags: ['ML', 'Predictions']
   },
   {
@@ -155,8 +162,8 @@ const features = [
     title: 'Time Tracking',
     desc: 'Built-in time tracking for every project. Automatic reports, billable hours, and team productivity analytics.',
     icon: IconClock,
-    color: '#f59e0b',
-    bg: '#fef3c7',
+    color: '#0891b2',
+    bg: '#cffafe',
     tags: ['Reports', 'Billing']
   },
   {
@@ -164,7 +171,7 @@ const features = [
     title: 'Global CDN',
     desc: 'Content delivered from edge servers worldwide. Sub-100ms latency for your users no matter where they are.',
     icon: IconWorld,
-    color: '#10b981',
+    color: '#059669',
     bg: '#d1fae5',
     tags: ['Edge', '< 100ms']
   },
@@ -173,14 +180,14 @@ const features = [
     title: 'Mobile Ready',
     desc: 'Fully responsive design with native mobile apps for iOS and Android. Your team stays connected everywhere.',
     icon: IconDeviceMobile,
-    color: '#ec4899',
-    bg: '#fce7f3',
+    color: '#0284c7',
+    bg: '#e0f2fe',
     tags: ['iOS', 'Android']
   }
 ];
 
-const CARD_W = 300;
-const GAP = 16;
+const CARD_W = 320;
+const GAP = 20;
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function FeaturesSection() {
@@ -272,7 +279,7 @@ export default function FeaturesSection() {
                 fontSize: '10.5px',
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
-                bgcolor: '#7c3aed',
+                bgcolor: '#2563eb',
                 color: '#fff',
                 height: 26,
                 borderRadius: '6px',
@@ -295,7 +302,7 @@ export default function FeaturesSection() {
           >
             Powerful Features for
             <br />
-            <Box component="span" sx={{ color: '#7c3aed' }}>
+            <Box component="span" sx={{ color: '#2563eb' }}>
               Your Business
             </Box>
           </Typography>
@@ -326,7 +333,7 @@ export default function FeaturesSection() {
               width: 48,
               zIndex: 2,
               pointerEvents: 'none',
-              background: 'linear-gradient(to right, rgba(248,247,255,1), transparent)',
+              background: 'linear-gradient(to right, rgba(255,255,255,1), transparent)',
               display: { xs: 'none', sm: 'block' }
             }}
           />
@@ -339,7 +346,7 @@ export default function FeaturesSection() {
               width: 48,
               zIndex: 2,
               pointerEvents: 'none',
-              background: 'linear-gradient(to left, rgba(248,247,255,1), transparent)',
+              background: 'linear-gradient(to left, rgba(255,255,255,1), transparent)',
               display: { xs: 'none', sm: 'block' }
             }}
           />
@@ -360,9 +367,11 @@ export default function FeaturesSection() {
               cursor: 'grab',
               userSelect: 'none',
               pb: 2,
-              px: { xs: '16px', sm: '4px' },
+              px: { xs: '16px', sm: '4px', lg: '0' },
               scrollbarWidth: 'none',
-              '&::-webkit-scrollbar': { display: 'none' }
+              '&::-webkit-scrollbar': { display: 'none' },
+              justifyContent: { lg: 'center' },
+              flexWrap: { lg: 'nowrap' }
             }}
           >
             {features.map((f, index) => {
@@ -481,7 +490,7 @@ export default function FeaturesSection() {
                 border: 'none',
                 cursor: 'pointer',
                 p: 0,
-                bgcolor: activeIdx === i ? features[activeIdx].color : '#e2e8f0',
+                bgcolor: activeIdx === i ? features[activeIdx].color : '#bfdbfe',
                 transition: 'width 0.28s ease, background-color 0.28s ease'
               }}
             />
@@ -493,7 +502,7 @@ export default function FeaturesSection() {
             textAlign: 'center',
             mt: 1.5,
             fontSize: '11.5px',
-            color: '#b0bec5',
+            color: '#94a3b8',
             letterSpacing: '0.02em'
           }}
         >
@@ -507,7 +516,7 @@ export default function FeaturesSection() {
             size="large"
             endIcon={<IconArrowRight size={18} stroke={1.5} />}
             sx={{
-              bgcolor: '#0d1117',
+              bgcolor: '#2563eb',
               color: '#fff',
               px: 5,
               py: 1.6,
@@ -517,8 +526,8 @@ export default function FeaturesSection() {
               fontWeight: 700,
               fontFamily: "'DM Sans', sans-serif",
               letterSpacing: '-0.01em',
-              boxShadow: 'none',
-              '&:hover': { bgcolor: '#7c3aed', boxShadow: '0 12px 28px rgba(124,58,237,0.3)' }
+              boxShadow: '0 4px 14px rgba(37,99,235,0.3)',
+              '&:hover': { bgcolor: '#1d4ed8', boxShadow: '0 12px 28px rgba(37,99,235,0.4)' }
             }}
           >
             Let's talk about your project

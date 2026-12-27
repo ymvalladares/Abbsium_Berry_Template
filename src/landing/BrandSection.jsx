@@ -44,22 +44,11 @@ const BrandSection = () => {
       <Box
         sx={{
           position: 'absolute',
-          top: '-10%',
-          right: '-5%',
-          width: '40%',
-          height: '50%',
-          background: 'radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, transparent 70%)',
-          zIndex: 0
-        }}
-      />
-      <Box
-        sx={{
-          position: 'absolute',
           bottom: '-10%',
           left: '-5%',
           width: '30%',
           height: '40%',
-          background: 'radial-gradient(circle, rgba(168, 85, 247, 0.04) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(59, 130, 246, 0.04) 0%, transparent 70%)',
           zIndex: 0
         }}
       />
@@ -81,7 +70,7 @@ const BrandSection = () => {
                   }}
                 >
                   Built for creators <br />
-                  <Box component="span" sx={{ color: '#7c3aed' }}>
+                  <Box component="span" sx={{ color: '#2563eb' }}>
                     who think bigger.
                   </Box>
                 </Typography>
@@ -113,8 +102,8 @@ const BrandSection = () => {
                       sx={{
                         p: 1.2,
                         borderRadius: '12px',
-                        bgcolor: 'rgba(99, 102, 241, 0.1)',
-                        color: '#6366f1',
+                        bgcolor: 'rgba(37, 99, 235, 0.1)',
+                        color: '#2563eb',
                         display: 'flex'
                       }}
                     >
@@ -143,9 +132,9 @@ const BrandSection = () => {
                   width: { xs: '90%', md: '100%' },
                   height: { xs: 320, md: 450 },
                   borderRadius: '32px',
-                  background: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)',
-                  border: '1px solid rgba(15, 23, 42, 0.05)',
-                  boxShadow: '0 50px 100px -20px rgba(15, 23, 42, 0.15)',
+                  background: '#fff',
+                  border: '1px solid rgba(37, 99, 235, 0.15)',
+                  boxShadow: '0 50px 100px -20px rgba(37, 99, 235, 0.2)',
                   zIndex: 1,
                   p: 4,
                   overflow: 'hidden'
@@ -153,8 +142,13 @@ const BrandSection = () => {
               >
                 {/* Contenido simulado de Dashboard */}
                 <Stack spacing={2.5}>
-                  <Box sx={{ width: '30%', height: 10, bgcolor: 'rgba(15, 23, 42, 0.08)', borderRadius: 2 }} />
-                  <Box sx={{ width: '90%', height: 14, bgcolor: '#6366f1', borderRadius: 2 }} />
+                  <Stack direction="row" spacing={2} alignItems="center">
+                    <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ef4444' }} />
+                    <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#f59e0b' }} />
+                    <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#22c55e' }} />
+                    <Box sx={{ width: '30%', height: 10, bgcolor: 'rgba(37, 99, 235, 0.15)', borderRadius: 2, ml: 2 }} />
+                  </Stack>
+                  <Box sx={{ width: '90%', height: 14, bgcolor: 'linear-gradient(90deg, #2563eb, #60a5fa)', borderRadius: 2, background: 'linear-gradient(90deg, #2563eb, #60a5fa)' }} />
                   <Grid container spacing={2.5} sx={{ mt: 2 }}>
                     {[1, 2, 3].map((i) => (
                       <Grid item xs={4} key={i}>
@@ -163,24 +157,37 @@ const BrandSection = () => {
                             height: 100,
                             borderRadius: '16px',
                             bgcolor: '#fff',
-                            border: '1px solid rgba(0,0,0,0.03)',
+                            border: '1px solid rgba(37, 99, 235, 0.1)',
+                            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.08)',
                             p: 2,
                             display: 'flex',
-                            alignItems: 'flex-end'
+                            flexDirection: 'column',
+                            justifyContent: 'space-between'
                           }}
                         >
-                          <Box sx={{ width: '60%', height: 8, bgcolor: 'rgba(15, 23, 42, 0.05)', borderRadius: 2 }} />
+                          <Box sx={{ width: '40%', height: 6, bgcolor: '#dbeafe', borderRadius: 1 }} />
+                          <Box sx={{ width: '70%', height: 24, background: i === 1 ? 'linear-gradient(135deg, #2563eb, #60a5fa)' : i === 2 ? 'linear-gradient(135deg, #0891b2, #22d3ee)' : 'linear-gradient(135deg, #059669, #34d399)', borderRadius: 1, opacity: 0.8 }} />
+                          <Box sx={{ width: '50%', height: 6, bgcolor: 'rgba(37, 99, 235, 0.1)', borderRadius: 1 }} />
                         </Box>
                       </Grid>
                     ))}
                   </Grid>
-                  <Box sx={{ width: '70%', height: 10, bgcolor: 'rgba(15, 23, 42, 0.08)', borderRadius: 2 }} />
+                  <Box sx={{ display: 'flex', gap: 1.5, mt: 1 }}>
+                    <Box sx={{ flex: 2, height: 60, bgcolor: '#fff', borderRadius: 2, border: '1px solid rgba(37, 99, 235, 0.1)', p: 1.5 }}>
+                      <Box sx={{ width: '60%', height: 6, bgcolor: '#dbeafe', borderRadius: 1, mb: 1 }} />
+                      <Box sx={{ width: '80%', height: 8, bgcolor: 'rgba(37, 99, 235, 0.2)', borderRadius: 1 }} />
+                    </Box>
+                    <Box sx={{ flex: 1, height: 60, bgcolor: '#fff', borderRadius: 2, border: '1px solid rgba(37, 99, 235, 0.1)', p: 1.5 }}>
+                      <Box sx={{ width: '50%', height: 6, bgcolor: '#dbeafe', borderRadius: 1, mb: 1 }} />
+                      <Box sx={{ width: '90%', height: 16, bgcolor: '#2563eb', borderRadius: 1, opacity: 0.3 }} />
+                    </Box>
+                  </Box>
                 </Stack>
               </Box>
 
-              {/* 2. ELEMENTOS FLOTANTES DE DATOS Y COLABORACIÓN */}
+              {/* 2. ELEMENTOS FLOTANTES */}
 
-              {/* Live Activity Feed (NUEVO) */}
+              {/* Live Activity Feed */}
               <Box
                 sx={{
                   position: 'absolute',
@@ -190,24 +197,24 @@ const BrandSection = () => {
                   animation: 'float 5s infinite ease-in-out'
                 }}
               >
-                <StatMiniCard icon={Clock} title="Live Feed" value="Updated" color="#6366f1" />
+                <StatMiniCard icon={Clock} title="Live Feed" value="Updated" color="#2563eb" />
               </Box>
 
-              {/* Performance Ticker (NUEVO) */}
+              {/* Performance Ticker */}
               <Box
                 sx={{
                   position: 'absolute',
                   bottom: 100,
                   left: -60,
                   zIndex: 4,
-                  bgcolor: '#22c55e',
+                  bgcolor: '#2563eb',
                   color: '#fff',
                   p: '6px 14px',
                   borderRadius: '99px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 1,
-                  boxShadow: '0 10px 20px rgba(34,197,94,0.3)',
+                  boxShadow: '0 10px 20px rgba(37,99,235,0.4)',
                   animation: 'pulse 2s infinite'
                 }}
               >
@@ -215,7 +222,7 @@ const BrandSection = () => {
                 <Typography sx={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.5px' }}>1.2s LOAD SPEED</Typography>
               </Box>
 
-              {/* Content Structure Tree (NUEVO - RELLENO DE CONTENIDO) */}
+              {/* Content Structure Tree */}
               <Box
                 sx={{
                   position: 'absolute',
@@ -224,25 +231,25 @@ const BrandSection = () => {
                   zIndex: 2,
                   p: 2.5,
                   borderRadius: '20px',
-                  bgcolor: 'rgba(255, 255, 255, 0.9)',
+                  bgcolor: 'rgba(255, 255, 255, 0.95)',
                   backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(0,0,0,0.05)',
-                  boxShadow: '0 20px 40px rgba(0,0,0,0.05)',
+                  border: '1px solid rgba(37, 99, 235, 0.1)',
+                  boxShadow: '0 20px 40px rgba(37,99,235,0.1)',
                   minWidth: 160
                 }}
               >
                 <Stack spacing={1.5}>
                   <Stack direction="row" alignItems="center" spacing={1.5}>
-                    <Layers3 size={18} color="#94a3b8" />
+                    <Layers3 size={18} color="#2563eb" />
                     <Typography sx={{ fontSize: '12px', fontWeight: 800, color: '#0f172a', textTransform: 'uppercase' }}>
                       Structure
                     </Typography>
                   </Stack>
-                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  <Divider sx={{ borderStyle: 'dashed', borderColor: 'rgba(37, 99, 235, 0.2)' }} />
                   {[
-                    { label: 'Blog Posts', icon: FileText, color: '#6366f1' },
-                    { label: 'Products', icon: Layers3, color: '#3b82f6' },
-                    { label: 'Users', icon: UserPlus, color: '#ec4899' }
+                    { label: 'Blog Posts', color: '#2563eb' },
+                    { label: 'Products', color: '#0891b2' },
+                    { label: 'Users', color: '#059669' }
                   ].map((node, i) => (
                     <Stack key={i} direction="row" alignItems="center" spacing={1} sx={{ pl: i * 1.5 }}>
                       <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: node.color }} />
@@ -252,7 +259,7 @@ const BrandSection = () => {
                 </Stack>
               </Box>
 
-              {/* Collaboration avatars (NUEVO - RELLENO) */}
+              {/* Collaboration avatars */}
               <Tooltip title="Team Presence" placement="top" arrow>
                 <AvatarGroup
                   max={4}
@@ -264,15 +271,15 @@ const BrandSection = () => {
                     bgcolor: '#fff',
                     p: '3px',
                     borderRadius: '99px',
-                    boxShadow: '0 10px 20px rgba(0,0,0,0.1)',
-                    border: '1px solid #f1f5f9',
+                    boxShadow: '0 10px 20px rgba(37,99,235,0.15)',
+                    border: '1px solid rgba(37, 99, 235, 0.1)',
                     cursor: 'help'
                   }}
                 >
-                  <Avatar sx={{ width: 30, height: 30, bgcolor: '#6366f1', fontSize: '11px' }}>JD</Avatar>
-                  <Avatar sx={{ width: 30, height: 30, bgcolor: '#ec4899', fontSize: '11px' }}>AM</Avatar>
-                  <Avatar sx={{ width: 30, height: 30, bgcolor: '#22c55e', fontSize: '11px' }}>SV</Avatar>
-                  <Avatar sx={{ width: 30, height: 30, bgcolor: '#f59e0b', fontSize: '11px' }}>+5</Avatar>
+                  <Avatar sx={{ width: 30, height: 30, bgcolor: '#2563eb', fontSize: '11px' }}>JD</Avatar>
+                  <Avatar sx={{ width: 30, height: 30, bgcolor: '#0891b2', fontSize: '11px' }}>AM</Avatar>
+                  <Avatar sx={{ width: 30, height: 30, bgcolor: '#059669', fontSize: '11px' }}>SV</Avatar>
+                  <Avatar sx={{ width: 30, height: 30, bgcolor: '#1d4ed8', fontSize: '11px' }}>+5</Avatar>
                 </AvatarGroup>
               </Tooltip>
 
@@ -283,7 +290,7 @@ const BrandSection = () => {
                   bottom: '35%',
                   right: 100,
                   zIndex: 4,
-                  color: '#ec4899',
+                  color: '#2563eb',
                   display: { xs: 'none', md: 'block' },
                   animation: 'float 6s infinite ease-in-out'
                 }}
@@ -291,7 +298,7 @@ const BrandSection = () => {
                 <MousePointer2 size={30} fill="currentColor" stroke="#fff" strokeWidth={1} />
                 <Box
                   sx={{
-                    bgcolor: '#ec4899',
+                    bgcolor: '#2563eb',
                     color: '#fff',
                     px: 1.5,
                     py: 0.5,
@@ -317,9 +324,9 @@ const BrandSection = () => {
           50% { transform: translateY(-15px); }
         }
         @keyframes pulse {
-          0% { box-shadow: 0 0 0 0 rgba(34, 197, 152, 0.7); }
-          70% { box-shadow: 0 0 0 10px rgba(34, 197, 152, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(34, 197, 152, 0); }
+          0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+          70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
         }
       `}</style>
     </Box>

@@ -6,7 +6,7 @@ const CustomCheckbox = ({ label, ...props }) => {
 
   return (
     <FormControlLabel
-      control={<Checkbox {...field} checked={field.value} size="small" sx={{ color: '#94a3b8', '&.Mui-checked': { color: '#7c3aed' } }} />}
+      control={<Checkbox {...field} checked={field.value} size="small" sx={{ color: '#94a3b8', '&.Mui-checked': { color: '#2563EB' } }} />}
       label="Remember Me"
       sx={{
         ml: 0,
