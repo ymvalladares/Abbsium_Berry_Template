@@ -58,7 +58,7 @@ import { gridSpacing } from 'store/constant';
 
 const STATUS_COLORS = {
   Pending: { bg: 'rgba(6,182,212,0.08)', color: '#06b6d4', border: 'rgba(6,182,212,0.2)' },
-  Completed: { bg: 'rgba(249,115,22,0.08)', color: '#f97316', border: 'rgba(249,115,22,0.2)' },
+  Completed: { bg: 'rgba(34,197,94,0.08)', color: '#16a34a', border: 'rgba(34,197,94,0.2)' },
   Shipped: { bg: 'rgba(59,130,246,0.08)', color: '#3b82f6', border: 'rgba(59,130,246,0.2)' },
   Processing: { bg: 'rgba(139,92,246,0.08)', color: '#8b5cf6', border: 'rgba(139,92,246,0.2)' },
   Cancelled: { bg: 'rgba(239,68,68,0.08)', color: '#ef4444', border: 'rgba(239,68,68,0.2)' },
@@ -86,7 +86,6 @@ function Orders() {
     customerName: '',
     status: '',
     amount: '',
-    address: '',
     date: ''
   });
   const [search, setSearch] = useState('');
@@ -98,6 +97,8 @@ function Orders() {
   const [orderToReset, setOrderToReset] = useState(null);
   const [openDetails, setOpenDetails] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [paymentHistory, setPaymentHistory] = useState([]);
+  const [loadingPayments, setLoadingPayments] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
 
   // Action menu
@@ -157,10 +158,6 @@ function Orders() {
         const amount = String(o.amount || '');
         if (!amount.includes(filters.amount)) return false;
       }
-      if (filters.address) {
-        const address = (o.user_data?.address || '').toLowerCase();
-        if (!address.includes(filters.address.toLowerCase())) return false;
-      }
       if (filters.date) {
         const orderDate = new Date(o.createdAt).toLocaleDateString();
         if (!orderDate.includes(filters.date)) return false;
@@ -198,14 +195,29 @@ function Orders() {
     setMenuOrder(null);
   };
 
-  const handleOpenDetails = (order) => {
+  const handleOpenDetails = async (order) => {
     setSelectedOrder(order);
     setOpenDetails(true);
+    if (order.planMode === 'subscription' && order.id) {
+      setLoadingPayments(true);
+      try {
+        const res = await api.get('/Order/payment-history', { params: { orderId: order.id, pageSize: 50 } });
+        setPaymentHistory(res.data.payments || []);
+      } catch (err) {
+        console.error('Error fetching payment history:', err);
+        setPaymentHistory([]);
+      } finally {
+        setLoadingPayments(false);
+      }
+    } else {
+      setPaymentHistory([]);
+    }
   };
 
   const handleCloseDetails = () => {
     setOpenDetails(false);
     setSelectedOrder(null);
+    setPaymentHistory([]);
     setCopiedField(null);
   };
 
@@ -234,6 +246,12 @@ function Orders() {
     const d = new Date(date);
     return d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) + ' ' +
       d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  };
+
+  const formatDateShort = (date) => {
+    if (!date) return '—';
+    const d = new Date(date);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
   const formatCurrency = (amount) => {
@@ -605,21 +623,6 @@ function Orders() {
             />
             <TextField
               size="small"
-              placeholder="Address"
-              value={filters.address}
-              onChange={(e) => setFilters((f) => ({ ...f, address: e.target.value }))}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  bgcolor: isDark ? '#0f172a' : '#fff',
-                  '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
-                  '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' },
-                  '&.Mui-focused fieldset': { borderColor: '#3b82f6' },
-                  '& .MuiInputBase-input::placeholder': { color: isDark ? '#64748b' : '#94a3b8', opacity: 1 }
-                }
-              }}
-            />
-            <TextField
-              size="small"
               type="date"
               placeholder="Filter Date"
               value={filters.date}
@@ -668,7 +671,7 @@ function Orders() {
                   Amount
                 </TableCell>
                 <TableCell sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
-                  Address
+                  Next Billing
                 </TableCell>
                 <TableCell align="right" sx={{ fontWeight: 600, fontSize: '0.8125rem', color: isDark ? '#e2e8f0' : '#374151', borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
                   Actions
@@ -690,7 +693,9 @@ function Orders() {
                       <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}><Chip size="small" sx={{ bgcolor: isDark ? '#334155' : '#e2e8f0' }} /></TableCell>
                       <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>—</TableCell>
                       <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>—</TableCell>
-                      <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>—</TableCell>
+                      <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
+                        <Typography sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.8125rem' }}>—</Typography>
+                      </TableCell>
                       <TableCell align="right" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
                         <IconButton size="small" disabled sx={{ color: isDark ? '#475569' : '#94a3b8' }}><MoreVertIcon fontSize="small" /></IconButton>
                       </TableCell>
@@ -763,8 +768,8 @@ function Orders() {
                         <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.875rem', fontWeight: 600, color: isDark ? '#e2e8f0' : '#1e293b' }}>
                           {formatCurrency(order.amount)}
                         </TableCell>
-                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', maxWidth: 200, color: isDark ? '#cbd5e1' : '#475569' }}>
-                          {order.user_data?.address || '—'}
+                        <TableCell sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}`, fontSize: '0.8125rem', color: isDark ? '#cbd5e1' : '#475569' }}>
+                          {order.planMode === 'subscription' && order.nextBillingDate ? formatDateShort(order.nextBillingDate) : '—'}
                         </TableCell>
                         <TableCell align="right" sx={{ borderBottom: `1px solid ${isDark ? '#334155' : '#e5e7eb'}` }}>
                           <IconButton size="small" onClick={(e) => {
@@ -913,17 +918,20 @@ function Orders() {
             </Box>
 
             {selectedOrder && (
-              <Grid container spacing={2.5}>
+              <>
+              <Grid container spacing={0.5} alignItems="stretch">
               {/* Left Column */}
-              <Grid size={{ xs: 12, md: 7 }}>
+              <Grid size={{ xs: 12, md: 7 }} sx={{ display: 'flex' }}>
                 {/* Order Information Card */}
                 <Box sx={{
                   p: { xs: 2, sm: 2 },
                   borderRadius: 3,
                   border: `1px solid ${isDark ? '#d1d5db' : '#e5e7eb'}`,
                   bgcolor: isDark ? '#ffffff' : '#ffffff',
-                  mb: 2.5,
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  height: '100%'
                 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
                     <Box sx={{
@@ -950,8 +958,7 @@ function Orders() {
 
                   {/* Info Rows */}
                   {[
-                    { label: 'Order ID', value: selectedOrder.id, mono: true, copyable: true, copyKey: 'orderId' },
-                    { label: 'Transaction ID', value: selectedOrder.stripeChargeId || selectedOrder.paymentIntentId, mono: true, copyable: true, copyKey: 'transactionId' }
+                    { label: 'Order ID', value: selectedOrder.id, mono: true, copyable: true, copyKey: 'orderId' }
                   ].map((item, idx) => (
                     <Box key={idx} sx={{
                       display: 'flex',
@@ -1017,15 +1024,14 @@ function Orders() {
                       width: 130,
                       flexShrink: 0
                     }}>
-                      Payment Date
+                      Email
                     </Typography>
-                    <CalendarMonthIcon sx={{ fontSize: 16, color: '#9ca3af', mr: 0.75 }} />
                     <Typography sx={{
                       fontSize: '0.8125rem',
                       fontWeight: 500,
                       color: '#1e293b'
                     }}>
-                      {formatDate(selectedOrder.createdAt)}
+                      {selectedOrder.user_data?.email || selectedOrder.stripeCustomerEmail || '—'}
                     </Typography>
                   </Box>
 
@@ -1050,7 +1056,32 @@ function Orders() {
                       fontWeight: 500,
                       color: '#1e293b'
                     }}>
-                      {selectedOrder.paymentMethod || '—'}
+                      {selectedOrder.stripeBrand ? `${selectedOrder.stripeBrand} •••• ${selectedOrder.stripeLast4}` : '—'}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    py: 1.25,
+                    borderTop: '1px solid #f1f5f9'
+                  }}>
+                    <Typography sx={{
+                      fontSize: '0.8125rem',
+                      color: '#6b7280',
+                      fontWeight: 500,
+                      width: 130,
+                      flexShrink: 0
+                    }}>
+                      Payment Date
+                    </Typography>
+                    <CalendarMonthIcon sx={{ fontSize: 16, color: '#9ca3af', mr: 0.75 }} />
+                    <Typography sx={{
+                      fontSize: '0.8125rem',
+                      fontWeight: 500,
+                      color: '#1e293b'
+                    }}>
+                      {formatDate(selectedOrder.createdAt)}
                     </Typography>
                   </Box>
 
@@ -1085,93 +1116,34 @@ function Orders() {
                   </Box>
                 </Box>
 
-                {/* Customer Information Card */}
-                <Box sx={{
-                  p: { xs: 2, sm: 2 },
-                  borderRadius: 3,
-                  border: `1px solid ${isDark ? '#d1d5db' : '#e5e7eb'}`,
-                  bgcolor: '#ffffff',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
-                }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                    <Box sx={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #93c5fd, #60a5fa)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: '0 2px 8px rgba(96,165,250,0.25)'
-                    }}>
-                      <PersonIcon sx={{ fontSize: 17, color: '#fff' }} />
-                    </Box>
-                    <Typography sx={{
-                      fontSize: '1rem',
-                      fontWeight: 800,
-                      color: '#1e3a5f',
-                      letterSpacing: '-0.02em'
-                    }}>
-                      Customer Information
-                    </Typography>
-                  </Box>
 
-                  {[
-                    { label: 'Name', value: selectedOrder.user_data?.userName || selectedOrder.userId || '—' },
-                    { label: 'Email', value: selectedOrder.user_data?.email || selectedOrder.stripeCustomerEmail || '—' },
-                    { label: 'Account', value: selectedOrder.userId || '—', mono: true }
-                  ].map((item, idx) => (
-                    <Box key={idx} sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      py: 1.25,
-                      borderTop: idx > 0 ? '1px solid #f1f5f9' : 'none'
-                    }}>
-                      <Typography sx={{
-                        fontSize: '0.8125rem',
-                        color: '#6b7280',
-                        fontWeight: 500,
-                        width: 130,
-                        flexShrink: 0
-                      }}>
-                        {item.label}
-                      </Typography>
-                      <Typography sx={{
-                        fontSize: '0.8125rem',
-                        fontWeight: item.mono ? 600 : 500,
-                        fontFamily: item.mono ? "'JetBrains Mono', 'Fira Code', monospace" : 'inherit',
-                        color: '#1e293b'
-                      }}>
-                        {item.value}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Box>
               </Grid>
 
               {/* Right Column */}
-              <Grid size={{ xs: 12, md: 5 }}>
+              <Grid size={{ xs: 12, md: 5 }} sx={{ display: 'flex' }}>
                 {/* Plan Summary Card */}
                 <Box sx={{
                   p: { xs: 2, sm: 2 },
                   borderRadius: 3,
                   border: `1px solid ${isDark ? '#d1d5db' : '#e5e7eb'}`,
                   bgcolor: '#ffffff',
-                  mb: 2.5,
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  height: '100%'
                 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
-                    <Box sx={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #93c5fd, #60a5fa)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: '0 2px 8px rgba(96,165,250,0.25)'
-                    }}>
-                      <WorkspacePremiumIcon sx={{ fontSize: 17, color: '#fff' }} />
+                      <Box sx={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: '50%',
+                        background: 'linear-gradient(135deg, #60a5fa, #3b82f6)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: '0 2px 8px rgba(59,130,246,0.25)'
+                      }}>
+                        <WorkspacePremiumIcon sx={{ fontSize: 17, color: '#fff' }} />
                     </Box>
                     <Typography sx={{
                       fontSize: '1rem',
@@ -1190,7 +1162,7 @@ function Orders() {
                     mb: 0.25,
                     letterSpacing: '-0.02em'
                   }}>
-                    {selectedOrder.planMode || 'Professional Plan'}
+                    {(selectedOrder.serviceType || selectedOrder.planMode || '—').replace('subscription', '').trim()}
                   </Typography>
                   <Typography sx={{
                     fontSize: '0.75rem',
@@ -1269,8 +1241,12 @@ function Orders() {
                     </Typography>
                   </Box>
                 </Box>
+              </Grid>
+              </Grid>
 
-                {/* Additional Details Card */}
+              {/* Payment History Card - Full Width */}
+              {selectedOrder.planMode === 'subscription' && (
+                <Box sx={{ mt: 2 }}>
                 <Box sx={{
                   p: { xs: 2, sm: 2 },
                   borderRadius: 3,
@@ -1278,7 +1254,7 @@ function Orders() {
                   bgcolor: '#ffffff',
                   boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
                 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
                     <Box sx={{
                       width: 36,
                       height: 36,
@@ -1289,91 +1265,104 @@ function Orders() {
                       justifyContent: 'center',
                       boxShadow: '0 2px 8px rgba(59,130,246,0.25)'
                     }}>
-                      <InfoIcon sx={{ fontSize: 17, color: '#fff' }} />
-                    </Box>
-                    <Typography sx={{
-                      fontSize: '1rem',
-                      fontWeight: 800,
-                      color: '#1e3a5f',
-                      letterSpacing: '-0.02em'
-                    }}>
-                      Additional Details
-                    </Typography>
+                      <ReceiptLongIcon sx={{ fontSize: 17, color: '#fff' }} />
                   </Box>
-
-                  {[
-                    { label: 'Stripe Payment Intent', value: selectedOrder.paymentIntentId, copyKey: 'pi' },
-                    { label: 'Stripe Charge', value: selectedOrder.stripeChargeId, copyKey: 'sc' }
-                  ].map((item, idx) => (
-                    <Box key={idx} sx={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      justifyContent: 'space-between',
-                      py: 0.75,
-                      borderTop: idx > 0 ? '1px solid #f1f5f9' : 'none',
-                      gap: 1.5
-                    }}>
-                      <Typography sx={{
-                        fontSize: '0.75rem',
-                        color: '#6b7280',
-                        fontWeight: 500,
-                        width: 130,
-                        flexShrink: 0,
-                        pt: 0.25
-                      }}>
-                        {item.label}
-                      </Typography>
-                      <Typography sx={{
-                        fontSize: '0.75rem',
-                        fontWeight: 600,
-                        fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-                        color: '#1e293b',
-                        flex: 1,
-                        wordBreak: 'break-all',
-                        textAlign: 'right'
-                      }}>
-                        {item.value || '—'}
-                      </Typography>
-                    </Box>
-                  ))}
-
-                  <Box sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    py: 0.75,
-                    borderTop: '1px solid #f1f5f9',
-                    gap: 1.5
+                  <Typography sx={{
+                    fontSize: '1rem',
+                    fontWeight: 800,
+                    color: '#1e3a5f',
+                    letterSpacing: '-0.02em'
                   }}>
-                    <Typography sx={{
-                      fontSize: '0.75rem',
-                      color: '#6b7280',
-                      fontWeight: 500,
-                      width: 130,
-                      flexShrink: 0
-                    }}>
-                      Receipt URL
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <LinkIcon sx={{ fontSize: 14, color: '#3b82f6' }} />
-                      <Typography
-                        sx={{
-                          fontSize: '0.75rem',
-                          fontWeight: 600,
-                          color: '#3b82f6',
-                          cursor: 'pointer',
-                          '&:hover': { textDecoration: 'underline' }
-                        }}
-                        onClick={() => selectedOrder.receiptUrl && window.open(selectedOrder.receiptUrl, '_blank')}
-                      >
-                        {selectedOrder.receiptUrl ? 'View Receipt' : '—'}
-                      </Typography>
-                    </Box>
-                  </Box>
+                    Payment History
+                  </Typography>
                 </Box>
-              </Grid>
-            </Grid>
-          )}
+
+                {loadingPayments ? (
+                  <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
+                    <Typography sx={{ fontSize: '0.8125rem', color: '#6b7280' }}>Loading payments...</Typography>
+                  </Box>
+                ) : paymentHistory.length === 0 ? (
+                  <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
+                    <Typography sx={{ fontSize: '0.8125rem', color: '#6b7280' }}>No payments recorded</Typography>
+                  </Box>
+                ) : (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    {paymentHistory.map((payment, idx) => (
+                      <Box key={payment.id || idx} sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        py: 1.25,
+                        px: 1.5,
+                        borderRadius: 2,
+                        bgcolor: '#f8fafc',
+                        border: '1px solid #f1f5f9'
+                      }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flex: 1 }}>
+                          <Box sx={{
+                            width: 32,
+                            height: 32,
+                            borderRadius: '50%',
+                            bgcolor: payment.status === 'paid' ? 'rgba(34,197,94,0.1)' : payment.status === 'failed' ? 'rgba(239,68,68,0.1)' : 'rgba(100,116,139,0.1)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}>
+                            {payment.status === 'paid' ? (
+                              <CheckCircleIcon sx={{ fontSize: 16, color: '#16a34a' }} />
+                            ) : payment.status === 'failed' ? (
+                              <CloseIcon sx={{ fontSize: 16, color: '#ef4444' }} />
+                            ) : (
+                              <InfoIcon sx={{ fontSize: 16, color: '#64748b' }} />
+                            )}
+                          </Box>
+                          <Box>
+                            <Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: '#1e293b' }}>
+                              {payment.description || 'Payment'}
+                            </Typography>
+                            <Typography sx={{ fontSize: '0.7rem', color: '#6b7280' }}>
+                              {formatDate(payment.paidAt || payment.createdAt)}
+                            </Typography>
+                          </Box>
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                          <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, color: '#1e293b' }}>
+                            {formatCurrency(payment.amount)}
+                          </Typography>
+                          <Chip
+                            label={payment.status || 'pending'}
+                            size="small"
+                            sx={{
+                              fontWeight: 600,
+                              fontSize: '0.65rem',
+                              height: 22,
+                              borderRadius: 1.5,
+                              bgcolor: STATUS_COLORS[payment.status]?.bg || 'rgba(100,116,139,0.08)',
+                              color: STATUS_COLORS[payment.status]?.color || '#64748b',
+                              textTransform: 'capitalize'
+                            }}
+                          />
+                          {payment.stripeInvoiceUrl && (
+                            <LinkIcon
+                              sx={{
+                                fontSize: 16,
+                                color: '#3b82f6',
+                                cursor: 'pointer',
+                                '&:hover': { color: '#1d4ed8' }
+                              }}
+                              onClick={() => window.open(payment.stripeInvoiceUrl, '_blank')}
+                            />
+                          )}
+                        </Box>
+                      </Box>
+                    ))}
+                  </Box>
+                )}
+                </Box>
+                </Box>
+              )}
+              </>
+            )}
         </Box>
         </DialogContent>
 

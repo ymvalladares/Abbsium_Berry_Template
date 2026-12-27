@@ -7,8 +7,7 @@ export const Schema_Login_Validation = yup.object().shape({
   username: yup
     .string()
     .min(3, 'Username must be at least 3 characters.')
-    .max(20, 'Username must not exceed 20 characters.')
-    .matches(/^\S+$/, 'Username cannot have spaces.'),
+    .max(20, 'Username must not exceed 20 characters.'),
 
   password: yup
     .string()

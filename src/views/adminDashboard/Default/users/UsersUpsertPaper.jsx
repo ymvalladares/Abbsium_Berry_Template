@@ -76,7 +76,6 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
   const validateForm = () => {
     const newErrors = {};
     if (!form.username.trim()) newErrors.username = 'Username is required';
-    else if (/\s/.test(form.username)) newErrors.username = 'Username cannot contain spaces';
     if (mode === 'create') {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!form.email.trim()) {
@@ -198,9 +197,9 @@ const UsersUpsertPaper = ({ open, mode = 'create', initialData, onClose, onSucce
               label="Username"
               placeholder="e.g. alex.dev"
               value={form.username}
-              onChange={(e) => setForm({ ...form, username: e.target.value.replace(/\s/g, '') })}
+              onChange={(e) => setForm({ ...form, username: e.target.value })}
               error={!!errors.username}
-              helperText={errors.username || 'Letters and digits only, no spaces'}
+              helperText={errors.username || 'Letters, digits, and spaces allowed'}
               required
               sx={{
                 '& .MuiOutlinedInput-root': {

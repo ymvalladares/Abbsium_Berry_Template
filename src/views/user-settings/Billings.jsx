@@ -148,13 +148,13 @@ const Billings = () => {
       const results = await Promise.all(promises);
       const totalSynced = results.reduce((sum, r) => sum + (r.data.syncedCount || 0), 0);
       if (totalSynced > 0) {
-        notify.success(`Synced ${totalSynced} missing payment(s)`, 'Sync Complete');
+        notify.success(`Synced ${totalSynced} subscription(s)`, 'Sync Complete');
         fetchData();
       } else {
-        notify.info('All payments are up to date', 'No Missing Payments');
+        notify.info('All subscriptions are up to date', 'No Updates Needed');
       }
     } catch (err) {
-      notify.error('Failed to sync payments', 'Sync Error');
+      notify.error('Failed to sync subscriptions', 'Sync Error');
     } finally {
       setSyncing(false);
     }
@@ -214,7 +214,7 @@ const Billings = () => {
                   Your current active plans
                 </Typography>
               </Box>
-              <Tooltip title="Sync missing payments from Stripe">
+              <Tooltip title="Sync subscription status with Stripe">
                 <Button
                   size="small"
                   variant="outlined"
@@ -223,7 +223,7 @@ const Billings = () => {
                   disabled={syncing}
                   sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem' }}
                 >
-                  Sync Payments
+                  Sync
                 </Button>
               </Tooltip>
             </Box>
